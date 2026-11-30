@@ -33,7 +33,7 @@ export function actContainsScene(act: BlogActItem, sceneId: string): boolean {
       return node.scene.id === sceneId;
     }
     if (node.kind === 'branch') {
-      return node.columns.some((column) => column.scene.id === sceneId);
+      return node.columns.some((column) => column.scene?.id === sceneId);
     }
     return false;
   });

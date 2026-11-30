@@ -43,9 +43,13 @@ function findNextSceneTarget(flow: BlogActFlowNode[], startIndex: number): strin
       return extractSceneNumber(candidate.scene.title);
     }
     if (candidate.kind === 'branch' && candidate.columns.length > 0) {
-      return candidate.columns
-        .map((column) => extractSceneNumber(column.scene.title))
-        .join(' / ');
+      const sceneNumbers = candidate.columns
+        .map((column) => (column.scene ? extractSceneNumber(column.scene.title) : null))
+        .filter((num): num is string => Boolean(num));
+
+      if (sceneNumbers.length > 0) {
+        return sceneNumbers.join(' / ');
+      }
     }
   }
   return null;
@@ -89,8 +93,16 @@ function formatActionLine(action: BlogActActionBridge, nextTarget: string | null
     bodyParts.push(lowercaseFirstLetter(rawDescription));
   }
 
-  // Добавляем пометку перехода, если впереди есть сцена и в описании переход ещё не указан
-  const alreadyMentionsTransition = /переход/i.test(rawDescription);
+  // Возвратный переход оформляем напрямую без приписки «Действие:» и без автохвоста
+  if (action.isReturn) {
+    const returnText = rawDescription
+      ? `${action.label.replace(/\.+$/, '')}, ${lowercaseFirstLetter(rawDescription)}`
+      : action.label.replace(/\.+$/, '');
+    return `${returnText}.`;
+  }
+
+  // Добавляем пометку перехода, если впереди есть сцена и в тексте переход/возврат ещё не указан
+  const alreadyMentionsTransition = /переход|возврат/i.test(`${cleanLabel} ${rawDescription}`);
   const transitionSuffix =
     nextTarget && !alreadyMentionsTransition ? ` (переход на ${nextTarget})` : '';
 
@@ -172,13 +184,30 @@ export function formatActFlowForClipboard(flow: BlogActFlowNode[]): string {
     }
 
     if (node.kind === 'branch') {
-      // Для параллельного ветвления (например, 8.1 и 8.2) обе ветки сходятся к следующей сцене после узла
+      // Форматируем каждую колонку ветвления: входное действие, сцену (если есть) и выход/возврат
       const mergeTarget = findNextSceneTarget(flow, index + 1);
       for (const column of node.columns) {
-        const columnActions = column.afterAction
-          ? [formatActionLine(column.afterAction, mergeTarget)]
-          : [];
-        entries.push(formatSceneEntry(column.scene, columnActions));
+        if (column.beforeAction) {
+          const beforeTarget = column.scene
+            ? extractSceneNumber(column.scene.title)
+            : column.loopsBack
+              ? null
+              : mergeTarget;
+          entries.push(formatActionLine(column.beforeAction, beforeTarget));
+        }
+
+        if (column.scene) {
+          const afterTarget = column.loopsBack ? null : mergeTarget;
+          const columnActions = column.afterAction
+            ? [formatActionLine(column.afterAction, afterTarget)]
+            : column.loopsBack && column.returnLabel
+              ? [`Переход обратно ${lowercaseFirstLetter(column.returnLabel)}.`]
+              : [];
+          entries.push(formatSceneEntry(column.scene, columnActions));
+        } else if (column.afterAction) {
+          const afterTarget = column.loopsBack ? null : mergeTarget;
+          entries.push(formatActionLine(column.afterAction, afterTarget));
+        }
       }
       index += 1;
       continue;

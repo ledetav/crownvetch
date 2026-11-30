@@ -22,11 +22,13 @@ export function BlogActActionBridge({ action, compact = false }: BlogActActionBr
   return (
     <div
       id={action.id}
-      className={`act-action-bridge ${compact ? 'act-action-bridge--compact' : ''}`}
+      className={`act-action-bridge ${compact ? 'act-action-bridge--compact' : ''} ${
+        action.isReturn ? 'act-action-bridge--return' : ''
+      }`}
     >
       <div className="act-action-bridge__head">
         <span className="act-action-bridge__arrow" aria-hidden="true">
-          →
+          {action.isReturn ? '↩' : '→'}
         </span>
         <span className="act-action-bridge__label">{action.label}</span>
       </div>

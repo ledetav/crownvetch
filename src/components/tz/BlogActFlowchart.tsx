@@ -34,7 +34,9 @@ function collectAllSceneIds(flow: BlogActFlowNode[]): string[] {
       ids.push(node.scene.id);
     } else if (node.kind === 'branch') {
       for (const column of node.columns) {
-        ids.push(column.scene.id);
+        if (column.scene) {
+          ids.push(column.scene.id);
+        }
       }
     }
   }
@@ -194,56 +196,149 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
 
               {node.kind === 'action' && <BlogActActionBridge action={node.action} />}
 
-              {node.kind === 'branch' && (
-                <div className="act-flow-branch">
-                  {/* Разветвление сверху вниз в две параллельные сцены */}
-                  <div className="act-flow-branch__fork" aria-hidden="true">
-                    <span className="act-flow-branch__stem" />
-                    <div className="act-flow-branch__rails act-flow-branch__rails--top">
-                      <span className="act-flow-branch__rail-left">
-                        <span className="act-flow-branch__down-arrow" />
-                      </span>
-                      <span className="act-flow-branch__rail-right">
-                        <span className="act-flow-branch__down-arrow" />
-                      </span>
-                    </div>
-                  </div>
+              {node.kind === 'branch' && (() => {
+                const leftColumn = node.columns[0];
+                const rightColumn = node.columns[1];
+                const leftLoopsWithArrow = Boolean(leftColumn?.loopsBack && !leftColumn.afterAction);
+                const leftExitsDown = !leftColumn?.loopsBack;
+                const rightExitsDown = !rightColumn?.loopsBack;
+                const mergeModifier =
+                  leftExitsDown && rightExitsDown
+                    ? 'act-flow-branch__rails--bottom'
+                    : rightExitsDown
+                      ? 'act-flow-branch__rails--bottom-right'
+                      : 'act-flow-branch__rails--bottom-left';
 
-                  {/* Две параллельные колонки: сцена + закрывающее действие под ней */}
-                  <div className="act-flow-branch__grid">
-                    {node.columns.map((column) => (
-                      <div key={column.scene.id} className="act-flow-branch__col">
-                        <BlogActSceneCard
-                          scene={column.scene}
-                          isExpanded={expandedIds.has(column.scene.id)}
-                          isFocused={focusedSceneId === column.scene.id}
-                          onToggle={handleToggleScene}
-                        />
-                        {column.afterAction && (
-                          <>
-                            <div
-                              className="act-flow-connector act-flow-connector--compact"
-                              aria-hidden="true"
-                            >
-                              <span className="act-flow-connector__line" />
-                              <span className="act-flow-connector__arrow" />
-                            </div>
-                            <BlogActActionBridge action={column.afterAction} compact />
-                          </>
+                return (
+                  <div
+                    className={`act-flow-branch ${
+                      leftLoopsWithArrow ? 'act-flow-branch--loop-left' : ''
+                    }`}
+                  >
+                    {/* Возвратная стрелка-петля по левому краю ветки обратно к предыдущей сцене */}
+                    {leftLoopsWithArrow && (
+                      <div className="act-flow-branch__return-track" aria-hidden="true">
+                        {leftColumn?.returnLabel && (
+                          <span className="act-flow-branch__return-caption">
+                            {leftColumn.returnLabel}
+                          </span>
                         )}
+                        <span className="act-flow-branch__return-arrow" />
                       </div>
-                    ))}
-                  </div>
+                    )}
 
-                  {/* Схождение двух веток в одну линию перед стрелкой к следующей сцене (Сцена 9) */}
-                  <div className="act-flow-branch__merge" aria-hidden="true">
-                    <div className="act-flow-branch__rails act-flow-branch__rails--bottom">
-                      <span className="act-flow-branch__rail-left" />
-                      <span className="act-flow-branch__rail-right" />
+                    {/* Разветвление сверху вниз в две параллельные ветки */}
+                    <div className="act-flow-branch__fork" aria-hidden="true">
+                      <span className="act-flow-branch__stem" />
+                      <div className="act-flow-branch__rails act-flow-branch__rails--top">
+                        <span className="act-flow-branch__rail-left">
+                          <span className="act-flow-branch__down-arrow" />
+                        </span>
+                        <span className="act-flow-branch__rail-right">
+                          <span className="act-flow-branch__down-arrow" />
+                        </span>
+                      </div>
                     </div>
+
+                    {/* Параллельные колонки ветвления: входное действие, сцена и закрывающее действие/возврат */}
+                    <div className="act-flow-branch__grid">
+                      {node.columns.map((column, colIdx) => {
+                        const columnKey =
+                          column.id ??
+                          column.scene?.id ??
+                          column.beforeAction?.id ??
+                          `${node.id}-col-${colIdx}`;
+
+                        const isPassThrough = !column.scene && !column.loopsBack;
+                        const hasReturnLoopArrow = Boolean(column.loopsBack && !column.afterAction);
+
+                        return (
+                          <div
+                            key={columnKey}
+                            className={`act-flow-branch__col ${
+                              isPassThrough ? 'act-flow-branch__col--pass-through' : ''
+                            }`}
+                          >
+                            {column.beforeAction && (
+                              <>
+                                <BlogActActionBridge action={column.beforeAction} compact />
+                                {column.scene && (
+                                  <div
+                                    className="act-flow-connector act-flow-connector--compact act-flow-connector--amber"
+                                    aria-hidden="true"
+                                  >
+                                    <span className="act-flow-connector__line" />
+                                    <span className="act-flow-connector__arrow" />
+                                  </div>
+                                )}
+                              </>
+                            )}
+
+                            {column.scene && (
+                              <BlogActSceneCard
+                                scene={column.scene}
+                                isExpanded={expandedIds.has(column.scene.id)}
+                                isFocused={focusedSceneId === column.scene.id}
+                                onToggle={handleToggleScene}
+                              />
+                            )}
+
+                            {column.afterAction && (
+                              <>
+                                <div
+                                  className="act-flow-connector act-flow-connector--compact"
+                                  aria-hidden="true"
+                                >
+                                  <span className="act-flow-connector__line" />
+                                  <span className="act-flow-connector__arrow" />
+                                </div>
+                                <BlogActActionBridge action={column.afterAction} compact />
+                              </>
+                            )}
+
+                            {hasReturnLoopArrow && (
+                              <div className="act-flow-branch__return-exit">
+                                <span className="act-flow-branch__return-exit-mobile">
+                                  ↩ {column.returnLabel ?? 'Возврат к предыдущей сцене'}
+                                </span>
+                              </div>
+                            )}
+
+                            {isPassThrough && (
+                              <div
+                                className="act-flow-branch__passthrough-line"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Схождение выходных веток к центральной стрелке следующей сцены */}
+                    {(leftExitsDown || rightExitsDown) && (
+                      <div className="act-flow-branch__merge" aria-hidden="true">
+                        <div className={`act-flow-branch__rails ${mergeModifier}`}>
+                          <span
+                            className={
+                              leftExitsDown
+                                ? 'act-flow-branch__rail-left'
+                                : 'act-flow-branch__rail-empty'
+                            }
+                          />
+                          <span
+                            className={
+                              rightExitsDown
+                                ? 'act-flow-branch__rail-right'
+                                : 'act-flow-branch__rail-empty'
+                            }
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {showConnectorAfter && (
                 <div
