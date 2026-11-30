@@ -121,7 +121,7 @@
         {
           "id": "general-vyazel-sprites",
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
-          "title": "Спрайты Вязеля: вздыхающий, обычный, поймавший идею, расстроенный",
+          "title": "Спрайты Вязеля: вздыхающий, обычный, задумчивый, поймавший идею, расстроенный",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -157,7 +157,7 @@
         {
           "id": "general-items",
           "tzUrl": "",
-          "title": "Предметы: ведро, свёрток с дневником и фотографией",
+          "title": "Предметы: ведро, фонарик, свёрток с дневником и дагеротипом",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -234,7 +234,7 @@
         {
           "id": "act1-scene1-cutscene",
           "tzUrl": "/tz/blog/acts#act-1-scene-1",
-          "title": "Сцена 1: Катсцена с Вязелем на диване (+ изменённая)",
+          "title": "Сцена 1: Катсцена с Вязелем на диване (+ изменённая для Сцены 2)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -252,7 +252,7 @@
         {
           "id": "act1-scene3-house-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-3",
-          "title": "Сцена 3: Фон дома Вязеля (+ вариант без лужи)",
+          "title": "Сцена 3: Фон гостиной дома Вязеля (+ вариант без лужи для Сцены 4)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -262,6 +262,15 @@
           "id": "act1-scene3-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-3",
           "title": "Сцена 3: Мысли Вязеля",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene3-1-thoughts",
+          "tzUrl": "/tz/blog/acts#act-1-scene-3-1",
+          "title": "Сцена 3.1: Мысли Вязеля",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -297,7 +306,7 @@
         {
           "id": "act1-scene6-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-6-1",
-          "title": "Сцена 6: Мысли Вязеля",
+          "title": "Сцены 6.1–6.3: Мысли Вязеля",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -306,7 +315,7 @@
         {
           "id": "act1-scene6-attic-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-6-1",
-          "title": "Сцена 6: Фон чердака (полумрак, со светом, отодвинутый ящик, подставленное ведро)",
+          "title": "Сцены 6.1–6.3: Фон чердака (в луче фонарика, с отодвинутым сундуком и отходящей половицей)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -331,34 +340,25 @@
           "resultUrl": ""
         },
         {
-          "id": "act1-scene8-table-diary-photo-bg",
+          "id": "act1-scene8-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-8",
-          "title": "Сцена 8: Фон стола с дневником и фотографией на ткани (вид сверху вниз)",
-          "tag": "art",
-          "status": "planned",
-          "assignee": "",
-          "resultUrl": ""
-        },
-        {
-          "id": "act1-scene8-1-diary-text",
-          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
-          "title": "Сцена 9.2: Текст дневника",
-          "tag": "text",
+          "title": "Сцена 8: Мысли Вязеля",
+          "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
         {
-          "id": "act1-scene8-1-hands-diary-bg",
-          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
-          "title": "Сцена 9.2: Фон с руками Вязеля, держащего открытый дневник",
+          "id": "act1-scene8-table-diary-photo-bg",
+          "tzUrl": "/tz/blog/acts#act-1-scene-8",
+          "title": "Сцена 8: Фон стола с дневником и дагеротипом на ткани (вид сверху вниз)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
           "resultUrl": ""
         },
         {
-          "id": "act1-scene8-2-thoughts",
+          "id": "act1-scene9-1-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
           "title": "Сцена 9.1: Мысли Вязеля",
           "tag": "dialogue",
@@ -367,7 +367,7 @@
           "resultUrl": ""
         },
         {
-          "id": "act1-scene8-2-hands-photo-bg",
+          "id": "act1-scene9-1-hands-photo-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
           "title": "Сцена 9.1: Фон с руками Вязеля, держащего дагеротип",
           "tag": "art",
@@ -376,21 +376,21 @@
           "resultUrl": ""
         },
         {
-          "id": "act1-scene9-thoughts",
-          "tzUrl": "/tz/blog/acts#act-1-scene-9",
-          "title": "Сцена 9: Мысли Вязеля",
-          "tag": "dialogue",
+          "id": "act1-scene9-2-diary-text",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
+          "title": "Сцена 9.2: Текст дневника",
+          "tag": "text",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
         {
-          "id": "act1-scene10-reviews",
-          "tzUrl": "/tz/blog/acts#act-1-scene-10",
-          "title": "Сцена 10: Отзывы на 4 фотоателье",
-          "tag": "text",
+          "id": "act1-scene9-2-hands-diary-bg",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
+          "title": "Сцена 9.2: Фон с руками Вязеля, держащего открытый дневник",
+          "tag": "art",
           "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
+          "assignee": "",
           "resultUrl": ""
         },
         {
@@ -403,9 +403,27 @@
           "resultUrl": ""
         },
         {
-          "id": "act1-scene10-laptop-bg",
-          "tzUrl": "/tz/blog/acts#act-1-scene-10",
-          "title": "Сцена 10: Фон монитора ноутбука",
+          "id": "act1-scene11-reviews",
+          "tzUrl": "/tz/blog/acts#act-1-scene-11",
+          "title": "Сцена 11: Отзывы на 4 фотоателье",
+          "tag": "text",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene11-thoughts",
+          "tzUrl": "/tz/blog/acts#act-1-scene-11",
+          "title": "Сцена 11: Мысли Вязеля",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene11-laptop-bg",
+          "tzUrl": "/tz/blog/acts#act-1-scene-11",
+          "title": "Сцена 11: Фон экрана ноутбука (интерфейс браузера)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
