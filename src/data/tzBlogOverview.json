@@ -341,8 +341,8 @@
         },
         {
           "id": "act1-scene8-1-diary-text",
-          "tzUrl": "/tz/blog/acts#act-1-scene-8-1",
-          "title": "Сцена 8.1: Текст дневника",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
+          "title": "Сцена 9.2: Текст дневника",
           "tag": "text",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -350,8 +350,8 @@
         },
         {
           "id": "act1-scene8-1-hands-diary-bg",
-          "tzUrl": "/tz/blog/acts#act-1-scene-8-1",
-          "title": "Сцена 8.1: Фон с руками Вязеля, держащего открытый дневник",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
+          "title": "Сцена 9.2: Фон с руками Вязеля, держащего открытый дневник",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -359,8 +359,8 @@
         },
         {
           "id": "act1-scene8-2-thoughts",
-          "tzUrl": "/tz/blog/acts#act-1-scene-8-2",
-          "title": "Сцена 8.2: Мысли Вязеля",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
+          "title": "Сцена 9.1: Мысли Вязеля",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -368,8 +368,8 @@
         },
         {
           "id": "act1-scene8-2-hands-photo-bg",
-          "tzUrl": "/tz/blog/acts#act-1-scene-8-2",
-          "title": "Сцена 8.2: Фон с руками Вязеля, держащего фотографию",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
+          "title": "Сцена 9.1: Фон с руками Вязеля, держащего дагеротип",
           "tag": "art",
           "status": "planned",
           "assignee": "",
