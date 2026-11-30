@@ -130,7 +130,7 @@
         {
           "id": "general-lu-guang-sprites",
           "tzUrl": "/tz/blog/characters#lu-guang-sprites",
-          "title": "Спрайты Лу Гуана: обычный, задумчивый, вздыхающий/недовольный",
+          "title": "Спрайты Лу Гуана: обычный, задумчивый, вздыхающий",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -139,7 +139,7 @@
         {
           "id": "general-cheng-xiaoshi-sprites",
           "tzUrl": "/tz/blog/characters#cheng-xiaoshi-sprites",
-          "title": "Спрайты Чэн Сяоши: обычный, заинтересованный, смахивающий слезу, радостный",
+          "title": "Спрайты Чэн Сяоши: обычный, заинтересованный, серьёзный, радостный",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -227,7 +227,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-1",
           "title": "Сцена 1: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
@@ -245,7 +245,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-2",
           "title": "Сцена 2: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
@@ -457,10 +457,19 @@
         {
           "id": "act2-scene1-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-1",
-          "title": "Сцена 1: Катсцена с Вязелем в кровати",
+          "title": "Сцена 1: Катсцена в спальне Вязеля (под одеялом в луче солнца)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act2-scene2-house-day-bg",
+          "tzUrl": "/tz/blog/acts#act-2-scene-2",
+          "title": "Сцена 2: Фон гостиной дома Вязеля (дневной свет из окна, вариант Сцены 4 Акта I)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
           "resultUrl": ""
         },
         {
@@ -475,7 +484,7 @@
         {
           "id": "act2-scene3-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-3",
-          "title": "Сцена 3: Катсцена прихода Вязеля в фотоателье",
+          "title": "Сцена 3: Катсцена пути Вязеля в фотоателье (улочка после дождя)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -493,7 +502,7 @@
         {
           "id": "act2-scene4-atelier-bg",
           "tzUrl": "/tz/blog/acts#act-2-scene-4",
-          "title": "Сцена 4: Фон фотоателье",
+          "title": "Сцена 4: Фон интерьера первого этажа фотоателье «Время»",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -511,7 +520,7 @@
         {
           "id": "act2-scene5-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-5",
-          "title": "Сцена 5: Катсцена передачи фото между Вязелем и Лу Гуаном",
+          "title": "Сцена 5: Катсцена передачи дагеротипа между Вязелем и Лу Гуаном",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
