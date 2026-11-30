@@ -227,7 +227,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-1",
           "title": "Сцена 1: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
@@ -245,7 +245,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-2",
           "title": "Сцена 2: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
