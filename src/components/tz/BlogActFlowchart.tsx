@@ -197,8 +197,11 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
               {node.kind === 'action' && <BlogActActionBridge action={node.action} />}
 
               {node.kind === 'branch' && (() => {
-                const leftExitsDown = !node.columns[0]?.loopsBack;
-                const rightExitsDown = !node.columns[1]?.loopsBack;
+                const leftColumn = node.columns[0];
+                const rightColumn = node.columns[1];
+                const leftLoopsWithArrow = Boolean(leftColumn?.loopsBack && !leftColumn.afterAction);
+                const leftExitsDown = !leftColumn?.loopsBack;
+                const rightExitsDown = !rightColumn?.loopsBack;
                 const mergeModifier =
                   leftExitsDown && rightExitsDown
                     ? 'act-flow-branch__rails--bottom'
@@ -207,7 +210,23 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                       : 'act-flow-branch__rails--bottom-left';
 
                 return (
-                  <div className="act-flow-branch">
+                  <div
+                    className={`act-flow-branch ${
+                      leftLoopsWithArrow ? 'act-flow-branch--loop-left' : ''
+                    }`}
+                  >
+                    {/* Возвратная стрелка-петля по левому краю ветки обратно к предыдущей сцене */}
+                    {leftLoopsWithArrow && (
+                      <div className="act-flow-branch__return-track" aria-hidden="true">
+                        {leftColumn?.returnLabel && (
+                          <span className="act-flow-branch__return-caption">
+                            {leftColumn.returnLabel}
+                          </span>
+                        )}
+                        <span className="act-flow-branch__return-arrow" />
+                      </div>
+                    )}
+
                     {/* Разветвление сверху вниз в две параллельные ветки */}
                     <div className="act-flow-branch__fork" aria-hidden="true">
                       <span className="act-flow-branch__stem" />
@@ -231,6 +250,7 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                           `${node.id}-col-${colIdx}`;
 
                         const isPassThrough = !column.scene && !column.loopsBack;
+                        const hasReturnLoopArrow = Boolean(column.loopsBack && !column.afterAction);
 
                         return (
                           <div
@@ -274,6 +294,14 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                                 </div>
                                 <BlogActActionBridge action={column.afterAction} compact />
                               </>
+                            )}
+
+                            {hasReturnLoopArrow && (
+                              <div className="act-flow-branch__return-exit">
+                                <span className="act-flow-branch__return-exit-mobile">
+                                  ↩ {column.returnLabel ?? 'Возврат к предыдущей сцене'}
+                                </span>
+                              </div>
                             )}
 
                             {isPassThrough && (

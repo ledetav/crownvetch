@@ -200,7 +200,9 @@ export function formatActFlowForClipboard(flow: BlogActFlowNode[]): string {
           const afterTarget = column.loopsBack ? null : mergeTarget;
           const columnActions = column.afterAction
             ? [formatActionLine(column.afterAction, afterTarget)]
-            : [];
+            : column.loopsBack && column.returnLabel
+              ? [`Переход обратно ${lowercaseFirstLetter(column.returnLabel)}.`]
+              : [];
           entries.push(formatSceneEntry(column.scene, columnActions));
         } else if (column.afterAction) {
           const afterTarget = column.loopsBack ? null : mergeTarget;

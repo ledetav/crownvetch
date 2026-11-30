@@ -2709,11 +2709,90 @@
   color: var(--glitch-cyan);
 }
 
-/* Параллельное ветвление (Сцена 3.1 / переход к 4, Сцена 9.1 / 9.2 → 9) */
+/* Параллельное ветвление (Сцена 3.1 / переход к 4, Сцена 9.1 / 9.2 → 10) */
 .act-flow-branch {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
+}
+
+/* Симметричный боковой отступ освобождает левую дорожку для возвратной стрелки без сдвига центральной оси */
+.act-flow-branch--loop-left {
+  padding-inline: 28px;
+}
+
+.act-flow-branch--loop-left .act-flow-branch__stem {
+  height: 26px;
+}
+
+/* Возвратная стрелка-петля вдоль левого края ветки обратно к стволу под предыдущей сценой */
+.act-flow-branch__return-track {
+  position: absolute;
+  left: 10px;
+  top: 16px;
+  bottom: 20px;
+  width: calc(50% - 16px);
+  border-left: 1px solid rgba(59, 199, 214, 0.72);
+  border-top: 1px solid rgba(59, 199, 214, 0.72);
+  pointer-events: none;
+}
+
+.act-flow-branch__return-caption {
+  position: absolute;
+  left: 8px;
+  top: -13px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--glitch-cyan);
+}
+
+.act-flow-branch__return-arrow {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  width: 0;
+  height: 0;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  border-left: 6px solid rgba(59, 199, 214, 0.9);
+}
+
+/* Нижний отвод под Сценой 3.1: соединяет центр колонки с внешней левой дорожкой (10px от края ветки) */
+.act-flow-branch__return-exit {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 16px;
+  width: 100%;
+}
+
+.act-flow-branch__return-exit::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+  background: rgba(59, 199, 214, 0.72);
+}
+
+.act-flow-branch__return-exit::after {
+  content: '';
+  position: absolute;
+  left: -18px;
+  bottom: 0;
+  width: calc(50% + 18.5px);
+  height: 1px;
+  background: rgba(59, 199, 214, 0.72);
+}
+
+.act-flow-branch__return-exit-mobile {
+  display: none;
 }
 
 .act-flow-branch__fork,
@@ -2730,9 +2809,11 @@
   background: rgba(232, 190, 103, 0.65);
 }
 
+/* Сетка рельсов повторяет gap: 14px из .act-flow-branch__grid, чтобы вертикальные оси совпадали до пикселя */
 .act-flow-branch__rails {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
   height: 20px;
   position: relative;
 }
@@ -2749,8 +2830,8 @@
 
 .act-flow-branch__rails--top::before,
 .act-flow-branch__rails--bottom::before {
-  left: 25%;
-  right: 25%;
+  left: calc(25% - 4px);
+  right: calc(25% - 4px);
 }
 
 .act-flow-branch__rails--top::before {
@@ -2762,14 +2843,14 @@
 }
 
 .act-flow-branch__rails--bottom-right::before {
-  left: 50%;
-  right: 25%;
+  left: calc(50% - 0.5px);
+  right: calc(25% - 4px);
   bottom: 0;
 }
 
 .act-flow-branch__rails--bottom-left::before {
-  left: 25%;
-  right: 50%;
+  left: calc(25% - 4px);
+  right: calc(50% - 0.5px);
   bottom: 0;
 }
 
@@ -2787,6 +2868,7 @@
   top: 0;
   bottom: 0;
   width: 1px;
+  transform: translateX(-50%);
   background: rgba(59, 199, 214, 0.55);
 }
 
@@ -4262,9 +4344,38 @@
   }
 
   /* На мобильном ветки перестраиваются в вертикальный стек без горизонтального скролла */
+  .act-flow-branch--loop-left {
+    padding-inline: 0;
+  }
+
+  .act-flow-branch--loop-left .act-flow-branch__stem {
+    height: 14px;
+  }
+
   .act-flow-branch__rails,
-  .act-flow-branch__passthrough-line {
+  .act-flow-branch__passthrough-line,
+  .act-flow-branch__return-track,
+  .act-flow-branch__return-exit::before,
+  .act-flow-branch__return-exit::after {
     display: none;
+  }
+
+  .act-flow-branch__return-exit {
+    min-height: 0;
+    padding-top: 6px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .act-flow-branch__return-exit-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--glitch-cyan);
   }
 
   .act-flow-branch__grid {
