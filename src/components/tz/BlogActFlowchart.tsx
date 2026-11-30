@@ -5,8 +5,10 @@
  * между сценами, поддерживает сходящиеся ветки (8.1 / 8.2 → 9) и автофокус
  * с автоматическим раскрытием сцены при переходе по якорной ссылке из таблицы готовности.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BlogActFlowNode, BlogActId } from '../../types/project';
+import { formatActFlowForClipboard } from '../../utils/blogActClipboard';
+import { copyTextToClipboard } from '../../utils/clipboard';
 import { BlogActActionBridge } from './BlogActActionBridge';
 import { BlogActSceneCard } from './BlogActSceneCard';
 
@@ -53,6 +55,18 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
       ? new Set([focusedSceneId])
       : new Set(),
   );
+  const [isScenarioCopied, setIsScenarioCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  // Сбрасываем статус копирования сценария при переключении акта и очищаем таймер при размонтировании
+  useEffect(() => {
+    setIsScenarioCopied(false);
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, [actId, flow]);
 
   // При переключении акта сбрасываем открытые сцены, но сразу раскрываем целевую сцену из якоря
   useEffect(() => {
@@ -106,6 +120,19 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
     setExpandedIds(new Set());
   };
 
+  /** Копирует сценарий всех сцен акта в структурированном текстовом формате в буфер обмена */
+  const handleCopyScenario = async () => {
+    const formattedScenario = formatActFlowForClipboard(flow);
+    await copyTextToClipboard(formattedScenario);
+    setIsScenarioCopied(true);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setIsScenarioCopied(false);
+    }, 2000);
+  };
+
   const expandedCount = expandedIds.size;
   const totalCount = allSceneIds.length;
   const allExpanded = totalCount > 0 && expandedCount === totalCount;
@@ -119,6 +146,15 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
         </span>
 
         <div className="act-flowchart__controls">
+          <button
+            type="button"
+            className={`act-flowchart__ctrl-btn act-flowchart__ctrl-btn--copy ${
+              isScenarioCopied ? 'act-flowchart__ctrl-btn--copied' : ''
+            }`}
+            onClick={() => void handleCopyScenario()}
+          >
+            {isScenarioCopied ? 'Скопировано ✓' : 'Скопировать сценарий'}
+          </button>
           <button
             type="button"
             className="act-flowchart__ctrl-btn"
