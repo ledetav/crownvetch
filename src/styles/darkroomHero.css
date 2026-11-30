@@ -20,7 +20,12 @@
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  user-select: none;
+}
+
+/* Контрастная подсветка выделяемого текста в палитре фотолаборатории */
+.darkroom-hero ::selection {
+  background: rgba(232, 190, 103, 0.32);
+  color: #f6efe0;
 }
 
 /* Тонкие сканлайны плёнки поверх всего экрана */
@@ -47,6 +52,7 @@
   flex-shrink: 0;
   background-color: #0d1317;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
 }
 
 /* Широкие невысокие прямоугольные окошки перфорации со скруглёнными углами */
