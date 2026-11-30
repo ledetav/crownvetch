@@ -150,7 +150,7 @@
             },
             {
               "id": "lu-guang-sprite-sighing",
-              "title": "Вздыхающий/недовольный"
+              "title": "Вздыхающий"
             },
             {
               "id": "lu-guang-sprite-thoughtful",
@@ -206,6 +206,10 @@
             {
               "id": "cheng-xiaoshi-sprite-curious",
               "title": "Заинтересованный"
+            },
+            {
+              "id": "cheng-xiaoshi-sprite-serious",
+              "title": "Серьёзный"
             },
             {
               "id": "cheng-xiaoshi-sprite-happy",
