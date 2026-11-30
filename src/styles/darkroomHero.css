@@ -20,7 +20,12 @@
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  user-select: none;
+}
+
+/* Контрастная подсветка выделяемого текста в палитре фотолаборатории */
+.darkroom-hero ::selection {
+  background: rgba(232, 190, 103, 0.32);
+  color: #f6efe0;
 }
 
 /* Тонкие сканлайны плёнки поверх всего экрана */
@@ -47,6 +52,7 @@
   flex-shrink: 0;
   background-color: #0d1317;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
 }
 
 /* Широкие невысокие прямоугольные окошки перфорации со скруглёнными углами */
@@ -1868,6 +1874,12 @@
 }
 
 /* Внутреннее текстовое описание (пересказ) акта по пронумерованным частям */
+.blog-act-description-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .blog-act-description {
   margin: 0;
   padding: 0;
@@ -2379,6 +2391,26 @@
 .act-flowchart__ctrl-btn:disabled {
   opacity: 0.38;
   cursor: default;
+}
+
+.act-flowchart__ctrl-btn--copy {
+  border-color: rgba(232, 190, 103, 0.48);
+  color: var(--accent-amber);
+}
+
+.act-flowchart__ctrl-btn--copy:hover:not(:disabled),
+.act-flowchart__ctrl-btn--copy:focus-visible:not(:disabled) {
+  border-color: var(--accent-amber);
+  background: rgba(232, 190, 103, 0.1);
+  color: var(--accent-amber);
+}
+
+.act-flowchart__ctrl-btn--copied,
+.act-flowchart__ctrl-btn--copied:hover:not(:disabled),
+.act-flowchart__ctrl-btn--copied:focus-visible:not(:disabled) {
+  border-color: var(--glitch-cyan);
+  background: rgba(59, 199, 214, 0.12);
+  color: var(--glitch-cyan);
 }
 
 .act-flowchart__chain {
@@ -4149,6 +4181,10 @@
     flex: 1 1 auto;
     text-align: center;
     min-height: 32px;
+  }
+
+  .act-flowchart__ctrl-btn--copy {
+    flex: 1 1 100%;
   }
 
   .act-scene-node__btn {

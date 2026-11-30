@@ -20,7 +20,7 @@
 
 ## 3. Стандарты кода и документации
 
-- **Single Responsibility Principle (SRP):** Не раздувай `TzPage.tsx`, `BlogPage.tsx` и `GamePlaceholderPage.tsx`. Каждая самостоятельная секция ТЗ, карточка персонажа, подкомпонент (например, `BlogImageLightbox`, `BlogActSceneCard`, `BlogActActionBridge`, `BlogCompactLink`, `BlogReadinessTagFilter`) или чистая утилита (`src/utils/assetUrl.ts`, `clipboard.ts`, `pluralizeRu.ts`, `dateCountdown.ts`, `windingFilmGeometry.ts`, `blogActHash.ts`, `blogCharacterHash.ts`) выносится в отдельный атомарный модуль.
+- **Single Responsibility Principle (SRP):** Не раздувай `TzPage.tsx`, `BlogPage.tsx` и `GamePlaceholderPage.tsx`. Каждая самостоятельная секция ТЗ, карточка персонажа, подкомпонент (например, `BlogImageLightbox`, `BlogActSceneCard`, `BlogActActionBridge`, `BlogCompactLink`, `BlogReadinessTagFilter`) или чистая утилита (`src/utils/assetUrl.ts`, `clipboard.ts`, `pluralizeRu.ts`, `dateCountdown.ts`, `windingFilmGeometry.ts`, `blogActHash.ts`, `blogActClipboard.ts`, `blogCharacterHash.ts`) выносится в отдельный атомарный модуль.
 - **Комментарии строго на русском языке:**
   - В начале каждого файла обязателен модульный docstring/JSDoc с описанием назначения модуля.
   - Каждая функция, компонент, хук и интерфейс снабжаются JSDoc на русском языке.
