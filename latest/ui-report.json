@@ -2,6 +2,17 @@
   "baseUrl": "http://127.0.0.1:4173",
   "checks": [
     {
+      "route": "/",
+      "viewport": "desktop",
+      "dimensions": "1440x900",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "home_desktop.png",
+      "passed": true
+    },
+    {
       "route": "/tz/character",
       "viewport": "desktop",
       "dimensions": "1440x900",
@@ -43,6 +54,17 @@
       "consoleErrors": [],
       "pageErrors": [],
       "screenshot": "game_desktop.png",
+      "passed": true
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "dimensions": "390x844",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "home_mobile.png",
       "passed": true
     },
     {
