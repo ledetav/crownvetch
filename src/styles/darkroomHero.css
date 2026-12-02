@@ -4686,4 +4686,373 @@
   font-size: 1.04rem;
 }
 
+/* ==========================================================================
+ * Стартовая страница-заглушка «СКОРО» (корневой маршрут /)
+ * ========================================================================== */
+
+.coming-soon-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+/* Фоновый VHS-слой: мягкая бегущая трекинг-полоса, лёгкий шум и периодические RGB-прострелы */
+.coming-soon-vhs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.coming-soon-vhs__tracking {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -18%;
+  height: 18%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(52, 185, 200, 0.04) 36%,
+    rgba(234, 226, 208, 0.055) 50%,
+    rgba(216, 169, 85, 0.035) 64%,
+    transparent 100%
+  );
+  animation: comingSoonVhsSweep 8.6s linear infinite;
+  will-change: transform, opacity;
+}
+
+.coming-soon-vhs__streak {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  height: 2px;
+  mix-blend-mode: screen;
+  filter: blur(0.6px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.coming-soon-vhs__streak--top {
+  top: 24%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(52, 185, 200, 0.52) 24%,
+    rgba(234, 226, 208, 0.58) 50%,
+    rgba(200, 58, 59, 0.45) 74%,
+    transparent 100%
+  );
+  animation: comingSoonVhsStreakA 7.2s steps(1, end) infinite;
+}
+
+.coming-soon-vhs__streak--bottom {
+  top: 73%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 169, 85, 0.46) 22%,
+    rgba(234, 226, 208, 0.52) 48%,
+    rgba(52, 185, 200, 0.5) 78%,
+    transparent 100%
+  );
+  animation: comingSoonVhsStreakB 9.4s steps(1, end) infinite;
+}
+
+.coming-soon-vhs__grain {
+  position: absolute;
+  inset: -12%;
+  opacity: 0.045;
+  background-image: radial-gradient(rgba(234, 226, 208, 0.9) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
+  animation: comingSoonVhsGrain 0.45s steps(3, end) infinite;
+  will-change: transform;
+}
+
+.coming-soon-stage {
+  padding: 20px 34px;
+}
+
+.coming-soon-shell {
+  padding: 28px 24px;
+  justify-content: center;
+  align-items: center;
+}
+
+/* На заглушке нет липкого хедера, поэтому все четыре уголка видоискателя симметричны */
+.coming-soon-corner.viewfinder-corner--tl,
+.coming-soon-corner.viewfinder-corner--tr {
+  top: 0;
+}
+
+.coming-soon-corner.viewfinder-corner--bl,
+.coming-soon-corner.viewfinder-corner--br {
+  bottom: 0;
+}
+
+.coming-soon-center {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3.6vh, 36px);
+  max-width: 100%;
+}
+
+/* Контейнер анимированных песочных SVG-часов */
+.coming-soon-hourglass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(132px, 18vh, 184px);
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.46));
+}
+
+.coming-soon-hourglass__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Чистый обратный отсчёт (дни : часы : минуты) с периодическим VHS-глитчем */
+.coming-soon-countdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  user-select: none;
+}
+
+.coming-soon-countdown__ribbon {
+  position: absolute;
+  left: -34px;
+  right: -34px;
+  top: 42%;
+  height: 26px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  z-index: 1;
+}
+
+.coming-soon-countdown--glitch .coming-soon-countdown__ribbon {
+  opacity: 1;
+}
+
+.coming-soon-countdown__streak {
+  position: absolute;
+  height: 2.5px;
+  border-radius: 1px;
+}
+
+.coming-soon-countdown__streak--1 {
+  top: 4px;
+  left: 0;
+  width: 84%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(52, 185, 200, 0.88) 24%,
+    rgba(255, 255, 255, 0.9) 50%,
+    rgba(200, 58, 59, 0.85) 76%,
+    transparent 100%
+  );
+}
+
+.coming-soon-countdown__streak--2 {
+  bottom: 4px;
+  right: 0;
+  width: 78%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 169, 85, 0.88) 26%,
+    rgba(255, 250, 238, 0.92) 52%,
+    rgba(52, 185, 200, 0.86) 80%,
+    transparent 100%
+  );
+}
+
+.coming-soon-countdown__grid {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2.4vw, 26px);
+}
+
+.coming-soon-countdown__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: clamp(54px, 7vw, 84px);
+}
+
+.coming-soon-countdown__value {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(2.15rem, 5.2vw, 3.8rem);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-shadow: 0 0 18px rgba(232, 190, 103, 0.14);
+}
+
+.coming-soon-countdown__sep {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(1.85rem, 4.4vw, 3.2rem);
+  line-height: 0.98;
+  color: rgba(232, 190, 103, 0.62);
+}
+
+.coming-soon-countdown__label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.64rem, 0.85vw, 0.74rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Активная вспышка VHS-глитча счётчика (аналогично ● REC и VORTEX) */
+.coming-soon-countdown--glitch .coming-soon-countdown__value {
+  color: var(--glitch-cyan);
+  text-shadow:
+    -3px 0 var(--glitch-red),
+    3px 0 var(--glitch-yellow),
+    0 0 14px var(--vortex-ghost-red);
+  animation: recGlitchBurst 0.11s steps(2, end) infinite;
+}
+
+.coming-soon-countdown--glitch .coming-soon-countdown__sep {
+  color: var(--glitch-red);
+  text-shadow: 2px 0 var(--glitch-cyan);
+}
+
+.coming-soon-countdown--glitch .coming-soon-countdown__label {
+  color: rgba(234, 226, 208, 0.78);
+  text-shadow: -2px 0 var(--glitch-red), 2px 0 var(--glitch-cyan);
+}
+
+@keyframes comingSoonVhsSweep {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  84% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(680%);
+    opacity: 0;
+  }
+}
+
+@keyframes comingSoonVhsStreakA {
+  0%, 88%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  90% {
+    opacity: 0.55;
+    transform: translateX(-14px);
+  }
+  92% {
+    opacity: 0.2;
+    transform: translateX(10px);
+  }
+  94% {
+    opacity: 0.45;
+    transform: translateX(-6px);
+  }
+  96% {
+    opacity: 0;
+  }
+}
+
+@keyframes comingSoonVhsStreakB {
+  0%, 83%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  85% {
+    opacity: 0.48;
+    transform: translateX(16px);
+  }
+  87% {
+    opacity: 0.25;
+    transform: translateX(-10px);
+  }
+  89% {
+    opacity: 0;
+  }
+}
+
+@keyframes comingSoonVhsGrain {
+  0% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(-1.5%, 1%);
+  }
+  66% {
+    transform: translate(1%, -1.5%);
+  }
+  100% {
+    transform: translate(0.5%, 0.5%);
+  }
+}
+
+@media (max-width: 680px) {
+  .coming-soon-stage {
+    padding: 14px 12px;
+  }
+
+  .coming-soon-shell {
+    padding: 20px 12px;
+  }
+
+  .coming-soon-hourglass {
+    width: clamp(112px, 34vw, 152px);
+  }
+
+  .coming-soon-countdown__grid {
+    gap: 10px;
+  }
+
+  .coming-soon-countdown__unit {
+    min-width: 52px;
+    gap: 6px;
+  }
+
+  .coming-soon-countdown__ribbon {
+    left: -12px;
+    right: -12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coming-soon-vhs__tracking,
+  .coming-soon-vhs__streak,
+  .coming-soon-vhs__grain,
+  .coming-soon-countdown--glitch .coming-soon-countdown__value {
+    animation: none;
+  }
+}
+
+
 
