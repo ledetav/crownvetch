@@ -5111,5 +5111,612 @@
   }
 }
 
+/* ==========================================================================
+ * Переработанный рабочий каркас ТЗ блога (/tz/blog/*):
+ * однострочная шапка, боковое оглавление (Sidebar / Mobile Drawer),
+ * хлебные крошки, компактный прогресс и чистая визуальная иерархия вкладок
+ * ========================================================================== */
+
+.darkroom-topbar__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.blog-topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.blog-topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.blog-mobile-menu-btn {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: rgba(18, 24, 27, 0.88);
+  border: 1px solid rgba(234, 226, 208, 0.28);
+  color: var(--text-primary);
+  font-family: var(--font-condensed);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.blog-mobile-menu-btn:hover,
+.blog-mobile-menu-btn:focus-visible {
+  outline: none;
+  color: var(--accent-amber);
+  border-color: var(--accent-amber);
+  background: rgba(232, 190, 103, 0.08);
+}
+
+.blog-context-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.blog-context-switch__back,
+.blog-context-switch__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-family: var(--font-condensed);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  transition: color 0.16s ease;
+}
+
+.blog-context-switch__back:hover,
+.blog-context-switch__back:focus-visible,
+.blog-context-switch__link:hover,
+.blog-context-switch__link:focus-visible {
+  outline: none;
+  color: var(--accent-amber);
+}
+
+.blog-context-switch__back-short {
+  display: none;
+}
+
+.blog-context-switch__sep {
+  color: rgba(234, 226, 208, 0.28);
+  user-select: none;
+}
+
+/* Компактный сквозной индикатор готовности в шапке ТЗ */
+.blog-topbar-progress {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 10px 6px;
+  background: rgba(18, 24, 27, 0.78);
+  border: 1px solid rgba(234, 226, 208, 0.18);
+  min-width: 158px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.blog-topbar-progress:hover,
+.blog-topbar-progress:focus-visible {
+  outline: none;
+  border-color: rgba(232, 190, 103, 0.65);
+  background: rgba(232, 190, 103, 0.07);
+}
+
+.blog-topbar-progress__row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.blog-topbar-progress__days {
+  font-weight: 600;
+  color: var(--glitch-cyan);
+}
+
+.blog-topbar-progress__days--soon {
+  color: var(--accent-amber);
+}
+
+.blog-topbar-progress__days--overdue {
+  color: #eb4d4f;
+}
+
+.blog-topbar-progress__days--empty {
+  color: var(--text-muted);
+}
+
+.blog-topbar-progress__sep {
+  color: rgba(234, 226, 208, 0.28);
+}
+
+.blog-topbar-progress__stat {
+  color: var(--text-primary);
+}
+
+.blog-topbar-progress__track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: rgba(234, 226, 208, 0.12);
+  overflow: hidden;
+}
+
+.blog-topbar-progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--glitch-cyan);
+  transition: width 0.2s ease;
+}
+
+.blog-topbar-progress__fill--done {
+  background: var(--accent-amber);
+}
+
+/* Двухколоночная рабочая область ТЗ: боковое оглавление слева + контент справа */
+.blog-workspace {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.blog-workspace__main {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Левое боковое оглавление на десктопе */
+.blog-sidebar--desktop {
+  position: sticky;
+  top: 82px;
+  max-height: calc(100vh - 102px);
+  overflow-y: auto;
+  padding: 6px 16px 18px 0;
+  border-right: 1px solid rgba(234, 226, 208, 0.12);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(234, 226, 208, 0.18) transparent;
+}
+
+.blog-sidebar__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.blog-sidebar__mobile-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(234, 226, 208, 0.14);
+}
+
+.blog-sidebar__mobile-title {
+  font-family: var(--font-condensed);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.blog-sidebar__close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid rgba(234, 226, 208, 0.24);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.blog-sidebar__close-btn:hover,
+.blog-sidebar__close-btn:focus-visible {
+  outline: none;
+  color: var(--accent-amber);
+  border-color: var(--accent-amber);
+}
+
+.blog-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.blog-sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.blog-sidebar__group-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 8px;
+}
+
+.blog-sidebar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.blog-sidebar__branch-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.blog-sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.25;
+  border-radius: 2px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.blog-sidebar__link:hover,
+.blog-sidebar__link:focus-visible {
+  outline: none;
+  color: var(--text-primary);
+  background: rgba(234, 226, 208, 0.06);
+}
+
+.blog-sidebar__link--active {
+  color: var(--accent-amber);
+  background: rgba(232, 190, 103, 0.09);
+  font-weight: 600;
+}
+
+.blog-sidebar__icon {
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.blog-sidebar__link--active .blog-sidebar__icon {
+  opacity: 1;
+  color: var(--accent-amber);
+}
+
+.blog-sidebar__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.blog-sidebar__meta {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.blog-sidebar__link--active .blog-sidebar__meta {
+  color: rgba(232, 190, 103, 0.88);
+}
+
+.blog-sidebar__expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.blog-sidebar__expand-btn:hover,
+.blog-sidebar__expand-btn:focus-visible {
+  outline: none;
+  color: var(--text-primary);
+  background: rgba(234, 226, 208, 0.06);
+}
+
+.blog-sidebar__sublist {
+  list-style: none;
+  margin: 2px 0 4px 15px;
+  padding: 2px 0 2px 11px;
+  border-left: 1px solid rgba(234, 226, 208, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.blog-sidebar__sublink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  border-radius: 2px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.blog-sidebar__sublink:hover,
+.blog-sidebar__sublink:focus-visible {
+  outline: none;
+  color: var(--text-primary);
+  background: rgba(234, 226, 208, 0.05);
+}
+
+.blog-sidebar__sublink--active {
+  color: var(--glitch-cyan);
+  background: rgba(59, 199, 214, 0.08);
+  font-weight: 600;
+}
+
+.blog-sidebar__sublink--muted {
+  opacity: 0.7;
+}
+
+.blog-sidebar__subtag {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.blog-sidebar__footer {
+  padding-top: 14px;
+  border-top: 1px solid rgba(234, 226, 208, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.blog-sidebar__dossier-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  flex-wrap: wrap;
+}
+
+.blog-sidebar__dossier-link {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  transition: color 0.15s ease;
+}
+
+.blog-sidebar__dossier-link:hover,
+.blog-sidebar__dossier-link:focus-visible {
+  outline: none;
+  color: var(--accent-amber);
+}
+
+.blog-sidebar__dossier-sep {
+  color: rgba(234, 226, 208, 0.28);
+}
+
+/* Мобильный drawer оглавления */
+.blog-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 8, 10, 0.76);
+  backdrop-filter: blur(3px);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.blog-sidebar--drawer {
+  width: min(304px, 86vw);
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 16px 28px;
+  background: #0b1317;
+  border-right: 1px solid rgba(234, 226, 208, 0.22);
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.55);
+}
+
+.blog-sidebar--drawer .blog-sidebar__mobile-head {
+  display: flex;
+}
+
+/* Хлебные крошки над заголовком раздела */
+.blog-breadcrumbs {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.blog-breadcrumbs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.blog-breadcrumbs__sep {
+  color: rgba(234, 226, 208, 0.28);
+  user-select: none;
+}
+
+.blog-breadcrumbs__link {
+  color: var(--text-secondary);
+  transition: color 0.15s ease;
+}
+
+.blog-breadcrumbs__link:hover,
+.blog-breadcrumbs__link:focus-visible {
+  outline: none;
+  color: var(--accent-amber);
+}
+
+.blog-breadcrumbs__current {
+  color: var(--text-primary);
+}
+
+/* Упрощённая шапка для разделов без полной карточки сводки + защита от обрезки заголовка */
+.blog-overview-header--compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.blog-workspace .serif-vyazel--blog {
+  margin-right: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* Более чистая иерархия внутренних вкладок: аккуратные underline-табы вместо рамок внутри рамок */
+.blog-workspace .blog-microtabs {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(234, 226, 208, 0.14);
+}
+
+.blog-workspace .blog-microtabs__item {
+  min-height: 36px;
+  padding: 6px 2px 9px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+}
+
+.blog-workspace .blog-microtabs__item:hover,
+.blog-workspace .blog-microtabs__item:focus-visible {
+  border-color: transparent;
+  border-bottom-color: rgba(232, 190, 103, 0.45);
+}
+
+.blog-workspace .blog-microtabs__item--active {
+  color: var(--accent-amber);
+  background: transparent;
+  border-bottom-color: var(--accent-amber);
+}
+
+/* Адаптация двухколоночного рабочего пространства под планшеты и телефоны */
+@media (max-width: 1180px) {
+  .blog-workspace {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .blog-overview-header--with-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .blog-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .blog-sidebar--desktop {
+    display: none;
+  }
+
+  .blog-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .blog-context-switch__sep,
+  .blog-context-switch__link {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .blog-context-switch__back-full {
+    display: none;
+  }
+
+  .blog-context-switch__back-short {
+    display: inline;
+  }
+
+  .blog-topbar-left {
+    gap: 10px;
+  }
+
+  .blog-topbar-progress {
+    min-width: 0;
+    padding: 4px 8px 5px;
+  }
+
+  .blog-topbar-progress__row {
+    font-size: 0.64rem;
+    gap: 5px;
+  }
+}
+
+
 
 

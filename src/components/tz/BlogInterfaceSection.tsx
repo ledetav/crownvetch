@@ -5,7 +5,7 @@
  * Поддерживает синхронизацию активной внутренней вкладки с якорем URL (#watch | #novel-ui | #code).
  */
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getTzBlogInterfaceDataset } from '../../services/projectDataStore';
 import type { BlogInterfaceTab, BlogInterfaceTabId } from '../../types/project';
 import { BlogSectionHeader } from './BlogSectionHeader';
@@ -32,12 +32,13 @@ function resolveInterfaceTabFromHash(
  */
 export function BlogInterfaceSection() {
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const interfaceData = getTzBlogInterfaceDataset();
   const [activeTabId, setActiveTabId] = useState<BlogInterfaceTabId>(() =>
     resolveInterfaceTabFromHash(hash, interfaceData.tabs),
   );
 
-  // Синхронизируем активную вкладку при переходах по ссылкам из таблицы готовности и памятки
+  // Синхронизируем активную вкладку при переходах по ссылкам из таблицы готовности, сайдбара и памятки
   useEffect(() => {
     if (!hash) {
       return;
@@ -55,7 +56,7 @@ export function BlogInterfaceSection() {
   /** Переключает внутреннюю вкладку и синхронизирует якорь URL */
   const handleSelectTab = (tab: BlogInterfaceTab) => {
     setActiveTabId(tab.id);
-    window.history.replaceState(null, '', tab.anchor);
+    navigate(tab.anchor, { replace: true });
   };
 
   return (

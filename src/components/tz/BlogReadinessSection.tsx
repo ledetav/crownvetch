@@ -25,6 +25,7 @@ export function BlogReadinessSection() {
         <BlogSectionHeader
           primaryWord={readinessData.primaryWord}
           secondaryWord={readinessData.secondaryWord}
+          showFullSummary
         />
 
         <BlogReadinessTable

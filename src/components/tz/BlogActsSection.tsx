@@ -7,7 +7,7 @@
  * («Текстовое описание» / «Схема сцен») или плашкой «СКОРО».
  */
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getTzBlogActsDataset } from '../../services/projectDataStore';
 import type { BlogActId, BlogActItem } from '../../types/project';
 import {
@@ -27,6 +27,7 @@ import { BlogSectionHeader } from './BlogSectionHeader';
  */
 export function BlogActsSection() {
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const actsData = getTzBlogActsDataset();
   const initialTarget = resolveActTargetFromHash(hash, actsData.acts);
   const initialAct = actsData.acts.find((act) => act.id === initialTarget.actId) ?? actsData.acts[0];
@@ -54,7 +55,7 @@ export function BlogActsSection() {
     setActiveActId(act.id);
     setActiveView(getDefaultActView(act));
     setFocusedSceneId(null);
-    window.history.replaceState(null, '', act.anchor);
+    navigate(act.anchor, { replace: true });
   };
 
   /** Переключает внутреннюю вкладку внутри активного акта («Текстовое описание» / «Схема сцен») */

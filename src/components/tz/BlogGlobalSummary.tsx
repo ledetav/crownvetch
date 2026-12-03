@@ -7,6 +7,7 @@
  * - текстовая строка «Готово A работ из B, при этом среди них C артов, D текстов,
  *   E элементов оформления, F блоков кода и G других работ» (разбивка от общего числа работ).
  */
+import { Link } from 'react-router-dom';
 import type { BlogReadinessSection } from '../../types/project';
 import { calculateDateCountdown, pluralizeDays } from '../../utils/dateCountdown';
 import { pluralizeRu } from '../../utils/pluralizeRu';
@@ -17,6 +18,8 @@ interface BlogGlobalSummaryProps {
   birthdayDate: string;
   /** Все разделы таблицы готовности из tzBlogReadiness.json */
   sections: BlogReadinessSection[];
+  /** Режим отображения: compact (однострочный индикатор в шапке) или full (полная карточка) */
+  variant?: 'compact' | 'full';
 }
 
 /**
@@ -39,17 +42,73 @@ function formatBirthdayHeadline(diffDays: number | null): string {
 }
 
 /**
- * Отрисовывает компактный блок общей готовности блога справа от заголовка страницы.
- * @param props Целевая дата дня рождения и массив всех разделов готовности.
- * @returns JSX-разметка сводной карточки готовности на страницах /tz/blog/*.
+ * Формирует короткую подпись отсчёта для компактного индикатора в верхней панели.
+ * @param diffDays Количество календарных дней до целевой даты.
+ * @returns Краткая строка (например, «До ДР 26 дн.»).
  */
-export function BlogGlobalSummary({ birthdayDate, sections }: BlogGlobalSummaryProps) {
+function formatCompactBirthday(diffDays: number | null): string {
+  if (diffDays === null) {
+    return 'Срок не задан';
+  }
+  if (diffDays > 0) {
+    return `До ДР ${diffDays} дн.`;
+  }
+  if (diffDays === 0) {
+    return 'ДР сегодня';
+  }
+  return `+${Math.abs(diffDays)} дн.`;
+}
+
+/**
+ * Отрисовывает блок общей готовности блога: в компактном виде в верхней панели
+ * или в развёрнутом виде на стартовой странице обзора и в таблице готовности.
+ * @param props Целевая дата дня рождения, массив разделов и вариант отображения.
+ * @returns JSX-разметка сводки готовности на страницах /tz/blog/*.
+ */
+export function BlogGlobalSummary({
+  birthdayDate,
+  sections,
+  variant = 'full',
+}: BlogGlobalSummaryProps) {
   const countdown = calculateDateCountdown(birthdayDate);
   const allWorks = sections.flatMap((section) => section.works);
 
   const totalWorks = allWorks.length;
   const doneWorks = allWorks.filter((work) => work.status === 'done').length;
   const completionPercent = totalWorks > 0 ? Math.round((doneWorks / totalWorks) * 100) : 0;
+
+  if (variant === 'compact') {
+    return (
+      <Link
+        to="/tz/blog/readiness"
+        className="blog-topbar-progress"
+        title={`Открыть таблицу готовности — готово ${doneWorks} из ${totalWorks} (${completionPercent}%)`}
+        aria-label={`Таблица готовности: ${formatCompactBirthday(countdown.diffDays)}, готово ${doneWorks} из ${totalWorks} (${completionPercent}%)`}
+      >
+        <span className="blog-topbar-progress__row">
+          <span
+            className={`blog-topbar-progress__days blog-topbar-progress__days--${countdown.tone}`}
+          >
+            {formatCompactBirthday(countdown.diffDays)}
+          </span>
+          <span className="blog-topbar-progress__sep" aria-hidden="true">
+            ·
+          </span>
+          <span className="blog-topbar-progress__stat">
+            {doneWorks}/{totalWorks} ({completionPercent}%)
+          </span>
+        </span>
+        <span className="blog-topbar-progress__track" aria-hidden="true">
+          <span
+            className={`blog-topbar-progress__fill ${
+              completionPercent === 100 ? 'blog-topbar-progress__fill--done' : ''
+            }`}
+            style={{ width: `${completionPercent}%` }}
+          />
+        </span>
+      </Link>
+    );
+  }
 
   // Считаем общее количество работ (из всех B) по 5 сводным группам
   const artCount = allWorks.filter((work) => work.tag === 'art').length;

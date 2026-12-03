@@ -7,7 +7,7 @@
  * на самостоятельную страницу /tz/blog/readiness.
  */
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { getTzBlogOverviewDataset } from '../../services/projectDataStore';
 import type { BlogOverviewMicroTab } from '../../types/project';
 import { BlogAnnotationBlock } from './BlogAnnotationBlock';
@@ -36,16 +36,21 @@ function resolveOverviewTabFromHash(hash: string): OverviewTabId {
  */
 export function BlogOverviewSection() {
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const overviewData = getTzBlogOverviewDataset();
   const [activeTab, setActiveTab] = useState<OverviewTabId>(() =>
     resolveOverviewTabFromHash(hash),
   );
 
   useEffect(() => {
-    if (hash === '#annotation' || hash === '#guide') {
-      setActiveTab(hash.slice(1) as OverviewTabId);
-    }
+    setActiveTab(resolveOverviewTabFromHash(hash));
   }, [hash]);
+
+  /** Переключает внутреннюю вкладку и синхронизирует хэш URL для бокового меню и хлебных крошек */
+  const handleSelectTab = (tabId: OverviewTabId) => {
+    setActiveTab(tabId);
+    navigate(`#${tabId}`, { replace: true });
+  };
 
   // Сохраняем совместимость со старыми внешними ссылками /tz/blog/overview#readiness
   if (hash === '#readiness') {
@@ -62,11 +67,12 @@ export function BlogOverviewSection() {
         <BlogSectionHeader
           primaryWord={overviewData.primaryWord}
           secondaryWord={overviewData.secondaryWord}
+          showFullSummary
         >
           <BlogOverviewSubnav
             tabs={overviewData.microTabs}
             activeId={activeTab}
-            onSelect={setActiveTab}
+            onSelect={handleSelectTab}
           />
         </BlogSectionHeader>
 
