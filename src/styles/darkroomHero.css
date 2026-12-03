@@ -3711,10 +3711,6 @@
     gap: 8px;
   }
 
-  .blog-section-nav.blog-guide-nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .blog-section-nav__item {
     justify-content: center;
   }
@@ -4017,10 +4013,6 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
-  }
-
-  .blog-section-nav.blog-guide-nav {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .blog-section-nav__item {
