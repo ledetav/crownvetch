@@ -160,7 +160,7 @@ export interface BlogOverviewMicroTab {
 }
 
 /** Идентификаторы подразделов вкладки «Памятка по работе» */
-export type BlogWorkGuideSectionId = 'sprites' | 'backgrounds' | 'cutscenes';
+export type BlogWorkGuideSectionId = 'sprites' | 'backgrounds' | 'cutscenes' | 'controls';
 
 /** Изображение-референс внутри подраздела памятки по работе */
 export interface BlogWorkGuideReference {
@@ -172,7 +172,7 @@ export interface BlogWorkGuideReference {
   caption: string;
 }
 
-/** Отдельный подраздел памятки по работе (О спрайтах, О фонах, О катсценах) */
+/** Отдельный подраздел памятки по работе (О спрайтах, О фонах, О катсценах, Об управлении) */
 export interface BlogWorkGuideSection {
   /** Системный идентификатор подраздела */
   id: BlogWorkGuideSectionId;
@@ -201,7 +201,7 @@ export interface BlogWorkGuideData {
   heading: string;
   /** Краткое пояснение к памятке */
   lead: string;
-  /** Подразделы памятки (О спрайтах, О фонах, О катсценах) */
+  /** Подразделы памятки (О спрайтах, О фонах, О катсценах, Об управлении) */
   sections: BlogWorkGuideSection[];
 }
 
@@ -266,7 +266,7 @@ export interface TzBlogOverviewDataset {
   microTabs: BlogOverviewMicroTab[];
   /** Дословный текст аннотации блога без внутреннего заголовка */
   annotationBody: string;
-  /** Данные вкладки «Памятка по работе» (О спрайтах, О фонах, О катсценах) */
+  /** Данные вкладки «Памятка по работе» (О спрайтах, О фонах, О катсценах, Об управлении) */
   workGuide: BlogWorkGuideData;
   /** Заголовок секции таблицы готовности */
   readinessHeading: string;
