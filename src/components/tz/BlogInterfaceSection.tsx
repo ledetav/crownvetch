@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getTzBlogInterfaceDataset } from '../../services/projectDataStore';
 import type { BlogInterfaceTab, BlogInterfaceTabId } from '../../types/project';
+import { BlogInterfaceTable } from './BlogInterfaceTable';
 import { BlogSectionHeader } from './BlogSectionHeader';
 
 /**
@@ -125,6 +126,12 @@ export function BlogInterfaceSection() {
               {activeTab.summary && (
                 <p className="blog-coming-soon-plate__note">{activeTab.summary}</p>
               )}
+              {activeTab.relatedLink && (
+                <Link to={activeTab.relatedLink.target} className="blog-tz-link">
+                  <span>{activeTab.relatedLink.label}</span>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              )}
             </div>
           ) : (
             <div className="blog-interface-blocks">
@@ -166,6 +173,8 @@ export function BlogInterfaceSection() {
                       ))}
                     </ol>
                   )}
+
+                  {block.table && <BlogInterfaceTable table={block.table} />}
 
                   {block.note && <p className="blog-guide-note">{block.note}</p>}
                 </article>

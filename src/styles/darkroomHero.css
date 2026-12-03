@@ -1862,6 +1862,134 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Таблица иерархии слоёв UI (z-index) в разделе «Интерфейс и код» */
+.blog-interface-table-wrap {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(234, 226, 208, 0.14);
+  background: rgba(8, 13, 16, 0.72);
+}
+
+.blog-interface-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.blog-interface-table__th {
+  padding: 10px 12px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(234, 226, 208, 0.14);
+  background: rgba(18, 24, 27, 0.72);
+}
+
+.blog-interface-table__th--code {
+  width: 92px;
+}
+
+.blog-interface-table__th:nth-child(2) {
+  width: 240px;
+}
+
+.blog-interface-table__row {
+  border-bottom: 1px solid rgba(234, 226, 208, 0.08);
+  transition: background-color 0.15s ease;
+}
+
+.blog-interface-table__row:last-child {
+  border-bottom: none;
+}
+
+.blog-interface-table__row:hover {
+  background: rgba(234, 226, 208, 0.03);
+}
+
+.blog-interface-table__td {
+  padding: 10px 12px;
+  vertical-align: top;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.blog-interface-table__td--z {
+  vertical-align: middle;
+}
+
+.blog-interface-table__z-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 2px 8px;
+  background: rgba(59, 199, 214, 0.1);
+  border: 1px solid rgba(59, 199, 214, 0.3);
+  color: var(--glitch-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.blog-interface-table__td--layer {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.blog-interface-table__td--desc {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 680px) {
+  .blog-interface-table,
+  .blog-interface-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .blog-interface-table thead {
+    display: none;
+  }
+
+  .blog-interface-table__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 6px;
+    padding: 11px 12px;
+  }
+
+  .blog-interface-table__td {
+    display: block;
+    padding: 0;
+  }
+
+  .blog-interface-table__td--z {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .blog-interface-table__td--layer {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .blog-interface-table__td--desc {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 0.72rem;
+  }
+}
+
 /* Шапка раздела «О блоге → Акты» с заголовком, меню четырёх актов и общей заметкой */
 .blog-acts-header {
   display: flex;
