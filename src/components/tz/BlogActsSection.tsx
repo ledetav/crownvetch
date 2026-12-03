@@ -17,6 +17,7 @@ import {
 } from '../../utils/blogActHash';
 import { BlogActDescription } from './BlogActDescription';
 import { BlogActFlowchart } from './BlogActFlowchart';
+import { BlogSectionHeader } from './BlogSectionHeader';
 
 /**
  * Отрисовывает страницу «О блоге → Акты» с внутренним меню переключения
@@ -97,19 +98,10 @@ export function BlogActsSection() {
       aria-label="О блоге: Акты"
     >
       <div className="blog-overview-frame">
-        <div className="blog-acts-header">
-          <div className="dossier-headline-block">
-            <div className="vyazel-wrapper">
-              <div className="vyazel-ribbon" aria-hidden="true">
-                <span className="vyazel-streak vyazel-streak--1" />
-                <span className="vyazel-streak vyazel-streak--2" />
-                <span className="vyazel-streak vyazel-streak--3" />
-              </div>
-              <h1 className="serif-vyazel serif-vyazel--blog">{actsData.primaryWord}</h1>
-            </div>
-            <p className="dossier-secondary-word">{actsData.secondaryWord}</p>
-          </div>
-
+        <BlogSectionHeader
+          primaryWord={actsData.primaryWord}
+          secondaryWord={actsData.secondaryWord}
+        >
           {/* Внутреннее меню переключения всех четырёх актов */}
           <div
             className="blog-microtabs blog-acts-nav"
@@ -135,13 +127,13 @@ export function BlogActsSection() {
               );
             })}
           </div>
+        </BlogSectionHeader>
 
-          {/* Общая памятка редакции сценария — отображается на всех актах под меню */}
-          <aside className="blog-acts-editorial-note" aria-label={actsData.editorialNote.label}>
-            <span className="blog-acts-editorial-note__label">{actsData.editorialNote.label}</span>
-            <p className="blog-acts-editorial-note__text">{actsData.editorialNote.text}</p>
-          </aside>
-        </div>
+        {/* Общая памятка редакции сценария — отображается на всех актах на полную ширину под шапкой */}
+        <aside className="blog-acts-editorial-note" aria-label={actsData.editorialNote.label}>
+          <span className="blog-acts-editorial-note__label">{actsData.editorialNote.label}</span>
+          <p className="blog-acts-editorial-note__text">{actsData.editorialNote.text}</p>
+        </aside>
 
         {/* Содержимое активного акта */}
         <section
@@ -160,7 +152,7 @@ export function BlogActsSection() {
               )}
             </div>
 
-            <Link to="/tz/blog/overview#readiness" className="blog-tz-link">
+            <Link to="/tz/blog/readiness" className="blog-tz-link">
               <span>Таблица готовности</span>
               <span aria-hidden="true">↗</span>
             </Link>

@@ -1,7 +1,7 @@
 /**
- * Секция #readiness на странице «О блоге → Общая информация».
- * Отрисовывает данные строго из JSON (без внешнего редактирования):
- * внутреннее меню из 6 разделов («Общее», «Шапка», «Акт I–IV»),
+ * Основная панель таблицы готовности на странице «О блоге → Таблица готовности» (/tz/blog/readiness).
+ * Отрисовывает данные строго из tzBlogReadiness.json (без внешнего редактирования):
+ * внутреннее меню разделов («Общее», «Шапка», «Акт I–IV», «Вторая часть», «Кредиты»),
  * панель фильтрации таблицы по тегу («Все», «Арты», «Тексты», «Реплики», «Оформление», «Код», «Другое»),
  * 6-колоночную таблицу работ («Ссылка на ТЗ», «Название работы», «Тег», «Статус»,
  * «Исполнитель», «Ссылка на готовую работу») и правую боковую панель
@@ -29,15 +29,15 @@ interface BlogReadinessTableProps {
   heading: string;
   /** Краткое пояснение к таблице */
   note: string;
-  /** Массив разделов готовности из tzBlogOverview.json */
+  /** Массив разделов готовности из tzBlogReadiness.json */
   sections: BlogReadinessSection[];
 }
 
 /**
- * Отрисовывает вкладку «Таблица готовности» в режиме чтения:
+ * Отрисовывает панель «Таблица готовности» в режиме чтения:
  * меню разделов, фильтр по тегу, 6-колоночную таблицу работ и правую панель дедлайна/прогресса.
  * @param props Заголовок, пояснение и список разделов из JSON.
- * @returns JSX-разметка панели #readiness.
+ * @returns JSX-разметка панели таблицы готовности.
  */
 export function BlogReadinessTable({ heading, note, sections }: BlogReadinessTableProps) {
   const [activeSectionId, setActiveSectionId] = useState<BlogReadinessSectionId>(
@@ -73,7 +73,6 @@ export function BlogReadinessTable({ heading, note, sections }: BlogReadinessTab
   return (
     <section
       id="readiness"
-      role="tabpanel"
       className="blog-readiness-panel"
       aria-labelledby="blog-readiness-title"
     >

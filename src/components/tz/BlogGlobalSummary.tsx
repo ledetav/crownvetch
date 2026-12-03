@@ -1,7 +1,7 @@
 /**
- * Упрощённая верхняя сводка готовности на странице «О блоге → Общая информация».
- * Располагается справа от главного заголовка страницы и агрегирует данные
- * по всем разделам из tzBlogOverview.json в режиме чтения:
+ * Единая верхняя сводка готовности для всех страниц раздела «О блоге» (/tz/blog/*).
+ * Располагается справа от главного заголовка страницы внутри BlogSectionHeader и агрегирует
+ * данные по всем разделам из tzBlogReadiness.json в режиме чтения:
  * - строка «До дня рождения N дней» (29 декабря) в одну линию;
  * - крупный плотный прогресс-бар с процентом готовности поверх самой полосы;
  * - текстовая строка «Готово A работ из B, при этом среди них C артов, D текстов,
@@ -15,7 +15,7 @@ import { pluralizeRu } from '../../utils/pluralizeRu';
 interface BlogGlobalSummaryProps {
   /** Целевая дата дня рождения в формате YYYY-MM-DD из tzBlogOverview.json */
   birthdayDate: string;
-  /** Все разделы таблицы готовности из tzBlogOverview.json */
+  /** Все разделы таблицы готовности из tzBlogReadiness.json */
   sections: BlogReadinessSection[];
 }
 
@@ -41,7 +41,7 @@ function formatBirthdayHeadline(diffDays: number | null): string {
 /**
  * Отрисовывает компактный блок общей готовности блога справа от заголовка страницы.
  * @param props Целевая дата дня рождения и массив всех разделов готовности.
- * @returns JSX-разметка упрощённой сводной карточки /tz/blog/overview.
+ * @returns JSX-разметка сводной карточки готовности на страницах /tz/blog/*.
  */
 export function BlogGlobalSummary({ birthdayDate, sections }: BlogGlobalSummaryProps) {
   const countdown = calculateDateCountdown(birthdayDate);

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { getTzBlogPaletteDataset } from '../../services/projectDataStore';
 import { copyTextToClipboard } from '../../utils/clipboard';
+import { BlogSectionHeader } from './BlogSectionHeader';
 
 /** Длительность отображения подтверждения копирования HEX-кода (мс) */
 const COPY_FEEDBACK_DURATION_MS = 1500;
@@ -56,31 +57,22 @@ export function BlogPaletteSection() {
       aria-label="О блоге: Палитра"
     >
       <div className="blog-overview-frame">
-        <div className="blog-acts-header">
-          <div className="dossier-headline-block">
-            <div className="vyazel-wrapper">
-              <div className="vyazel-ribbon" aria-hidden="true">
-                <span className="vyazel-streak vyazel-streak--1" />
-                <span className="vyazel-streak vyazel-streak--2" />
-                <span className="vyazel-streak vyazel-streak--3" />
-              </div>
-              <h1 className="serif-vyazel serif-vyazel--blog">{paletteData.primaryWord}</h1>
-            </div>
-            <p className="dossier-secondary-word">{paletteData.secondaryWord}</p>
-          </div>
+        <BlogSectionHeader
+          primaryWord={paletteData.primaryWord}
+          secondaryWord={paletteData.secondaryWord}
+        />
 
-          {/* Общее примечание о палитре блога и образов с подписью автора */}
-          <aside
-            className="blog-acts-editorial-note blog-palette-note"
-            aria-label={paletteData.editorialNote.label}
-          >
-            <span className="blog-acts-editorial-note__label">
-              {paletteData.editorialNote.label}
-            </span>
-            <p className="blog-acts-editorial-note__text">{paletteData.editorialNote.text}</p>
-            <p className="blog-palette-note__signature">{paletteData.editorialNote.signature}</p>
-          </aside>
-        </div>
+        {/* Общее примечание о палитре блога и образов с подписью автора */}
+        <aside
+          className="blog-acts-editorial-note blog-palette-note"
+          aria-label={paletteData.editorialNote.label}
+        >
+          <span className="blog-acts-editorial-note__label">
+            {paletteData.editorialNote.label}
+          </span>
+          <p className="blog-acts-editorial-note__text">{paletteData.editorialNote.text}</p>
+          <p className="blog-palette-note__signature">{paletteData.editorialNote.signature}</p>
+        </aside>
 
         {/* Цветовые палетки: вертикальные прямоугольники-образцы и копирование HEX по клику */}
         {paletteData.groups.map((group) => (

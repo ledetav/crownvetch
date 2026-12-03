@@ -20,6 +20,7 @@ import {
 } from '../../utils/blogCharacterHash';
 import { BlogCharacterDesignPanel } from './BlogCharacterDesignPanel';
 import { BlogCharacterSpritesList } from './BlogCharacterSpritesList';
+import { BlogSectionHeader } from './BlogSectionHeader';
 
 /**
  * Отрисовывает раздел «О блоге → Персонажи» с двухуровневой навигацией:
@@ -95,19 +96,10 @@ export function BlogCharactersSection() {
       aria-label="О блоге: Персонажи"
     >
       <div className="blog-overview-frame">
-        <div className="blog-acts-header">
-          <div className="dossier-headline-block">
-            <div className="vyazel-wrapper">
-              <div className="vyazel-ribbon" aria-hidden="true">
-                <span className="vyazel-streak vyazel-streak--1" />
-                <span className="vyazel-streak vyazel-streak--2" />
-                <span className="vyazel-streak vyazel-streak--3" />
-              </div>
-              <h1 className="serif-vyazel serif-vyazel--blog">{charactersData.primaryWord}</h1>
-            </div>
-            <p className="dossier-secondary-word">{charactersData.secondaryWord}</p>
-          </div>
-
+        <BlogSectionHeader
+          primaryWord={charactersData.primaryWord}
+          secondaryWord={charactersData.secondaryWord}
+        >
           {/* Верхнее внутреннее меню четырёх персонажей */}
           <div
             className="blog-microtabs blog-acts-nav blog-characters-nav"
@@ -133,7 +125,7 @@ export function BlogCharactersSection() {
               );
             })}
           </div>
-        </div>
+        </BlogSectionHeader>
 
         {/* Рабочая панель выбранного персонажа с внутренним подменю «Спрайты / Дизайн и референсы» */}
         <section
@@ -147,7 +139,7 @@ export function BlogCharactersSection() {
               {activeCharacter.heading}
             </h2>
 
-            <Link to="/tz/blog/overview#readiness" className="blog-tz-link">
+            <Link to="/tz/blog/readiness" className="blog-tz-link">
               <span>Таблица готовности</span>
               <span aria-hidden="true">↗</span>
             </Link>

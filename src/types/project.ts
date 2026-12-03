@@ -152,8 +152,8 @@ export interface TzBlogDataset {
 /** Внутренняя вкладка на странице «Общая информация» */
 export interface BlogOverviewMicroTab {
   /** Уникальный идентификатор вкладки */
-  id: 'annotation' | 'guide' | 'readiness';
-  /** Якорь адресной строки (#annotation | #guide | #readiness) */
+  id: 'annotation' | 'guide';
+  /** Якорь адресной строки (#annotation | #guide) */
   anchor: string;
   /** Подпись вкладки */
   label: string;
@@ -260,19 +260,27 @@ export interface TzBlogOverviewDataset {
   primaryWord: string;
   /** Вторичный приглушённый подзаголовок */
   secondaryWord: string;
-  /** Целевая дата дня рождения в формате YYYY-MM-DD для общей сводки наверху страницы */
+  /** Целевая дата дня рождения в формате YYYY-MM-DD для общей сводки на страницах блога и заглушки */
   birthdayDate: string;
-  /** Внутренние вкладки (Аннотация / Памятка по работе / Таблица готовности) */
+  /** Внутренние вкладки (Аннотация / Памятка по работе) */
   microTabs: BlogOverviewMicroTab[];
   /** Дословный текст аннотации блога без внутреннего заголовка */
   annotationBody: string;
   /** Данные вкладки «Памятка по работе» (О спрайтах, О фонах, О катсценах, Об управлении) */
   workGuide: BlogWorkGuideData;
+}
+
+/** Полная конфигурация отдельной страницы «О блоге → Таблица готовности» из tzBlogReadiness.json */
+export interface TzBlogReadinessDataset {
+  /** Главный акцентный заголовок страницы */
+  primaryWord: string;
+  /** Вторичный приглушённый подзаголовок */
+  secondaryWord: string;
   /** Заголовок секции таблицы готовности */
   readinessHeading: string;
   /** Краткое пояснение к таблице готовности */
   readinessNote: string;
-  /** Разделы готовности (Общее, Шапка, Акт I–IV) со списком работ и дедлайнами из JSON */
+  /** Разделы готовности (Общее, Шапка, Акты I–IV, Вторая часть, Кредиты) со списком работ и дедлайнами */
   readinessSections: BlogReadinessSection[];
 }
 
