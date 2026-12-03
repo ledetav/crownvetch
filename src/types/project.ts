@@ -159,8 +159,8 @@ export interface BlogOverviewMicroTab {
   label: string;
 }
 
-/** Идентификаторы подразделов вкладки «Памятка по работе» */
-export type BlogWorkGuideSectionId = 'sprites' | 'backgrounds' | 'cutscenes' | 'controls';
+/** Идентификаторы подразделов вкладки «Памятка по работе» (требования для художников) */
+export type BlogWorkGuideSectionId = 'sprites' | 'backgrounds' | 'cutscenes';
 
 /** Изображение-референс внутри подраздела памятки по работе */
 export interface BlogWorkGuideReference {
@@ -172,7 +172,7 @@ export interface BlogWorkGuideReference {
   caption: string;
 }
 
-/** Отдельный подраздел памятки по работе (О спрайтах, О фонах, О катсценах, Об управлении) */
+/** Отдельный подраздел памятки по работе (О спрайтах, О фонах, О катсценах) */
 export interface BlogWorkGuideSection {
   /** Системный идентификатор подраздела */
   id: BlogWorkGuideSectionId;
@@ -201,7 +201,7 @@ export interface BlogWorkGuideData {
   heading: string;
   /** Краткое пояснение к памятке */
   lead: string;
-  /** Подразделы памятки (О спрайтах, О фонах, О катсценах, Об управлении) */
+  /** Подразделы памятки (О спрайтах, О фонах, О катсценах) */
   sections: BlogWorkGuideSection[];
 }
 
@@ -291,13 +291,13 @@ export type BlogActId = 'act-1' | 'act-2' | 'act-3' | 'act-4';
 export type BlogActSceneMode = 'text_quest' | 'visual_novel';
 
 /** Тип структурированного поля внутри раскрытой карточки сцены */
-export type BlogActSceneBlockKind = 'visual' | 'narrative' | 'sprites';
+export type BlogActSceneBlockKind = 'visual' | 'narrative' | 'sprites' | 'clock';
 
-/** Отдельный блок внутри развёрнутого описания сцены (Катсцена/Фон, Текстовый блок/Мысли, Спрайты) */
+/** Отдельный блок внутри развёрнутого описания сцены (Катсцена/Фон, Текстовый блок/Мысли, Спрайты, Часы) */
 export interface BlogActSceneBlock {
   /** Визуальный и смысловой тип поля */
   kind: BlogActSceneBlockKind;
-  /** Заголовок поля («Катсцена», «Фон», «Текстовый блок», «Мысли», «Спрайты») */
+  /** Заголовок поля («Катсцена», «Фон», «Текстовый блок», «Мысли», «Спрайты», «Часы») */
   label: string;
   /** Основное текстовое описание */
   text: string;
@@ -311,7 +311,9 @@ export interface BlogActScene {
   title: string;
   /** Игровой формат сцены («Текстовый блок» или «Визуальная новелла») */
   mode: BlogActSceneMode;
-  /** Упорядоченный список полей сцены: Катсцена/Фон, Текстовый блок/Мысли, Спрайты (для ВН) */
+  /** Короткая отметка времени на часах для бейджа в шапке сцены (например, «22:40» или «23:55 → 00:15») */
+  clock?: string;
+  /** Упорядоченный список полей сцены: Катсцена/Фон, Текстовый блок/Мысли, Спрайты, Часы */
   blocks: BlogActSceneBlock[];
 }
 
@@ -577,6 +579,53 @@ export interface TzBlogPaletteDataset {
   editorialNote: BlogPaletteEditorialNote;
   /** Список цветовых палеток (образ персонажа, при необходимости — фоны) */
   groups: BlogPaletteGroup[];
+}
+
+/** Идентификаторы внутренних вкладок раздела «О блоге → Интерфейс» */
+export type BlogInterfaceTabId = 'watch' | 'novel-ui' | 'code';
+
+/** Отдельный тематический блок спецификации внутри вкладки «Интерфейс и код» */
+export interface BlogInterfaceSpecBlock {
+  /** Уникальный идентификатор блока спецификации */
+  id: string;
+  /** Заголовок блока спецификации */
+  title: string;
+  /** Маркированный список требований и деталей (если используется) */
+  points?: string[];
+  /** Нумерованный список слоёв или этапов (например, 2 PNG-файла часов) */
+  orderedPoints?: string[];
+  /** Необязательное выделенное примечание под списком */
+  note?: string;
+}
+
+/** Внутренняя вкладка раздела «О блоге → Интерфейс» («Часы», «Оформление новеллы», «Для кодера») */
+export interface BlogInterfaceTab {
+  /** Системный идентификатор вкладки */
+  id: BlogInterfaceTabId;
+  /** Якорь адресной строки (#watch | #novel-ui | #code) */
+  anchor: string;
+  /** Подпись кнопки во внутреннем меню */
+  label: string;
+  /** Заголовок рабочей панели вкладки */
+  heading: string;
+  /** Краткое пояснение под заголовком вкладки */
+  lead: string;
+  /** Если true, вместо блоков спецификации отображается плашка «СКОРО» */
+  comingSoon?: boolean;
+  /** Текст-заглушка для плашки «СКОРО» */
+  summary?: string;
+  /** Структурированные блоки требований выбранной вкладки */
+  blocks?: BlogInterfaceSpecBlock[];
+}
+
+/** Полная конфигурация раздела «О блоге → Интерфейс» из tzBlogInterface.json */
+export interface TzBlogInterfaceDataset {
+  /** Главный акцентный заголовок страницы */
+  primaryWord: string;
+  /** Вторичный приглушённый подзаголовок */
+  secondaryWord: string;
+  /** Список внутренних вкладок раздела («Часы», «Оформление новеллы», «Для кодера») */
+  tabs: BlogInterfaceTab[];
 }
 
 

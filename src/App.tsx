@@ -7,6 +7,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { BlogActsSection } from './components/tz/BlogActsSection';
 import { BlogCharactersSection } from './components/tz/BlogCharactersSection';
 import { BlogHeaderSection } from './components/tz/BlogHeaderSection';
+import { BlogInterfaceSection } from './components/tz/BlogInterfaceSection';
 import { BlogOverviewSection } from './components/tz/BlogOverviewSection';
 import { BlogPaletteSection } from './components/tz/BlogPaletteSection';
 import { BlogReadinessSection } from './components/tz/BlogReadinessSection';
@@ -51,6 +52,7 @@ export function App() {
               <Route path="characters" element={<BlogCharactersSection />} />
               <Route path="palette" element={<BlogPaletteSection />} />
               <Route path="header" element={<BlogHeaderSection />} />
+              <Route path="interface" element={<BlogInterfaceSection />} />
               <Route path="acts" element={<BlogActsSection />} />
             </Route>
             <Route path="/game" element={<GamePlaceholderPage />} />

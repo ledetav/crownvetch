@@ -71,6 +71,15 @@
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо и Глумливая Сойка",
           "resultUrl": ""
+        },
+        {
+          "id": "general-watch-ui",
+          "tzUrl": "/tz/blog/interface#watch",
+          "title": "UI: часы (2 PNG — корпус с пустым экраном и блик стекла)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
         }
       ]
     },

@@ -4,7 +4,7 @@
   "navTabs": [
     {
       "id": "overview",
-      "label": "Общая информация",
+      "label": "Дорожная карта",
       "target": "/tz/blog/overview",
       "highlighted": true
     },
@@ -27,6 +27,11 @@
       "id": "header",
       "label": "Шапка",
       "target": "/tz/blog/header"
+    },
+    {
+      "id": "interface",
+      "label": "Интерфейс",
+      "target": "/tz/blog/interface"
     },
     {
       "id": "acts",

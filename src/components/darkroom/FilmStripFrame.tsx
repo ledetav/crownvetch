@@ -15,12 +15,14 @@ interface FilmStripFrameProps {
   sectionId?: string;
   /** Доступная подпись секции для скринридеров */
   sectionLabel?: string;
-  /** Пункты меню в правом верхнем углу */
-  navTabs: HeroNavTab[];
+  /** Пункты меню в правом верхнем углу (используются, если не передан rightSlot) */
+  navTabs?: HeroNavTab[];
   /** Идентификатор текущего активного пункта меню */
-  activeTabId: string;
+  activeTabId?: string;
   /** Необязательный пользовательский слот в левой части верхней панели (по умолчанию ● REC) */
   leftSlot?: ReactNode;
+  /** Необязательный пользовательский слот в правой части верхней панели (переопределяет navTabs) */
+  rightSlot?: ReactNode;
   /** Необязательный обработчик выбора пункта меню */
   onSelectTab?: (tab: HeroNavTab) => void;
   /** Внутреннее содержимое сцены видоискателя */
@@ -36,9 +38,10 @@ interface FilmStripFrameProps {
 export function FilmStripFrame({
   sectionId,
   sectionLabel = 'Экран видоискателя',
-  navTabs,
-  activeTabId,
+  navTabs = [],
+  activeTabId = '',
   leftSlot,
+  rightSlot,
   onSelectTab,
   children,
 }: FilmStripFrameProps) {
@@ -66,24 +69,28 @@ export function FilmStripFrame({
             <header className="darkroom-topbar">
               <div className="darkroom-topbar__left">{leftSlot ?? <RecTimer />}</div>
 
-              <nav className="darkroom-nav" aria-label="Навигация видоискателя">
-                {navTabs.map((tab) => {
-                  const isHighlighted = tab.id === activeTabId;
-                  return (
-                    <Link
-                      key={tab.id}
-                      to={tab.target}
-                      className={`darkroom-nav__item ${
-                        isHighlighted ? 'darkroom-nav__item--highlighted' : ''
-                      }`}
-                      aria-current={isHighlighted ? 'page' : undefined}
-                      onClick={() => handleTabSelect(tab)}
-                    >
-                      {tab.label}
-                    </Link>
-                  );
-                })}
-              </nav>
+              {rightSlot ? (
+                <div className="darkroom-topbar__right">{rightSlot}</div>
+              ) : (
+                <nav className="darkroom-nav" aria-label="Навигация видоискателя">
+                  {navTabs.map((tab) => {
+                    const isHighlighted = tab.id === activeTabId;
+                    return (
+                      <Link
+                        key={tab.id}
+                        to={tab.target}
+                        className={`darkroom-nav__item ${
+                          isHighlighted ? 'darkroom-nav__item--highlighted' : ''
+                        }`}
+                        aria-current={isHighlighted ? 'page' : undefined}
+                        onClick={() => handleTabSelect(tab)}
+                      >
+                        {tab.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              )}
             </header>
           </div>
 

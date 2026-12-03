@@ -6,7 +6,7 @@
  * (#vyazel, #vyazel-sprites, #vyazel-design и аналогично для остальных персонажей).
  */
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { getTzBlogCharactersDataset } from '../../services/projectDataStore';
 import type {
   BlogCharacterId,
@@ -29,6 +29,7 @@ import { BlogSectionHeader } from './BlogSectionHeader';
  */
 export function BlogCharactersSection() {
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const charactersData = getTzBlogCharactersDataset();
   const initialTarget = resolveCharacterTargetFromHash(hash, charactersData.characters);
 
@@ -39,7 +40,7 @@ export function BlogCharactersSection() {
     initialTarget.subTabId,
   );
 
-  // Синхронизируем выбранного персонажа и подвкладку при переходах по ссылкам из Шапки и таблицы готовности
+  // Синхронизируем выбранного персонажа и подвкладку при переходах по ссылкам из Шапки, сайдбара и таблицы готовности
   useEffect(() => {
     if (!hash) {
       return;
@@ -72,13 +73,13 @@ export function BlogCharactersSection() {
   /** Переключает выбранного персонажа, сохраняя текущую внутреннюю вкладку в якоре URL */
   const handleSelectCharacter = (character: BlogCharacterProfile) => {
     setActiveCharacterId(character.id);
-    window.history.replaceState(null, '', `#${character.id}-${activeSubTabId}`);
+    navigate(`#${character.id}-${activeSubTabId}`, { replace: true });
   };
 
   /** Переключает внутреннюю вкладку («Спрайты» / «Дизайн и референсы») и синхронизирует якорь URL */
   const handleSelectSubTab = (subTabId: BlogCharacterSubTabId) => {
     setActiveSubTabId(subTabId);
-    window.history.replaceState(null, '', `#${activeCharacter.id}-${subTabId}`);
+    navigate(`#${activeCharacter.id}-${subTabId}`, { replace: true });
   };
 
   const activeSubTab = activeCharacter.tabs[activeSubTabId];

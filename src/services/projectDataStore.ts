@@ -6,6 +6,7 @@ import tzBlogActsData from '../data/tzBlogActs.json';
 import tzBlogCharactersData from '../data/tzBlogCharacters.json';
 import tzBlogData from '../data/tzBlog.json';
 import tzBlogHeaderData from '../data/tzBlogHeader.json';
+import tzBlogInterfaceData from '../data/tzBlogInterface.json';
 import tzBlogOverviewData from '../data/tzBlogOverview.json';
 import tzBlogPaletteData from '../data/tzBlogPalette.json';
 import tzBlogReadinessData from '../data/tzBlogReadiness.json';
@@ -16,6 +17,7 @@ import type {
   TzBlogCharactersDataset,
   TzBlogDataset,
   TzBlogHeaderDataset,
+  TzBlogInterfaceDataset,
   TzBlogOverviewDataset,
   TzBlogPaletteDataset,
   TzBlogReadinessDataset,
@@ -99,6 +101,15 @@ export function getTzBlogCharactersDataset(): TzBlogCharactersDataset {
  */
 export function getTzBlogPaletteDataset(): TzBlogPaletteDataset {
   return tzBlogPaletteData as unknown as TzBlogPaletteDataset;
+}
+
+/**
+ * Возвращает конфигурацию вкладки «Интерфейс» раздела «О блоге»
+ * (ТЗ на часы, заготовка оформления новеллы и сводные требования для кодера).
+ * @returns Набор данных из tzBlogInterface.json.
+ */
+export function getTzBlogInterfaceDataset(): TzBlogInterfaceDataset {
+  return tzBlogInterfaceData as unknown as TzBlogInterfaceDataset;
 }
 
 
