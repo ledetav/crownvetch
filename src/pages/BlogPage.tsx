@@ -3,15 +3,17 @@
  * Использует единую оболочку видоискателя 35-мм киноплёнки с переработанной
  * интуитивной навигацией:
  * - компактная однострочная верхняя панель (кнопка мобильного меню, подписанный
- *   переход обратно к «О персонаже» / «О владельце» и живой индикатор прогресса);
+ *   переход обратно к «О персонаже» / «О владельце», сквозной поиск Ctrl+K
+ *   и живой индикатор прогресса);
  * - постоянное левое боковое оглавление (Sidebar) на десктопе и выдвижной drawer
  *   на мобильных устройствах с логической группировкой всех разделов ТЗ.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { ArrowLeft, Menu } from 'lucide-react';
+import { ArrowLeft, Menu, Search } from 'lucide-react';
 import { FilmStripFrame } from '../components/darkroom/FilmStripFrame';
 import { BlogGlobalSummary } from '../components/tz/BlogGlobalSummary';
+import { BlogSearchModal } from '../components/tz/BlogSearchModal';
 import { BlogSidebarNav } from '../components/tz/BlogSidebarNav';
 import {
   getTzBlogDataset,
@@ -39,7 +41,7 @@ function resolveBlogTabFromPath(
 
 /**
  * Отрисовывает рабочее пространство «ТЗ блога» с компактной верхней панелью,
- * структурированным боковым оглавлением и областью контента активного маршрута.
+ * сквозным поиском (Ctrl+K), структурированным боковым оглавлением и контентом маршрута.
  * @returns JSX-разметка оболочки разделов блога.
  */
 export function BlogPage() {
@@ -49,6 +51,7 @@ export function BlogPage() {
   const readinessData = getTzBlogReadinessDataset();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const validTabIds = blogData.navTabs.map((tab) => tab.id);
   const defaultTabId =
@@ -58,6 +61,22 @@ export function BlogPage() {
 
   const handleCloseMobile = useCallback(() => {
     setIsMobileMenuOpen(false);
+  }, []);
+
+  const handleCloseSearch = useCallback(() => {
+    setIsSearchOpen(false);
+  }, []);
+
+  // Глобальное сочетание Ctrl+K / Cmd+K для мгновенного открытия поиска по ТЗ
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
   useEffect(() => {
@@ -102,9 +121,21 @@ export function BlogPage() {
     </div>
   );
 
-  // Правая зона верхней панели: компактный сквозной индикатор готовности
+  // Правая зона верхней панели: кнопка сквозного поиска + компактный индикатор готовности
   const topbarRight = (
     <div className="blog-topbar-right">
+      <button
+        type="button"
+        className="blog-search-trigger"
+        onClick={() => setIsSearchOpen(true)}
+        aria-label="Открыть поиск по ТЗ (Ctrl+K)"
+        title="Быстрый поиск по ТЗ (Ctrl+K)"
+      >
+        <Search size={14} aria-hidden="true" />
+        <span className="blog-search-trigger__label">Поиск по ТЗ</span>
+        <kbd className="blog-search-trigger__kbd">Ctrl K</kbd>
+      </button>
+
       <BlogGlobalSummary
         birthdayDate={overviewData.birthdayDate}
         sections={readinessData.readinessSections}
@@ -130,6 +161,8 @@ export function BlogPage() {
           </div>
         </div>
       </div>
+
+      <BlogSearchModal isOpen={isSearchOpen} onClose={handleCloseSearch} />
     </FilmStripFrame>
   );
 }
