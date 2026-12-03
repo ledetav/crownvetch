@@ -9,6 +9,7 @@ import { BlogCharactersSection } from './components/tz/BlogCharactersSection';
 import { BlogHeaderSection } from './components/tz/BlogHeaderSection';
 import { BlogOverviewSection } from './components/tz/BlogOverviewSection';
 import { BlogPaletteSection } from './components/tz/BlogPaletteSection';
+import { BlogReadinessSection } from './components/tz/BlogReadinessSection';
 import { CharacterSection } from './components/tz/CharacterSection';
 import { OwnerSection } from './components/tz/OwnerSection';
 import { BlogPage } from './pages/BlogPage';
@@ -46,6 +47,7 @@ export function App() {
             <Route path="/tz/blog" element={<BlogPage />}>
               <Route index element={<Navigate to="/tz/blog/overview" replace />} />
               <Route path="overview" element={<BlogOverviewSection />} />
+              <Route path="readiness" element={<BlogReadinessSection />} />
               <Route path="characters" element={<BlogCharactersSection />} />
               <Route path="palette" element={<BlogPaletteSection />} />
               <Route path="header" element={<BlogHeaderSection />} />

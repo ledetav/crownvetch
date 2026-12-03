@@ -9,6 +9,11 @@
       "highlighted": true
     },
     {
+      "id": "readiness",
+      "label": "Таблица готовности",
+      "target": "/tz/blog/readiness"
+    },
+    {
       "id": "characters",
       "label": "Персонажи",
       "target": "/tz/blog/characters"
