@@ -461,6 +461,33 @@
       "deadlineDate": "2026-12-20",
       "works": [
         {
+          "id": "act3-scene1-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-1",
+          "title": "Сцена 1: Реплики (Вязель, Лу Гуан, голос Сяоши)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene2-mansard-1859-bg",
+          "tzUrl": "/tz/blog/acts#act-3-scene-2",
+          "title": "Сцена 2: Фон мансарды 1859 (оплывшие свечи, чертежи, чужие лапы с крышкой на объективе камеры)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene2-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-2",
+          "title": "Сцена 2: Реплики (смена POV 1859 ↔ 2026: Сяоши, Вязель, Лу Гуан)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
           "id": "general-act-3-code",
           "tzUrl": "/tz/blog/acts#act-3",
           "title": "Код Акта III",
