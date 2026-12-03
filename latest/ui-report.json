@@ -68,6 +68,17 @@
       "passed": true
     },
     {
+      "route": "/tz/blog/interface#code",
+      "viewport": "desktop",
+      "dimensions": "1440x900",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "interface_code_desktop.png",
+      "passed": true
+    },
+    {
       "route": "/tz/blog/acts",
       "viewport": "desktop",
       "dimensions": "1440x900",
@@ -153,6 +164,17 @@
       "consoleErrors": [],
       "pageErrors": [],
       "screenshot": "interface_mobile.png",
+      "passed": true
+    },
+    {
+      "route": "/tz/blog/interface#code",
+      "viewport": "mobile",
+      "dimensions": "390x844",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "interface_code_mobile.png",
       "passed": true
     },
     {
