@@ -1,23 +1,24 @@
 /**
  * Секция «Общая информация» внутри отдельной страницы «О блоге» (/tz/blog/overview).
- * Отображает заголовок со световыми прострелами и переключатель трёх внутренних вкладок
- * («Аннотация», «Памятка по работе» и «Таблица готовности») слева, общую сводку
+ * Отображает единую шапку с заголовком со световыми прострелами, переключателем двух
+ * внутренних вкладок («Аннотация» и «Памятка по работе») слева и общей сводкой
  * до дня рождения справа, а ниже — содержимое активной вкладки.
+ * При открытии устаревшей ссылки /tz/blog/overview#readiness выполняет мягкий редирект
+ * на самостоятельную страницу /tz/blog/readiness.
  */
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { getTzBlogOverviewDataset } from '../../services/projectDataStore';
 import type { BlogOverviewMicroTab } from '../../types/project';
 import { BlogAnnotationBlock } from './BlogAnnotationBlock';
-import { BlogGlobalSummary } from './BlogGlobalSummary';
 import { BlogOverviewSubnav } from './BlogOverviewSubnav';
-import { BlogReadinessTable } from './BlogReadinessTable';
+import { BlogSectionHeader } from './BlogSectionHeader';
 import { BlogWorkGuidePanel } from './BlogWorkGuidePanel';
 
 type OverviewTabId = BlogOverviewMicroTab['id'];
 
 /**
- * Определяет активную внутреннюю вкладку по хэшу адресной строки (#annotation | #guide | #readiness).
+ * Определяет активную внутреннюю вкладку по хэшу адресной строки (#annotation | #guide).
  * @param hash Текущий хэш URL.
  * @returns Идентификатор активной вкладки.
  */
@@ -25,16 +26,13 @@ function resolveOverviewTabFromHash(hash: string): OverviewTabId {
   if (hash === '#guide') {
     return 'guide';
   }
-  if (hash === '#readiness') {
-    return 'readiness';
-  }
   return 'annotation';
 }
 
 /**
  * Отрисовывает содержимое вкладки «Общая информация» с шапкой, общей сводкой
- * и переключением между вкладками «Аннотация», «Памятка по работе» и «Таблица готовности».
- * @returns JSX-разметка страницы /tz/blog/overview.
+ * и переключением между вкладками «Аннотация» и «Памятка по работе».
+ * @returns JSX-разметка страницы /tz/blog/overview или редирект при якоре #readiness.
  */
 export function BlogOverviewSection() {
   const { hash } = useLocation();
@@ -44,10 +42,15 @@ export function BlogOverviewSection() {
   );
 
   useEffect(() => {
-    if (hash === '#annotation' || hash === '#guide' || hash === '#readiness') {
+    if (hash === '#annotation' || hash === '#guide') {
       setActiveTab(hash.slice(1) as OverviewTabId);
     }
   }, [hash]);
+
+  // Сохраняем совместимость со старыми внешними ссылками /tz/blog/overview#readiness
+  if (hash === '#readiness') {
+    return <Navigate to="/tz/blog/readiness" replace />;
+  }
 
   return (
     <section
@@ -56,44 +59,20 @@ export function BlogOverviewSection() {
       aria-label="О блоге: Общая информация"
     >
       <div className="blog-overview-frame">
-        <div className="blog-overview-header">
-          <div className="blog-overview-header__left">
-            <div className="dossier-headline-block">
-              <div className="vyazel-wrapper">
-                <div className="vyazel-ribbon" aria-hidden="true">
-                  <span className="vyazel-streak vyazel-streak--1" />
-                  <span className="vyazel-streak vyazel-streak--2" />
-                  <span className="vyazel-streak vyazel-streak--3" />
-                </div>
-                <h1 className="serif-vyazel serif-vyazel--blog">{overviewData.primaryWord}</h1>
-              </div>
-              <p className="dossier-secondary-word">{overviewData.secondaryWord}</p>
-            </div>
-
-            <BlogOverviewSubnav
-              tabs={overviewData.microTabs}
-              activeId={activeTab}
-              onSelect={setActiveTab}
-            />
-          </div>
-
-          <BlogGlobalSummary
-            birthdayDate={overviewData.birthdayDate}
-            sections={overviewData.readinessSections}
+        <BlogSectionHeader
+          primaryWord={overviewData.primaryWord}
+          secondaryWord={overviewData.secondaryWord}
+        >
+          <BlogOverviewSubnav
+            tabs={overviewData.microTabs}
+            activeId={activeTab}
+            onSelect={setActiveTab}
           />
-        </div>
+        </BlogSectionHeader>
 
         {activeTab === 'annotation' && <BlogAnnotationBlock body={overviewData.annotationBody} />}
 
         {activeTab === 'guide' && <BlogWorkGuidePanel guide={overviewData.workGuide} />}
-
-        {activeTab === 'readiness' && (
-          <BlogReadinessTable
-            heading={overviewData.readinessHeading}
-            note={overviewData.readinessNote}
-            sections={overviewData.readinessSections}
-          />
-        )}
       </div>
     </section>
   );

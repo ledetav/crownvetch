@@ -1344,7 +1344,7 @@
   margin-right: -12%;
 }
 
-/* Упрощённая сводка готовности справа от заголовка страницы /tz/blog/overview */
+/* Единая сводка готовности справа от заголовка на всех страницах /tz/blog/* */
 .blog-global-summary {
   position: relative;
   z-index: 4;
@@ -1464,7 +1464,7 @@
   color: #eb7c7e;
 }
 
-/* Внутренние вкладки на странице «Общая информация» (#annotation и #readiness) */
+/* Внутренние вкладки на странице «Общая информация» (#annotation и #guide) и подменю разделов */
 .blog-microtabs {
   display: inline-flex;
   align-items: center;

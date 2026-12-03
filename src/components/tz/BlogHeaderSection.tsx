@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { getTzBlogHeaderDataset } from '../../services/projectDataStore';
 import { resolveAssetUrl } from '../../utils/assetUrl';
 import { BlogImageLightbox } from './BlogImageLightbox';
+import { BlogSectionHeader } from './BlogSectionHeader';
 
 /**
  * Отрисовывает страницу «О блоге → Шапка» с описанием композиции,
@@ -30,19 +31,10 @@ export function BlogHeaderSection() {
       aria-label="О блоге: Шапка"
     >
       <div className="blog-overview-frame">
-        <div className="blog-acts-header">
-          <div className="dossier-headline-block">
-            <div className="vyazel-wrapper">
-              <div className="vyazel-ribbon" aria-hidden="true">
-                <span className="vyazel-streak vyazel-streak--1" />
-                <span className="vyazel-streak vyazel-streak--2" />
-                <span className="vyazel-streak vyazel-streak--3" />
-              </div>
-              <h1 className="serif-vyazel serif-vyazel--blog">{headerData.primaryWord}</h1>
-            </div>
-            <p className="dossier-secondary-word">{headerData.secondaryWord}</p>
-          </div>
-        </div>
+        <BlogSectionHeader
+          primaryWord={headerData.primaryWord}
+          secondaryWord={headerData.secondaryWord}
+        />
 
         {/* Основная рабочая панель ТЗ по шапке */}
         <section
@@ -57,7 +49,7 @@ export function BlogHeaderSection() {
               </h2>
             </div>
 
-            <Link to="/tz/blog/overview#readiness" className="blog-tz-link">
+            <Link to="/tz/blog/readiness" className="blog-tz-link">
               <span>Таблица готовности</span>
               <span aria-hidden="true">↗</span>
             </Link>
