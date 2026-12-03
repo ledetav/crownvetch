@@ -6248,6 +6248,42 @@
   color: var(--glitch-cyan);
 }
 
+/* В двухколоночном каркасе с левым оглавлением выносим «Дедлайн + Прогресс»
+   над таблицей горизонтальной парой карточек, чтобы все 6 колонок таблицы помещались без обрезки */
+.blog-workspace .blog-readiness-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.blog-workspace .blog-readiness-sidebar {
+  order: -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Последняя нечётная карточка на карте ТЗ занимает полную ширину сетки для симметрии */
+.blog-map-grid .blog-map-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 680px) {
+  /* На узких экранах оставляем в липкой шапке строго 1 строку: «Разделы» слева, поиск и прогресс справа */
+  .blog-context-switch {
+    display: none;
+  }
+
+  .blog-workspace .serif-vyazel--blog {
+    font-size: clamp(1.36rem, 5.2vw, 1.75rem);
+    line-height: 1.08;
+  }
+
+  .blog-workspace .blog-readiness-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
 
 
 
