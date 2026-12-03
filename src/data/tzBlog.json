@@ -29,6 +29,11 @@
       "target": "/tz/blog/header"
     },
     {
+      "id": "interface",
+      "label": "Интерфейс",
+      "target": "/tz/blog/interface"
+    },
+    {
       "id": "acts",
       "label": "Акты",
       "target": "/tz/blog/acts"

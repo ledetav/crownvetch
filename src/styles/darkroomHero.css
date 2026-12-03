@@ -1822,6 +1822,46 @@
   padding-top: 4px;
 }
 
+/* Раздел «О блоге → Интерфейс и код» (/tz/blog/interface) */
+.blog-interface-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.blog-interface-ordered-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.blog-interface-ordered-list__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(11, 19, 23, 0.72);
+  border: 1px solid rgba(59, 199, 214, 0.2);
+  border-left: 2px solid var(--glitch-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.62;
+  color: var(--text-primary);
+}
+
+.blog-interface-ordered-list__num {
+  font-family: var(--font-condensed);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--glitch-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Шапка раздела «О блоге → Акты» с заголовком, меню четырёх актов и общей заметкой */
 .blog-acts-header {
   display: flex;
