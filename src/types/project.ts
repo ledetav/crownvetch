@@ -581,8 +581,18 @@ export interface TzBlogPaletteDataset {
   groups: BlogPaletteGroup[];
 }
 
-/** Идентификаторы внутренних вкладок раздела «О блоге → Интерфейс» */
+/** Идентификаторы внутренних вкладок раздела «ТЗ блога → Интерфейс и код» */
 export type BlogInterfaceTabId = 'watch' | 'novel-ui' | 'code';
+
+/** Структурированная таблица внутри блока спецификации «Интерфейс и код» */
+export interface BlogInterfaceSpecTable {
+  /** Подпись таблицы для скринридеров (aria-label / caption) */
+  caption: string;
+  /** Заголовки столбцов таблицы */
+  headers: string[];
+  /** Строки таблицы (значения ячеек в порядке заголовков) */
+  rows: string[][];
+}
 
 /** Отдельный тематический блок спецификации внутри вкладки «Интерфейс и код» */
 export interface BlogInterfaceSpecBlock {
@@ -594,11 +604,13 @@ export interface BlogInterfaceSpecBlock {
   points?: string[];
   /** Нумерованный список слоёв или этапов (например, 2 PNG-файла часов) */
   orderedPoints?: string[];
+  /** Структурированная таблица параметров (например, карта слоёв z-index) */
+  table?: BlogInterfaceSpecTable;
   /** Необязательное выделенное примечание под списком */
   note?: string;
 }
 
-/** Внутренняя вкладка раздела «О блоге → Интерфейс» («Часы», «Оформление новеллы», «Для кодера») */
+/** Внутренняя вкладка раздела «ТЗ блога → Интерфейс и код» («Часы», «Оформление новеллы», «Для кодера») */
 export interface BlogInterfaceTab {
   /** Системный идентификатор вкладки */
   id: BlogInterfaceTabId;
@@ -614,6 +626,13 @@ export interface BlogInterfaceTab {
   comingSoon?: boolean;
   /** Текст-заглушка для плашки «СКОРО» */
   summary?: string;
+  /** Необязательная ссылка на смежный подраздел (например, из плашки «СКОРО» к таблице слоёв) */
+  relatedLink?: {
+    /** Текст кнопки перехода */
+    label: string;
+    /** Целевой маршрут (с якорем при наличии) */
+    target: string;
+  };
   /** Структурированные блоки требований выбранной вкладки */
   blocks?: BlogInterfaceSpecBlock[];
 }
