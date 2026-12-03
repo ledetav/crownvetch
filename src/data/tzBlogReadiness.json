@@ -488,6 +488,42 @@
           "resultUrl": ""
         },
         {
+          "id": "act3-scene3-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: Реплики (Вязель и Лу Гуан; фиксация канала через чтение дневника)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-mansard-general-bg",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Общий фон мансарды 1859 (камера, ртутная баня над спиртовкой, окно, стопка писем, дневник)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Реплики (правило 12 часов, осмотр мансарды, пары фактов для дедукции)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-deduction-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Интерактив #2 (доска сопоставления фактов — 3 наблюдения ↔ 3 фрагмента дневника)",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
           "id": "general-act-3-code",
           "tzUrl": "/tz/blog/acts#act-3",
           "title": "Код Акта III",
