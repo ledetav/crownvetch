@@ -172,9 +172,12 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
   // 3. Интерфейс и код (Часы, Оформление новеллы, Для кодера)
   for (const tab of interfaceData.tabs) {
     const blocksText = (tab.blocks ?? [])
-      .map((b) =>
-        `${b.title} ${(b.points ?? []).join(' ')} ${(b.orderedPoints ?? []).join(' ')} ${b.note ?? ''}`,
-      )
+      .map((b) => {
+        const tableText = b.table
+          ? `${b.table.headers.join(' ')} ${b.table.rows.flat().join(' ')}`
+          : '';
+        return `${b.title} ${(b.points ?? []).join(' ')} ${(b.orderedPoints ?? []).join(' ')} ${tableText} ${b.note ?? ''}`;
+      })
       .join(' ');
     items.push({
       id: `iface-${tab.id}`,
