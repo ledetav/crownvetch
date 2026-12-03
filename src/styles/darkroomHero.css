@@ -5859,19 +5859,11 @@
   transform: translateY(-1px);
 }
 
-.blog-map-card__meta-row {
+.blog-map-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.blog-map-card__meta {
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
-  letter-spacing: 0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
 }
 
 .blog-map-card__arrow {
