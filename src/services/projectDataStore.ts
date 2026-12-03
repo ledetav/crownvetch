@@ -8,6 +8,7 @@ import tzBlogData from '../data/tzBlog.json';
 import tzBlogHeaderData from '../data/tzBlogHeader.json';
 import tzBlogOverviewData from '../data/tzBlogOverview.json';
 import tzBlogPaletteData from '../data/tzBlogPalette.json';
+import tzBlogReadinessData from '../data/tzBlogReadiness.json';
 import tzHeroData from '../data/tzHero.json';
 import tzOwnerData from '../data/tzOwner.json';
 import type {
@@ -17,6 +18,7 @@ import type {
   TzBlogHeaderDataset,
   TzBlogOverviewDataset,
   TzBlogPaletteDataset,
+  TzBlogReadinessDataset,
   TzHeroDataset,
   TzOwnerDataset,
 } from '../types/project';
@@ -47,11 +49,20 @@ export function getTzBlogDataset(): TzBlogDataset {
 
 /**
  * Возвращает данные вкладки «Общая информация» раздела «О блоге»
- * (внутренние вкладки, аннотация, памятка по работе и таблица готовности).
+ * (целевая дата дня рождения, внутренние вкладки, аннотация и памятка по работе).
  * @returns Набор данных из tzBlogOverview.json.
  */
 export function getTzBlogOverviewDataset(): TzBlogOverviewDataset {
   return tzBlogOverviewData as unknown as TzBlogOverviewDataset;
+}
+
+/**
+ * Возвращает данные отдельной страницы «Таблица готовности» раздела «О блоге»
+ * (заголовок, пояснение и список разделов готовности со сроками и работами).
+ * @returns Набор данных из tzBlogReadiness.json.
+ */
+export function getTzBlogReadinessDataset(): TzBlogReadinessDataset {
+  return tzBlogReadinessData as unknown as TzBlogReadinessDataset;
 }
 
 /**
