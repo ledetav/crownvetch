@@ -5166,11 +5166,21 @@
   background: rgba(232, 190, 103, 0.08);
 }
 
+/* Отделённая от ТЗ внешняя кнопка/панель возврата к анкете персонажа и владельца */
 .blog-context-switch {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  min-height: 34px;
+  padding: 0 11px;
+  background: rgba(11, 19, 23, 0.72);
+  border: 1px solid rgba(234, 226, 208, 0.22);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.blog-context-switch:hover {
+  border-color: rgba(232, 190, 103, 0.45);
 }
 
 .blog-context-switch__back,
@@ -5180,7 +5190,7 @@
   gap: 6px;
   min-height: 32px;
   font-family: var(--font-condensed);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -5517,39 +5527,6 @@
   color: var(--text-muted);
 }
 
-.blog-sidebar__footer {
-  padding-top: 14px;
-  border-top: 1px solid rgba(234, 226, 208, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.blog-sidebar__dossier-links {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  flex-wrap: wrap;
-}
-
-.blog-sidebar__dossier-link {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-  transition: color 0.15s ease;
-}
-
-.blog-sidebar__dossier-link:hover,
-.blog-sidebar__dossier-link:focus-visible {
-  outline: none;
-  color: var(--accent-amber);
-}
-
-.blog-sidebar__dossier-sep {
-  color: rgba(234, 226, 208, 0.28);
-}
-
 /* Мобильный drawer оглавления */
 .blog-drawer-backdrop {
   position: fixed;
@@ -5687,13 +5664,15 @@
     gap: 0;
   }
 
-  .blog-context-switch__sep,
-  .blog-context-switch__link {
+  /* В мобильной и планшетной шапке убираем компактную плашку прогресса, освобождая место под кнопку возврата к анкете */
+  .blog-topbar-progress {
     display: none;
   }
 }
 
 @media (max-width: 680px) {
+  .blog-context-switch__sep,
+  .blog-context-switch__link,
   .blog-context-switch__back-full {
     display: none;
   }
@@ -5703,17 +5682,17 @@
   }
 
   .blog-topbar-left {
-    gap: 10px;
+    gap: 8px;
   }
 
-  .blog-topbar-progress {
-    min-width: 0;
-    padding: 4px 8px 5px;
+  .blog-context-switch {
+    min-height: 36px;
+    padding: 0 10px;
   }
 
-  .blog-topbar-progress__row {
-    font-size: 0.64rem;
-    gap: 5px;
+  .blog-context-switch__back {
+    min-height: 34px;
+    color: var(--text-primary);
   }
 }
 
@@ -6260,9 +6239,26 @@
 }
 
 @media (max-width: 680px) {
-  /* На узких экранах оставляем в липкой шапке строго 1 строку: «Разделы» слева, поиск и прогресс справа */
-  .blog-context-switch {
-    display: none;
+  /* На мобильном экране в ТЗ блога держим шапку строго в 1 горизонтальную строку: «Разделы» + «← Анкета» слева, поиск справа */
+  .darkroom-topbar:has(.blog-topbar-left) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .darkroom-topbar:has(.blog-topbar-left) .darkroom-topbar__left {
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .blog-search-trigger {
+    min-height: 36px;
+    width: 36px;
+    padding: 0;
+    justify-content: center;
   }
 
   .blog-workspace .serif-vyazel--blog {

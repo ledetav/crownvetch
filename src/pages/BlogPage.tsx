@@ -87,7 +87,7 @@ export function BlogPage() {
     document.title = `ТЗ блога — ${subtitle}`;
   }, [activeTab, activeTabId, hash]);
 
-  // Левая зона верхней панели: кнопка мобильного меню + подписанный возврат к досье
+  // Левая зона верхней панели: кнопка мобильного меню + отделённый переход обратно к анкете
   const topbarLeft = (
     <div className="blog-topbar-left">
       <button
@@ -101,15 +101,15 @@ export function BlogPage() {
         <span>Разделы</span>
       </button>
 
-      <nav className="blog-context-switch" aria-label="Переход к досье">
+      <nav className="blog-context-switch" aria-label="Возврат к анкете персонажа и владельца">
         <Link
           to={blogData.backTarget}
           className="blog-context-switch__back"
-          aria-label={blogData.backAriaLabel}
+          aria-label="Вернуться к анкете персонажа и владельца"
         >
           <ArrowLeft size={14} aria-hidden="true" />
           <span className="blog-context-switch__back-full">О персонаже</span>
-          <span className="blog-context-switch__back-short">Досье</span>
+          <span className="blog-context-switch__back-short">Анкета</span>
         </Link>
         <span className="blog-context-switch__sep" aria-hidden="true">
           ·

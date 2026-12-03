@@ -1,12 +1,12 @@
 {
-  "primaryWord": "ОБЗОР И КАРТА ТЗ",
+  "primaryWord": "ДОРОЖНАЯ КАРТА",
   "secondaryWord": "АННОТАЦИЯ, НАВИГАТОР ПО РОЛЯМ И ПАМЯТКА ХУДОЖНИКУ",
   "birthdayDate": "2026-12-29",
   "microTabs": [
     {
       "id": "annotation",
       "anchor": "#annotation",
-      "label": "Обзор и карта ТЗ"
+      "label": "Дорожная карта"
     },
     {
       "id": "guide",

@@ -37,16 +37,16 @@ function buildBreadcrumbs(pathname: string, hash: string): BreadcrumbItem[] {
 
   if (section === 'overview') {
     if (hash === '#guide') {
-      items.push({ label: 'Старт и планирование', to: '/tz/blog/overview' });
+      items.push({ label: 'Основная информация', to: '/tz/blog/overview' });
       items.push({ label: 'Памятка художнику' });
     } else {
-      items.push({ label: 'Обзор и карта ТЗ' });
+      items.push({ label: 'Дорожная карта' });
     }
     return items;
   }
 
   if (section === 'readiness') {
-    items.push({ label: 'Старт и планирование', to: '/tz/blog/overview' });
+    items.push({ label: 'Основная информация', to: '/tz/blog/overview' });
     items.push({ label: 'Таблица готовности' });
     return items;
   }
@@ -55,7 +55,7 @@ function buildBreadcrumbs(pathname: string, hash: string): BreadcrumbItem[] {
     const charactersData = getTzBlogCharactersDataset();
     const target = resolveCharacterTargetFromHash(hash, charactersData.characters);
     const activeChar = charactersData.characters.find((item) => item.id === target.characterId);
-    items.push({ label: 'Визуал и ассеты', to: '/tz/blog/overview' });
+    items.push({ label: 'Визуал', to: '/tz/blog/overview' });
     items.push({ label: 'Персонажи', to: '/tz/blog/characters' });
     if (activeChar) {
       items.push({ label: activeChar.label });
@@ -64,13 +64,13 @@ function buildBreadcrumbs(pathname: string, hash: string): BreadcrumbItem[] {
   }
 
   if (section === 'palette') {
-    items.push({ label: 'Визуал и ассеты', to: '/tz/blog/overview' });
+    items.push({ label: 'Визуал', to: '/tz/blog/overview' });
     items.push({ label: 'Палитра' });
     return items;
   }
 
   if (section === 'header') {
-    items.push({ label: 'Визуал и ассеты', to: '/tz/blog/overview' });
+    items.push({ label: 'Визуал', to: '/tz/blog/overview' });
     items.push({ label: 'Шапка блога' });
     return items;
   }
@@ -79,7 +79,7 @@ function buildBreadcrumbs(pathname: string, hash: string): BreadcrumbItem[] {
     const actsData = getTzBlogActsDataset();
     const target = resolveActTargetFromHash(hash, actsData.acts);
     const activeAct = actsData.acts.find((item) => item.id === target.actId);
-    items.push({ label: 'Сценарий и разработка', to: '/tz/blog/overview' });
+    items.push({ label: 'Текст и код', to: '/tz/blog/overview' });
     items.push({ label: 'Акты', to: '/tz/blog/acts' });
     if (activeAct) {
       items.push({ label: activeAct.label });
@@ -91,7 +91,7 @@ function buildBreadcrumbs(pathname: string, hash: string): BreadcrumbItem[] {
     const interfaceData = getTzBlogInterfaceDataset();
     const activeTab =
       interfaceData.tabs.find((tab) => tab.anchor === hash) ?? interfaceData.tabs[0];
-    items.push({ label: 'Сценарий и разработка', to: '/tz/blog/overview' });
+    items.push({ label: 'Текст и код', to: '/tz/blog/overview' });
     items.push({ label: 'Интерфейс и код', to: '/tz/blog/interface' });
     if (activeTab) {
       items.push({ label: activeTab.label });

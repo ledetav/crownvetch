@@ -97,11 +97,11 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
     {
       id: 'sec-overview',
       category: 'Раздел',
-      title: 'Обзор и карта ТЗ',
+      title: 'Дорожная карта',
       subtitle: 'Аннотация, быстрый старт по ролям и полная карта разделов',
       to: '/tz/blog/overview#annotation',
       searchText: normalizeText(
-        `Обзор карта ТЗ аннотация старт навигация ${overviewData.annotationBody}`,
+        `Дорожная карта обзор карта ТЗ аннотация старт навигация ${overviewData.annotationBody}`,
       ),
       featured: true,
     },

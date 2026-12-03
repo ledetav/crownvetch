@@ -2,9 +2,9 @@
  * Постоянное левое боковое оглавление (Desktop Sidebar) и выдвижное мобильное меню (Drawer)
  * для всех страниц «ТЗ блога» (/tz/blog/*).
  * Группирует все разделы ТЗ на три понятных смысловых блока:
- * 1) Старт и планирование (Обзор и карта ТЗ, Памятка художнику, Таблица готовности);
- * 2) Визуал и ассеты (Персонажи с подпунктами героев, Палитра, Шапка блога);
- * 3) Сценарий и разработка (Акты I–IV с быстрыми переходами, Интерфейс и код).
+ * 1) Основная информация (Дорожная карта, Памятка художнику, Таблица готовности);
+ * 2) Визуал (Персонажи с подпунктами героев, Палитра, Шапка блога);
+ * 3) Текст и код (Акты I–IV с быстрыми переходами, Интерфейс и код).
  */
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -175,9 +175,9 @@ export function BlogSidebarNav({ isMobileOpen, onCloseMobile }: BlogSidebarNavPr
       </div>
 
       <nav className="blog-sidebar__nav" aria-label="Оглавление технического задания">
-        {/* Блок 1: Старт и планирование */}
+        {/* Блок 1: Основная информация */}
         <div className="blog-sidebar__group">
-          <span className="blog-sidebar__group-label">01 · Старт и планирование</span>
+          <span className="blog-sidebar__group-label">01 · Основная информация</span>
           <ul className="blog-sidebar__list">
             <li>
               <Link
@@ -187,7 +187,7 @@ export function BlogSidebarNav({ isMobileOpen, onCloseMobile }: BlogSidebarNavPr
                 onClick={handleNavClick}
               >
                 <Compass size={15} className="blog-sidebar__icon" aria-hidden="true" />
-                <span className="blog-sidebar__text">Обзор и карта ТЗ</span>
+                <span className="blog-sidebar__text">Дорожная карта</span>
               </Link>
             </li>
             <li>
@@ -218,9 +218,9 @@ export function BlogSidebarNav({ isMobileOpen, onCloseMobile }: BlogSidebarNavPr
           </ul>
         </div>
 
-        {/* Блок 2: Визуал и ассеты */}
+        {/* Блок 2: Визуал */}
         <div className="blog-sidebar__group">
-          <span className="blog-sidebar__group-label">02 · Визуал и ассеты</span>
+          <span className="blog-sidebar__group-label">02 · Визуал</span>
           <ul className="blog-sidebar__list">
             <li>
               <div className="blog-sidebar__branch-row">
@@ -294,9 +294,9 @@ export function BlogSidebarNav({ isMobileOpen, onCloseMobile }: BlogSidebarNavPr
           </ul>
         </div>
 
-        {/* Блок 3: Сценарий и разработка */}
+        {/* Блок 3: Текст и код */}
         <div className="blog-sidebar__group">
-          <span className="blog-sidebar__group-label">03 · Сценарий и разработка</span>
+          <span className="blog-sidebar__group-label">03 · Текст и код</span>
           <ul className="blog-sidebar__list">
             <li>
               <div className="blog-sidebar__branch-row">
@@ -391,22 +391,6 @@ export function BlogSidebarNav({ isMobileOpen, onCloseMobile }: BlogSidebarNavPr
           </ul>
         </div>
       </nav>
-
-      {/* Внешний контур ТЗ (переход обратно к досье персонажа и владельца) */}
-      <div className="blog-sidebar__footer">
-        <span className="blog-sidebar__group-label">Досье</span>
-        <div className="blog-sidebar__dossier-links">
-          <Link to="/tz/character" className="blog-sidebar__dossier-link" onClick={handleNavClick}>
-            О персонаже
-          </Link>
-          <span className="blog-sidebar__dossier-sep" aria-hidden="true">
-            ·
-          </span>
-          <Link to="/tz/owner" className="blog-sidebar__dossier-link" onClick={handleNavClick}>
-            О владельце
-          </Link>
-        </div>
-      </div>
     </div>
   );
 

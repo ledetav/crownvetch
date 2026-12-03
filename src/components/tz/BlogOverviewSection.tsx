@@ -1,8 +1,8 @@
 /**
- * Секция «Общая информация» внутри отдельной страницы «О блоге» (/tz/blog/overview).
+ * Секция «Дорожная карта» внутри отдельной страницы «ТЗ блога» (/tz/blog/overview).
  * Отображает единую шапку с заголовком со световыми прострелами, переключателем двух
- * внутренних вкладок («Аннотация» и «Памятка по работе») слева и общей сводкой
- * до дня рождения справа, а ниже — содержимое активной вкладки.
+ * внутренних вкладок («Дорожная карта» и «Памятка художнику») слева и основной плашкой
+ * прогресса справа (только на вкладке «Дорожная карта»), а ниже — содержимое активной вкладки.
  * При открытии устаревшей ссылки /tz/blog/overview#readiness выполняет мягкий редирект
  * на самостоятельную страницу /tz/blog/readiness.
  */
@@ -31,8 +31,8 @@ function resolveOverviewTabFromHash(hash: string): OverviewTabId {
 }
 
 /**
- * Отрисовывает содержимое вкладки «Обзор и карта ТЗ» с шапкой, общей сводкой,
- * аннотацией, навигатором по ролям и картой разделов, а также «Памяткой художнику».
+ * Отрисовывает содержимое вкладки «Дорожная карта» с шапкой, основной плашкой прогресса,
+ * аннотацией, навигатором по ролям и картой разделов, а также вкладку «Памятка художнику».
  * @returns JSX-разметка страницы /tz/blog/overview или редирект при якоре #readiness.
  */
 export function BlogOverviewSection() {
@@ -62,13 +62,13 @@ export function BlogOverviewSection() {
     <section
       data-section="blog-overview"
       className="viewfinder-slide viewfinder-slide--active"
-      aria-label="ТЗ блога: Обзор и карта ТЗ"
+      aria-label="ТЗ блога: Дорожная карта"
     >
       <div className="blog-overview-frame">
         <BlogSectionHeader
           primaryWord={overviewData.primaryWord}
           secondaryWord={overviewData.secondaryWord}
-          showFullSummary
+          showFullSummary={activeTab === 'annotation'}
         >
           <BlogOverviewSubnav
             tabs={overviewData.microTabs}
