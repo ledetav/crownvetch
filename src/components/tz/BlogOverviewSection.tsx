@@ -13,6 +13,7 @@ import type { BlogOverviewMicroTab } from '../../types/project';
 import { BlogAnnotationBlock } from './BlogAnnotationBlock';
 import { BlogOverviewSubnav } from './BlogOverviewSubnav';
 import { BlogSectionHeader } from './BlogSectionHeader';
+import { BlogTzMap } from './BlogTzMap';
 import { BlogWorkGuidePanel } from './BlogWorkGuidePanel';
 
 type OverviewTabId = BlogOverviewMicroTab['id'];
@@ -30,8 +31,8 @@ function resolveOverviewTabFromHash(hash: string): OverviewTabId {
 }
 
 /**
- * Отрисовывает содержимое вкладки «Общая информация» с шапкой, общей сводкой
- * и переключением между вкладками «Аннотация» и «Памятка по работе».
+ * Отрисовывает содержимое вкладки «Обзор и карта ТЗ» с шапкой, общей сводкой,
+ * аннотацией, навигатором по ролям и картой разделов, а также «Памяткой художнику».
  * @returns JSX-разметка страницы /tz/blog/overview или редирект при якоре #readiness.
  */
 export function BlogOverviewSection() {
@@ -61,7 +62,7 @@ export function BlogOverviewSection() {
     <section
       data-section="blog-overview"
       className="viewfinder-slide viewfinder-slide--active"
-      aria-label="О блоге: Общая информация"
+      aria-label="ТЗ блога: Обзор и карта ТЗ"
     >
       <div className="blog-overview-frame">
         <BlogSectionHeader
@@ -76,7 +77,12 @@ export function BlogOverviewSection() {
           />
         </BlogSectionHeader>
 
-        {activeTab === 'annotation' && <BlogAnnotationBlock body={overviewData.annotationBody} />}
+        {activeTab === 'annotation' && (
+          <>
+            <BlogAnnotationBlock body={overviewData.annotationBody} />
+            <BlogTzMap />
+          </>
+        )}
 
         {activeTab === 'guide' && <BlogWorkGuidePanel guide={overviewData.workGuide} />}
       </div>

@@ -5717,6 +5717,214 @@
   }
 }
 
+/* ==========================================================================
+ * Карта ТЗ и быстрый старт по ролям на стартовой странице (/tz/blog/overview)
+ * ========================================================================== */
+
+.blog-tz-map {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  min-width: 0;
+}
+
+.blog-tz-map__block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.blog-tz-map__head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(234, 226, 208, 0.12);
+}
+
+.blog-role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.blog-role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  background: rgba(11, 19, 23, 0.68);
+  border: 1px solid rgba(234, 226, 208, 0.14);
+}
+
+.blog-role-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.blog-role-card__index {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--glitch-cyan);
+}
+
+.blog-role-card__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.blog-role-card__subtitle {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.blog-role-card__links {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid rgba(234, 226, 208, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.blog-role-card__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-primary);
+  transition: color 0.15s ease;
+}
+
+.blog-role-card__link:hover,
+.blog-role-card__link:focus-visible {
+  outline: none;
+  color: var(--glitch-cyan);
+}
+
+.blog-role-card__link svg {
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.blog-role-card__link:hover svg,
+.blog-role-card__link:focus-visible svg {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+.blog-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.blog-map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 17px;
+  background: rgba(18, 24, 27, 0.7);
+  border: 1px solid rgba(234, 226, 208, 0.14);
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.blog-map-card:hover,
+.blog-map-card:focus-visible {
+  outline: none;
+  border-color: rgba(232, 190, 103, 0.58);
+  background: rgba(232, 190, 103, 0.06);
+  transform: translateY(-1px);
+}
+
+.blog-map-card__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.blog-map-card__meta {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.blog-map-card__arrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.blog-map-card:hover .blog-map-card__arrow,
+.blog-map-card:focus-visible .blog-map-card__arrow {
+  color: var(--accent-amber);
+  transform: translate(2px, -2px);
+}
+
+.blog-map-card__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-condensed);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.blog-map-card:hover .blog-map-card__title,
+.blog-map-card:focus-visible .blog-map-card__title {
+  color: var(--accent-amber);
+}
+
+.blog-map-card__desc {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1120px) {
+  .blog-role-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .blog-map-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
 
 
 
