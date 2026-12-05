@@ -72,6 +72,12 @@ function extractScenesFromFlow(
         if (col.scene) {
           scenes.push(col.scene);
         }
+        // Добавляем последовательные сцены внутри колонки ветки (например, Сцена 9.3 после 9.2)
+        if (col.followUpSteps) {
+          for (const step of col.followUpSteps) {
+            scenes.push(step.scene);
+          }
+        }
       }
     }
   }
