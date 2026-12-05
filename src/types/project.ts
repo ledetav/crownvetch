@@ -280,6 +280,8 @@ export interface TzBlogReadinessDataset {
   readinessHeading: string;
   /** Краткое пояснение к таблице готовности */
   readinessNote: string;
+  /** Общий крайний срок для сводной вкладки «Все разделы» в формате YYYY-MM-DD (при наличии) */
+  allSectionsDeadlineDate?: string;
   /** Разделы готовности (Общее, Шапка, Акты I–IV, Вторая часть, Кредиты) со списком работ и дедлайнами */
   readinessSections: BlogReadinessSection[];
 }

@@ -46,6 +46,8 @@ interface BlogReadinessTableProps {
   heading: string;
   /** Краткое пояснение к таблице */
   note: string;
+  /** Общий дедлайн для сводного режима «Все разделы» в формате YYYY-MM-DD (если задан в JSON) */
+  allSectionsDeadlineDate?: string;
   /** Массив разделов готовности из tzBlogReadiness.json */
   sections: BlogReadinessSection[];
 }
@@ -69,7 +71,12 @@ function resolveNearestDeadline(sections: BlogReadinessSection[]): string {
  * @param props Заголовок, пояснение и список разделов из JSON.
  * @returns JSX-разметка панели таблицы готовности.
  */
-export function BlogReadinessTable({ heading, note, sections }: BlogReadinessTableProps) {
+export function BlogReadinessTable({
+  heading,
+  note,
+  allSectionsDeadlineDate,
+  sections,
+}: BlogReadinessTableProps) {
   const [activeScopeId, setActiveScopeId] = useState<ReadinessScopeId>('all');
   const [activeTagFilter, setActiveTagFilter] = useState<BlogTagFilterValue>('all');
   const [activeAssignee, setActiveAssignee] = useState<string>(ASSIGNEE_FILTER_ALL);
@@ -186,7 +193,7 @@ export function BlogReadinessTable({ heading, note, sections }: BlogReadinessTab
     activeScopeId === 'all' ? 'Все разделы' : (activeSection?.label ?? 'Раздел');
   const sidebarDeadline =
     activeScopeId === 'all'
-      ? resolveNearestDeadline(sections)
+      ? (allSectionsDeadlineDate?.trim() || resolveNearestDeadline(sections))
       : (activeSection?.deadlineDate ?? '');
   const sidebarWorks = worksAfterAssignee.map((entry) => entry.work);
 
