@@ -184,28 +184,81 @@ export function formatActFlowForClipboard(flow: BlogActFlowNode[]): string {
     }
 
     if (node.kind === 'branch') {
-      // Форматируем каждую колонку ветвления: входное действие, сцену (если есть) и выход/возврат
+      // Форматируем каждую колонку ветвления: входное действие, сцену, доп. шаги и выход/возврат
       const mergeTarget = findNextSceneTarget(flow, index + 1);
       for (const column of node.columns) {
+        const followUpSteps = column.followUpSteps ?? [];
+
         if (column.beforeAction) {
           const beforeTarget = column.scene
             ? extractSceneNumber(column.scene.title)
-            : column.loopsBack
-              ? null
-              : mergeTarget;
+            : followUpSteps[0]
+              ? extractSceneNumber(followUpSteps[0].scene.title)
+              : column.loopsBack
+                ? null
+                : mergeTarget;
           entries.push(formatActionLine(column.beforeAction, beforeTarget));
         }
 
+        const afterTarget = column.loopsBack ? null : mergeTarget;
+        const closingActions = column.afterAction
+          ? [formatActionLine(column.afterAction, afterTarget)]
+          : column.loopsBack && column.returnLabel
+            ? [`Переход обратно ${lowercaseFirstLetter(column.returnLabel)}.`]
+            : [];
+
         if (column.scene) {
-          const afterTarget = column.loopsBack ? null : mergeTarget;
-          const columnActions = column.afterAction
-            ? [formatActionLine(column.afterAction, afterTarget)]
-            : column.loopsBack && column.returnLabel
-              ? [`Переход обратно ${lowercaseFirstLetter(column.returnLabel)}.`]
+          if (followUpSteps.length === 0) {
+            entries.push(formatSceneEntry(column.scene, closingActions));
+          } else {
+            // Если внутри колонки есть дополнительные шаги, действие перехода привязываем к предыдущей сцене
+            const firstFollowUp = followUpSteps[0];
+            const primaryActions = firstFollowUp.beforeAction
+              ? [
+                  formatActionLine(
+                    firstFollowUp.beforeAction,
+                    extractSceneNumber(firstFollowUp.scene.title),
+                  ),
+                ]
               : [];
-          entries.push(formatSceneEntry(column.scene, columnActions));
+            entries.push(formatSceneEntry(column.scene, primaryActions));
+
+            followUpSteps.forEach((step, stepIdx) => {
+              const nextStep = followUpSteps[stepIdx + 1];
+              const stepActions = nextStep
+                ? nextStep.beforeAction
+                  ? [
+                      formatActionLine(
+                        nextStep.beforeAction,
+                        extractSceneNumber(nextStep.scene.title),
+                      ),
+                    ]
+                  : []
+                : closingActions;
+              entries.push(formatSceneEntry(step.scene, stepActions));
+            });
+          }
+        } else if (followUpSteps.length > 0) {
+          followUpSteps.forEach((step, stepIdx) => {
+            if (stepIdx === 0 && step.beforeAction) {
+              entries.push(
+                formatActionLine(step.beforeAction, extractSceneNumber(step.scene.title)),
+              );
+            }
+            const nextStep = followUpSteps[stepIdx + 1];
+            const stepActions = nextStep
+              ? nextStep.beforeAction
+                ? [
+                    formatActionLine(
+                      nextStep.beforeAction,
+                      extractSceneNumber(nextStep.scene.title),
+                    ),
+                  ]
+                : []
+              : closingActions;
+            entries.push(formatSceneEntry(step.scene, stepActions));
+          });
         } else if (column.afterAction) {
-          const afterTarget = column.loopsBack ? null : mergeTarget;
           entries.push(formatActionLine(column.afterAction, afterTarget));
         }
       }
