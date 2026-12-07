@@ -280,6 +280,8 @@ export interface TzBlogReadinessDataset {
   readinessHeading: string;
   /** Краткое пояснение к таблице готовности */
   readinessNote: string;
+  /** Общий крайний срок для сводной вкладки «Все разделы» в формате YYYY-MM-DD (при наличии) */
+  allSectionsDeadlineDate?: string;
   /** Разделы готовности (Общее, Шапка, Акты I–IV, Вторая часть, Кредиты) со списком работ и дедлайнами */
   readinessSections: BlogReadinessSection[];
 }
@@ -329,7 +331,15 @@ export interface BlogActActionBridge {
   isReturn?: boolean;
 }
 
-/** Колонка параллельной ветки схемы (входное действие, сцена осмотра и закрывающее действие/возврат) */
+/** Дополнительный последовательный шаг внутри колонки ветвления (действие-мостик и сцена) */
+export interface BlogActBranchFollowUpStep {
+  /** Необязательное действие-переход перед дополнительной сценой внутри ветки */
+  beforeAction?: BlogActActionBridge;
+  /** Дополнительная сцена, раскрываемая следом внутри той же колонки ветки */
+  scene: BlogActScene;
+}
+
+/** Колонка параллельной ветки схемы (входное действие, сцена осмотра, доп. шаги и закрывающее действие/возврат) */
 export interface BlogActBranchColumn {
   /** Необязательный идентификатор колонки (используется как ключ, если колонка без сцены) */
   id?: string;
@@ -337,6 +347,8 @@ export interface BlogActBranchColumn {
   beforeAction?: BlogActActionBridge;
   /** Сцена внутри ветки (например, Сцена 3.1, Сцена 9.1 или Сцена 9.2) */
   scene?: BlogActScene;
+  /** Необязательные последовательные шаги (действие + сцена) внутри той же колонки после основной сцены */
+  followUpSteps?: BlogActBranchFollowUpStep[];
   /** Необязательный мостик-действие или возврат под сценой внутри колонки */
   afterAction?: BlogActActionBridge;
   /** Если true, ветка возвращается наверх к предыдущей сцене и не сливается с нижней стрелкой к следующей сцене */
