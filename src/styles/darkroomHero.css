@@ -3322,7 +3322,7 @@
   background: rgba(59, 199, 214, 0.1);
 }
 
-/* Таблица работ выбранного раздела (Ссылка на ТЗ / Название работы / Тег / Статус / Исполнитель / Ссылка на готовую работу) */
+/* Таблица работ выбранного раздела (Ссылка на ТЗ / Название работы / Тег / Статус / Исполнитель) */
 .blog-readiness-table th,
 .blog-readiness-table td {
   vertical-align: middle;
@@ -3475,12 +3475,6 @@
   max-width: 210px;
   padding: 9px 10px;
   line-height: 1.45;
-}
-
-.blog-readiness-table__result-cell {
-  width: 1%;
-  padding: 9px 10px;
-  white-space: nowrap;
 }
 
 .blog-assignee-text {
@@ -4280,11 +4274,6 @@
     border-bottom: 1px solid rgba(234, 226, 208, 0.06);
   }
 
-  .blog-readiness-table td:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
   .blog-readiness-table td::before {
     content: attr(data-label);
     flex-shrink: 0;
@@ -4322,12 +4311,11 @@
     text-align: right;
   }
 
+  /* Визуально последняя строка мобильной карточки — убираем нижнюю границу */
   .blog-readiness-table__tz-cell {
     order: 3;
-  }
-
-  .blog-readiness-table__result-cell {
-    order: 4;
+    border-bottom: none;
+    padding-bottom: 0;
   }
 
   .blog-coming-soon-plate {
