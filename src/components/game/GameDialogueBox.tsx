@@ -12,7 +12,7 @@ import type { GameChoice, GameSceneMode } from '../../types/game';
 
 /** Свойства компонента диалогового окна и текстового квеста */
 export interface GameDialogueBoxProps {
-  /** Текущий режим сцены: текстовый блок поверх катсцены или диалог визуальной новеллы */
+  /** Текущий режим сцены: текстовый блок справа поверх градиента или нижняя плашка новеллы */
   mode: GameSceneMode;
   /** Имя говорящего (для режима visual_novel; если не задано — отображается как мысли/повествование) */
   speaker?: string;
@@ -24,18 +24,14 @@ export interface GameDialogueBoxProps {
   advanceLabel?: string;
   /** Обработчик перехода дальше по клику/тапу или физическим клавишам Space / KeyE */
   onAdvance?: () => void;
-  /** Открыть журнал истории диалогов (лог, z-index: 80) */
-  onOpenLog: () => void;
-  /** Открыть системное меню паузы и управления (z-index: 80) */
-  onOpenPause: () => void;
   /** Блокировать ли обработку клавиатурных шорткатов (например, когда открыта модалка) */
   keyboardBlocked?: boolean;
 }
 
 /**
- * Рендерит диалоговое окно новеллы или текстовый квест на слое z-index: 50.
- * @param props Содержимое реплики, выборы, режим отображения и обработчики действий.
- * @returns JSX-разметка слоя диалога и быстрых действий.
+ * Рендерит текстовый блок справа (text_quest) или длинную нижнюю плашку новеллы (visual_novel) на слое z-index: 50.
+ * @param props Содержимое реплики, выборы, режим отображения и обработчик перехода.
+ * @returns JSX-разметка слоя текста и выборов.
  */
 export function GameDialogueBox({
   mode,
@@ -44,8 +40,6 @@ export function GameDialogueBox({
   choices = [],
   advanceLabel = 'Далее',
   onAdvance,
-  onOpenLog,
-  onOpenPause,
   keyboardBlocked = false,
 }: GameDialogueBoxProps) {
   const hasChoices = choices.length > 0;
@@ -94,12 +88,62 @@ export function GameDialogueBox({
     };
   }, [canAdvance, keyboardBlocked, onAdvance]);
 
+  // Режим текстового квеста: колонка текста справа поверх тёмного градиента, переходящего в прозрачный
+  if (mode === 'text_quest') {
+    return (
+      <div className="game-dialogue-layer game-dialogue-layer--quest">
+        <aside className="game-quest-scrim" aria-label="Текстовый блок">
+          <div
+            className={`game-quest-block ${canAdvance ? 'game-quest-block--clickable' : ''}`}
+            onClick={canAdvance ? onAdvance : undefined}
+          >
+            <div className="game-quest-block__header">
+              <span className="game-dialogue-panel__narrator">
+                {speaker ?? 'Повествование'}
+              </span>
+            </div>
+
+            <p className="game-quest-block__text">{text}</p>
+
+            {canAdvance && (
+              <div className="game-quest-block__footer">
+                <button
+                  type="button"
+                  className="game-advance-btn"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onAdvance?.();
+                  }}
+                  aria-label={advanceLabel}
+                  title={advanceLabel}
+                >
+                  <svg
+                    className="game-advance-btn__icon"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M5.5 3.25 L10.75 8 L5.5 12.75"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="square"
+                      strokeLinejoin="miter"
+                    />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    );
+  }
+
+  // Режим визуальной новеллы: удлинённая нижняя плашка для мыслей, диалогов и выборов
   return (
-    <div
-      className={`game-dialogue-layer ${
-        mode === 'text_quest' ? 'game-dialogue-layer--quest' : 'game-dialogue-layer--vn'
-      }`}
-    >
+    <div className="game-dialogue-layer game-dialogue-layer--vn">
       {/* Блок выборов игрока над диалоговой плашкой */}
       {hasChoices && (
         <div className="game-choices" role="group" aria-label="Выбор действия">
@@ -120,44 +164,21 @@ export function GameDialogueBox({
         </div>
       )}
 
-      {/* Основная панель текста (разная композиция для текстового блока и визуальной новеллы) */}
       <section
-        className={`game-dialogue-panel ${
-          mode === 'text_quest' ? 'game-dialogue-panel--quest' : 'game-dialogue-panel--vn'
-        }`}
-        aria-label={mode === 'text_quest' ? 'Текстовый блок' : 'Диалоговое окно'}
+        className="game-dialogue-panel game-dialogue-panel--vn"
+        aria-label="Диалоговое окно"
       >
         <div className="game-dialogue-panel__header">
           <div className="game-dialogue-panel__identity">
             {speaker ? (
               <span className="game-dialogue-panel__speaker">{speaker}</span>
             ) : (
-              <span className="game-dialogue-panel__narrator">
-                {mode === 'text_quest' ? 'Повествование' : 'Мысли'}
-              </span>
+              <span className="game-dialogue-panel__narrator">Мысли</span>
             )}
-          </div>
-
-          {/* Панель быстрых действий (лог и системное меню) */}
-          <div className="game-quick-actions" role="toolbar" aria-label="Быстрые действия">
-            <button
-              type="button"
-              className="game-quick-btn"
-              onClick={onOpenLog}
-            >
-              Лог
-            </button>
-            <button
-              type="button"
-              className="game-quick-btn"
-              onClick={onOpenPause}
-            >
-              Меню
-            </button>
           </div>
         </div>
 
-        {/* Текст реплики или текстового блока */}
+        {/* Текст реплики или мыслей */}
         <div
           className={`game-dialogue-panel__body ${canAdvance ? 'game-dialogue-panel__body--clickable' : ''}`}
           onClick={canAdvance ? onAdvance : undefined}
@@ -165,7 +186,7 @@ export function GameDialogueBox({
           <p className="game-dialogue-panel__text">{text}</p>
         </div>
 
-        {/* Компактная кнопка-стрелка перехода дальше без текстовых подписей */}
+        {/* Компактная кнопка-стрелка перехода дальше */}
         {canAdvance && (
           <div className="game-dialogue-panel__footer">
             <button

@@ -2,11 +2,11 @@
  * Временная страница прототипа Акта I по маршруту /act-1.
  * Демонстрирует единую масштабируемую 16:9 игровую рамку (GameStage),
  * SVG-виджет электронных часов (GameWatchWidget), переключение между режимами
- * текстового квеста и визуальной новеллы, работу хотспотов, выборов,
- * фильтра эпохи 1859 и системных окон (Лог и Меню).
+ * текстового квеста (колонка справа поверх тёмного градиента) и визуальной новеллы
+ * (удлинённая нижняя плашка мыслей/диалогов), хотспоты, фильтр эпохи 1859 и системные окна.
  */
 import { useState } from 'react';
-import { ActOneBackdrop } from '../components/game/ActOneBackdrop';
+import { useSearchParams } from 'react-router-dom';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
 import type {
@@ -18,7 +18,11 @@ import type {
   GameSpriteItem,
   GameWatchState,
 } from '../types/game';
+import { resolveAssetUrl } from '../utils/assetUrl';
 import '../styles/gameStage.css';
+
+/** Временный 16:9 фон гостиной для прототипа Акта I */
+const ACT_ONE_LIVING_ROOM_BG = '/assets/aistudio/image_37e269d6.png';
 
 /** Идентификатор шага интерактивного прототипа Акта I */
 type PrototypeStepId = 'scene-1' | 'scene-2' | 'scene-3' | 'scene-3-1' | 'scene-4';
@@ -66,10 +70,8 @@ const WATCH_PRESETS: WatchPreset[] = [
 interface PrototypeStep {
   /** Идентификатор шага */
   id: PrototypeStepId;
-  /** Режим сцены (текстовый квест или визуальная новелла) */
+  /** Режим сцены (текстовый блок справа или визуальная новелла) */
   mode: GameSceneMode;
-  /** Метка сцены */
-  sceneLabel: string;
   /** Имя говорящего (пусто для повествования / мыслей без имени) */
   speaker?: string;
   /** Текст реплики или текстового блока */
@@ -78,8 +80,6 @@ interface PrototypeStep {
   defaultWatch: GameWatchState;
   /** Спрайты персонажей на слое z-index: 30 */
   sprites: GameSpriteItem[];
-  /** Показывать ли лужу на полу гостиной */
-  showPuddle: boolean;
 }
 
 /** Шаги прототипа, собранные строго по сценарию Акта I из tzBlogActs.json */
@@ -87,25 +87,20 @@ const PROTOTYPE_STEPS: Record<PrototypeStepId, PrototypeStep> = {
   'scene-1': {
     id: 'scene-1',
     mode: 'text_quest',
-    sceneLabel: 'Акт I · Сцена 1',
     text: 'Ноябрьский вечер. За окном с самого заката зарядил промозглый осенний ливень — тяжёлые капли монотонно барабанили по стеклу и старой черепице над головой. Вязель сидел на диване, подвернув под себя ногу, и уже четвёртый день подряд безвылазно закапывался в курсовую по звёздной эволюции. Единственной компанией за эти дни оставался сурок, сонно сопящий в своём домике в прохладном углу.',
     defaultWatch: { time: '22:40', mode: 'normal' },
     sprites: [],
-    showPuddle: false,
   },
   'scene-2': {
     id: 'scene-2',
     mode: 'text_quest',
-    sceneLabel: 'Акт I · Сцена 2',
     text: 'Пальцы снова замерли над клавиатурой — оставалось докрутить последний кусок расчётов. Но вдруг прямо на кончик носа сорвалась ледяная капля. Вязель моргнул, скосил глаза к переносице и медленно задрал морду к деревянному потолку. Сверху, из тёмного стыка досок, набухала следующая. Протечка.',
     defaultWatch: { time: '22:40', mode: 'normal' },
     sprites: [],
-    showPuddle: false,
   },
   'scene-3': {
     id: 'scene-3',
     mode: 'visual_novel',
-    sceneLabel: 'Акт I · Сцена 3',
     speaker: 'Вязель',
     text: '«Ну вот, только этого не хватало… Совсем черепица на крыше исхудала. Время уже позднее, на крышу в такой ливень точно не полезешь. Сначала нужно лужу вытереть, пока половицы не промокли насквозь».',
     defaultWatch: { time: '22:42', mode: 'normal' },
@@ -118,12 +113,10 @@ const PROTOTYPE_STEPS: Record<PrototypeStepId, PrototypeStep> = {
         active: true,
       },
     ],
-    showPuddle: true,
   },
   'scene-3-1': {
     id: 'scene-3-1',
     mode: 'visual_novel',
-    sceneLabel: 'Акт I · Сцена 3.1',
     speaker: 'Вязель',
     text: '«Хоть сюда не накапало… Совсем сонный стал, готовится к ноябрьской спячке — зарылся в сено и свои флисовые лоскутки без задних лап. Везёт же кому-то — ни тебе курсовой, ни дырявой крыши».',
     defaultWatch: { time: '22:43', mode: 'normal' },
@@ -136,12 +129,10 @@ const PROTOTYPE_STEPS: Record<PrototypeStepId, PrototypeStep> = {
         active: true,
       },
     ],
-    showPuddle: true,
   },
   'scene-4': {
     id: 'scene-4',
     mode: 'visual_novel',
-    sceneLabel: 'Акт I · Сцена 4',
     speaker: 'Вязель',
     text: '«Пол сухой — уже легче. Теперь нужно подставить ведро на чердаке, а лампочка там давно перегорела. Где-то здесь лежали ведро и фонарик…»',
     defaultWatch: { time: '22:45', mode: 'normal' },
@@ -154,26 +145,46 @@ const PROTOTYPE_STEPS: Record<PrototypeStepId, PrototypeStep> = {
         active: true,
       },
     ],
-    showPuddle: false,
   },
 };
+
+/**
+ * Определяет начальный шаг прототипа по параметру URL `?scene=` (по умолчанию — Сцена 1).
+ * @param sceneParam Значение query-параметра scene.
+ * @returns Валидный идентификатор шага прототипа.
+ */
+function resolveInitialStep(sceneParam: string | null): PrototypeStepId {
+  if (sceneParam === '2' || sceneParam === 'scene-2') {
+    return 'scene-2';
+  }
+  if (sceneParam === '3' || sceneParam === 'scene-3') {
+    return 'scene-3';
+  }
+  if (sceneParam === '4' || sceneParam === 'scene-4') {
+    return 'scene-4';
+  }
+  return 'scene-1';
+}
 
 /**
  * Рендерит интерактивный прототип игровой рамки 16:9 и SVG-часов на маршруте /act-1.
  * @returns JSX-разметка страницы прототипа Акта I.
  */
 export function ActOnePage() {
-  const [stepId, setStepId] = useState<PrototypeStepId>('scene-1');
+  const [searchParams] = useSearchParams();
+  const initialStepId = resolveInitialStep(searchParams.get('scene'));
+  const [stepId, setStepId] = useState<PrototypeStepId>(initialStepId);
   const [watchOverride, setWatchOverride] = useState<WatchPreset | null>(null);
   const [epoch, setEpoch] = useState<GameEpochMode>('2026');
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const [hotspotMessage, setHotspotMessage] = useState<string | null>(null);
   const [checkedMarmot, setCheckedMarmot] = useState(false);
-  const [logEntries, setLogEntries] = useState<GameLogEntry[]>([
+  const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => [
     {
-      id: 'init-scene-1',
-      text: PROTOTYPE_STEPS['scene-1'].text,
-      time: PROTOTYPE_STEPS['scene-1'].defaultWatch.time,
+      id: `init-${initialStepId}`,
+      speaker: PROTOTYPE_STEPS[initialStepId].speaker,
+      text: PROTOTYPE_STEPS[initialStepId].text,
+      time: PROTOTYPE_STEPS[initialStepId].defaultWatch.time,
     },
   ]);
 
@@ -225,17 +236,17 @@ export function ActOnePage() {
         ]
       : [];
 
-  // Демо-хотспоты в Сцене 4 (слой z-index: 20) для проверки подсветки и кликов по предметам
+  // Демо-хотспоты в Сцене 4 (слой z-index: 20), совмещённые с ведром и фонариком на фоне гостиной
   const hotspots: GameHotspot[] =
     stepId === 'scene-4'
       ? [
           {
             id: 'hotspot-bucket',
             label: 'Взять ведро',
-            x: 73,
-            y: 44,
-            width: 11,
-            height: 16,
+            x: 15.5,
+            y: 35.5,
+            width: 8.5,
+            height: 15,
             onClick: () =>
               setHotspotMessage(
                 '«Ведро на месте — старое, жестяное, но воду удержит». (Хотспот слоя z-20 сработал.)',
@@ -244,10 +255,10 @@ export function ActOnePage() {
           {
             id: 'hotspot-flashlight',
             label: 'Взять фонарик',
-            x: 44,
-            y: 48,
-            width: 12,
-            height: 11,
+            x: 87.5,
+            y: 46.5,
+            width: 6.5,
+            height: 6,
             onClick: () =>
               setHotspotMessage(
                 '«Фонарик ещё светит — на чердак без него лучше не соваться». (Хотспот слоя z-20 сработал.)',
@@ -373,9 +384,8 @@ export function ActOnePage() {
     <GameStage
       mode={currentStep.mode}
       epoch={epoch}
-      backgroundNode={
-        <ActOneBackdrop mode={currentStep.mode} showPuddle={currentStep.showPuddle} />
-      }
+      backgroundSrc={resolveAssetUrl(ACT_ONE_LIVING_ROOM_BG)}
+      backgroundAlt="Гостиная дома Вязеля"
       hotspots={hotspots}
       sprites={currentStep.sprites}
       speaker={currentStep.speaker}

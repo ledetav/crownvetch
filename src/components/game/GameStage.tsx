@@ -253,9 +253,27 @@ export function GameStage({
               aria-hidden="true"
             />
 
-            {/* Слой 50: Диалоговое окно, выборы, текстовый блок и необязательный верхний слот стенда */}
+            {/* Слой 50: Верхняя левая панель (Лог, Меню, стенд) и текстовый/диалоговый слой */}
             <div className="game-layer game-layer--dialogue">
-              {topLeftSlot && <div className="game-top-left-slot">{topLeftSlot}</div>}
+              <div className="game-top-left-bar">
+                <div className="game-quick-actions" role="toolbar" aria-label="Быстрые действия">
+                  <button
+                    type="button"
+                    className="game-quick-btn"
+                    onClick={() => setSystemMenu('log')}
+                  >
+                    Лог
+                  </button>
+                  <button
+                    type="button"
+                    className="game-quick-btn"
+                    onClick={() => setSystemMenu('pause')}
+                  >
+                    Меню
+                  </button>
+                </div>
+                {topLeftSlot}
+              </div>
 
               <GameDialogueBox
                 mode={mode}
@@ -264,8 +282,6 @@ export function GameStage({
                 choices={choices}
                 advanceLabel={advanceLabel}
                 onAdvance={onAdvance}
-                onOpenLog={() => setSystemMenu('log')}
-                onOpenPause={() => setSystemMenu('pause')}
                 keyboardBlocked={isKeyboardBlocked}
               />
             </div>

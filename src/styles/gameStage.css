@@ -429,16 +429,20 @@
   filter: sepia(0.28) contrast(1.04) brightness(0.94);
 }
 
-/* z-index 50: Диалоговое окно, текстовый блок и выборы */
+/* z-index 50: Верхняя левая панель (Лог, Меню) и слой диалогов/текста */
 .game-layer--dialogue {
   z-index: 50;
   pointer-events: none;
 }
 
-.game-top-left-slot {
+.game-top-left-bar {
   position: absolute;
-  top: 22px;
-  left: 24px;
+  top: 20px;
+  left: 22px;
+  z-index: 52;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   pointer-events: auto;
 }
 
@@ -448,12 +452,68 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 24px 36px 28px;
+  padding: 24px 28px 22px;
   pointer-events: none;
 }
 
+/* Режим текстового квеста: блок текста справа поверх плавного тёмного градиента в прозрачность */
 .game-dialogue-layer--quest {
-  padding: 28px 36px 28px;
+  padding: 0;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.game-quest-scrim {
+  pointer-events: none;
+  width: 610px;
+  height: 100%;
+  padding: 58px 46px 214px 136px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(
+    270deg,
+    rgba(6, 11, 15, 0.94) 0%,
+    rgba(6, 11, 15, 0.86) 54%,
+    rgba(6, 11, 15, 0.56) 76%,
+    rgba(6, 11, 15, 0) 100%
+  );
+}
+
+.game-quest-block {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.game-quest-block--clickable {
+  cursor: pointer;
+}
+
+.game-quest-block__header {
+  display: flex;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(232, 190, 103, 0.34);
+}
+
+.game-quest-block__text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: #f3ecde;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
+  white-space: pre-line;
+}
+
+.game-quest-block__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 4px;
 }
 
 /* Кнопки выбора игрока */
@@ -515,40 +575,27 @@
   flex-shrink: 0;
 }
 
-/* Нижняя плашка диалога (visual_novel) и текстовый блок (text_quest).
-   Единая ширина 1040px и правый защитный отступ 160px оставляют место под
-   часы в нижнем правом углу, которые аккуратно заезжают на край плашки. */
+/* Удлинённая нижняя плашка визуальной новеллы (мысли, диалоги).
+   Растянута почти на всю ширину кадра (1224px), а правый защитный отступ 246px
+   сохраняет текст и стрелку > свободными, пока часы аккуратно заезжают на край плашки. */
 .game-dialogue-panel {
   pointer-events: auto;
   width: 100%;
-  max-width: 1040px;
+  max-width: 1224px;
   margin: 0 auto;
-  background: rgba(10, 16, 20, 0.9);
-  border: 1px solid rgba(234, 226, 208, 0.22);
+  background: rgba(10, 16, 20, 0.88);
+  border: 1px solid rgba(232, 190, 103, 0.34);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
 }
 
 .game-dialogue-panel--vn {
-  min-height: 186px;
-  padding: 16px 162px 16px 26px;
+  min-height: 178px;
+  padding: 16px 248px 16px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
-}
-
-.game-dialogue-panel--quest {
-  padding: 20px 162px 18px 28px;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 16, 20, 0.84) 0%,
-    rgba(10, 16, 20, 0.94) 100%
-  );
-  border-color: rgba(232, 190, 103, 0.34);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
 .game-dialogue-panel__header {
@@ -600,14 +647,15 @@
 }
 
 .game-quick-btn {
-  padding: 5px 11px;
-  background: rgba(18, 24, 27, 0.86);
-  border: 1px solid rgba(234, 226, 208, 0.2);
-  color: var(--text-secondary);
+  padding: 6px 12px;
+  background: rgba(10, 16, 20, 0.84);
+  border: 1px solid rgba(234, 226, 208, 0.28);
+  color: var(--text-primary);
   font-family: var(--font-condensed);
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  backdrop-filter: blur(6px);
   cursor: pointer;
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
@@ -615,14 +663,9 @@
 .game-quick-btn:hover,
 .game-quick-btn:focus-visible {
   outline: none;
-  color: var(--text-primary);
-  border-color: rgba(232, 190, 103, 0.65);
-}
-
-.game-quick-btn--active {
-  color: var(--glitch-cyan);
-  border-color: rgba(52, 185, 200, 0.72);
-  background: rgba(52, 185, 200, 0.12);
+  color: var(--accent-amber);
+  border-color: rgba(232, 190, 103, 0.72);
+  background: rgba(16, 24, 29, 0.94);
 }
 
 .game-dialogue-panel__body {

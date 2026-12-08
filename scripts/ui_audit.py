@@ -24,6 +24,7 @@ ROUTES = [
     {"name": "interface_code", "path": "/tz/blog/interface#code"},
     {"name": "acts", "path": "/tz/blog/acts"},
     {"name": "act1", "path": "/act-1"},
+    {"name": "act1_vn", "path": "/act-1?scene=3"},
     {"name": "game", "path": "/game"},
 ]
 
