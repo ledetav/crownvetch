@@ -72,15 +72,6 @@
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо и Глумливая Сойка",
           "resultUrl": ""
-        },
-        {
-          "id": "general-watch-ui",
-          "tzUrl": "/tz/blog/interface#watch",
-          "title": "UI: часы (2 PNG — корпус с пустым экраном и блик стекла)",
-          "tag": "art",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
         }
       ]
     },
@@ -380,7 +371,7 @@
           "tzUrl": "/tz/blog/acts#act-1",
           "title": "Код Акта I",
           "tag": "code",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         }
