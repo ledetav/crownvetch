@@ -45,6 +45,7 @@ export function ActOnePage() {
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => [
     {
       id: `init-${initialStepId}`,
+      mode: ACT_ONE_STEPS[initialStepId].mode,
       speaker: ACT_ONE_STEPS[initialStepId].speaker,
       text: ACT_ONE_STEPS[initialStepId].text,
       time: ACT_ONE_STEPS[initialStepId].logTime,
@@ -67,6 +68,7 @@ export function ActOnePage() {
       ...prev,
       {
         id: `${nextId}-${prev.length + 1}`,
+        mode: nextStep.mode,
         speaker: nextStep.speaker,
         text: nextStep.text,
         time: watchOverride ? watchOverride.state.time : nextStep.logTime,

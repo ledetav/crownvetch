@@ -1,18 +1,24 @@
 /**
  * Компонент диалогового слоя и текстового блока (z-index: 50) внутри каноничной 16:9 сцены.
- * Поддерживает два режима отображения:
- * - visual_novel: нижняя плашка диалога/мыслей с заголовком говорящего, кнопками выбора
- *   и панелью быстрых действий (Лог, Авто, Пауза);
- * - text_quest: атмосферный текстовый блок поверх катсцены с крупной читаемой типографикой
- *   и кнопкой продолжения.
- * Реализует единый контракт клавиатурного дублёра через физический код клавиши (Space / KeyE).
+ * Поддерживает три режима отображения:
+ * - text_fullscreen: полноэкранное тёмное вступление с выровненными абзацами и красной строкой;
+ * - text_quest: текстовый блок справа поверх тёмного градиента без заголовка;
+ * - visual_novel: удлинённая нижняя плашка диалога/мыслей с именем говорящего и кнопками выбора.
+ * Обеспечивает стриминговое (посимвольное) появление текста без скачков строк:
+ * первое нажатие Space / KeyE или клик по экрану мгновенно раскрывает весь текст целиком,
+ * второе — переходит к следующему шагу.
  */
-import { useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import {
+  sliceParagraphsByCount,
+  splitTextParagraphs,
+  useTypewriterText,
+} from '../../hooks/useTypewriterText';
 import type { GameChoice, GameSceneMode } from '../../types/game';
 
 /** Свойства компонента диалогового окна и текстового квеста */
 export interface GameDialogueBoxProps {
-  /** Текущий режим сцены: текстовый блок справа поверх градиента или нижняя плашка новеллы */
+  /** Текущий режим сцены: полноэкранный текст, текстовый блок справа или нижняя плашка новеллы */
   mode: GameSceneMode;
   /** Имя говорящего (для режима visual_novel; если не задано — отображается как мысли/повествование) */
   speaker?: string;
@@ -29,7 +35,7 @@ export interface GameDialogueBoxProps {
 }
 
 /**
- * Рендерит текстовый блок справа (text_quest) или длинную нижнюю плашку новеллы (visual_novel) на слое z-index: 50.
+ * Рендерит полноэкранный текст, текстовый блок справа (text_quest) или нижнюю плашку новеллы (visual_novel) на слое z-index: 50.
  * @param props Содержимое реплики, выборы, режим отображения и обработчик перехода.
  * @returns JSX-разметка слоя текста и выборов.
  */
@@ -45,14 +51,37 @@ export function GameDialogueBox({
   const hasChoices = choices.length > 0;
   const canAdvance = Boolean(onAdvance) && !hasChoices;
 
+  // Разбиваем текст на абзацы один раз при смене реплики и запускаем потоковое появление
+  const paragraphs = useMemo(() => splitTextParagraphs(text), [text]);
+  const charsPerSecond = mode === 'visual_novel' ? 52 : 74;
+  const { visibleCount, isTyping, revealAll } = useTypewriterText(paragraphs, charsPerSecond);
+  const slices = useMemo(
+    () => sliceParagraphsByCount(paragraphs, visibleCount),
+    [paragraphs, visibleCount],
+  );
+
+  // Первое действие во время печати раскрывает текст целиком, последующее — переходит к следующей сцене
+  const handlePrimaryAction = useCallback(() => {
+    if (isTyping) {
+      revealAll();
+      return;
+    }
+    if (canAdvance) {
+      onAdvance?.();
+    }
+  }, [isTyping, revealAll, canAdvance, onAdvance]);
+
+  const canInteract = isTyping || canAdvance;
+
   useEffect(() => {
-    if (!canAdvance || keyboardBlocked) {
+    if (!canInteract || keyboardBlocked) {
       return undefined;
     }
 
     /**
      * Физический дублёр клавиатуры (KeyE / Space) по ТЗ: работает независимо от раскладки (RU/EN).
-     * Игнорирует ввод внутри текстовых полей и не дублирует клик по сфокусированным кнопкам.
+     * Во время потокового появления раскрывает весь текст сразу (в том числе перед выборами),
+     * после завершения печати — переводит сцену на следующий шаг.
      */
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) {
@@ -79,21 +108,31 @@ export function GameDialogueBox({
       }
 
       event.preventDefault();
-      onAdvance?.();
+      handlePrimaryAction();
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [canAdvance, keyboardBlocked, onAdvance]);
+  }, [canInteract, keyboardBlocked, handlePrimaryAction]);
 
-  const paragraphs = text
-    .split(/\n\s*\n/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  // Для длинных многоабзацных блоков справа включаем чуть более плотную типографику, чтобы текст целиком помещался в 1280×720
-  const isDenseQuest = mode === 'text_quest' && text.length > 900;
+  /**
+   * Рендерит абзацы со стабильной геометрией: скрытый хвост занимает финальное место через visibility: hidden,
+   * благодаря чему слова не прыгают со строки на строку в процессе стриминговой печати.
+   * @param className CSS-класс тега абзаца для текущего режима.
+   */
+  const renderStreamedParagraphs = (className: string) =>
+    slices.map((slice, index) => (
+      <p key={index} className={className}>
+        <span>{slice.visible}</span>
+        {slice.hidden && (
+          <span className="game-typewriter-hidden" aria-hidden="true">
+            {slice.hidden}
+          </span>
+        )}
+      </p>
+    ));
 
   /** Рендерит нижний элемент продолжения: на ПК — медленно мигающую подсказку про Пробел, на телефоне — простую стрелку без обводки */
   const renderAdvanceControl = (stopProp = false) => {
@@ -105,15 +144,16 @@ export function GameDialogueBox({
           : 'game-dialogue-panel__footer';
 
     return (
-      <div className={footerClassName}>
+      <div className={`${footerClassName} ${isTyping ? 'game-reveal-wait' : ''}`}>
         <button
           type="button"
           className="game-advance-prompt"
+          tabIndex={isTyping ? -1 : 0}
           onClick={(event) => {
             if (stopProp) {
               event.stopPropagation();
             }
-            onAdvance?.();
+            handlePrimaryAction();
           }}
         >
           Нажмите Пробел, чтобы продолжить
@@ -122,11 +162,12 @@ export function GameDialogueBox({
         <button
           type="button"
           className="game-advance-arrow"
+          tabIndex={isTyping ? -1 : 0}
           onClick={(event) => {
             if (stopProp) {
               event.stopPropagation();
             }
-            onAdvance?.();
+            handlePrimaryAction();
           }}
           aria-label={advanceLabel}
           title={advanceLabel}
@@ -156,16 +197,16 @@ export function GameDialogueBox({
     return (
       <div className="game-dialogue-layer game-dialogue-layer--fullscreen">
         <div
-          className={`game-fullscreen-backdrop ${canAdvance ? 'game-fullscreen-backdrop--clickable' : ''}`}
-          onClick={canAdvance ? onAdvance : undefined}
+          className={`game-fullscreen-backdrop ${canInteract ? 'game-fullscreen-backdrop--clickable' : ''}`}
+          onClick={canInteract ? handlePrimaryAction : undefined}
         >
-          <article className="game-fullscreen-block" aria-label="Полноэкранный текст">
+          <article
+            key={text}
+            className="game-fullscreen-block game-step-enter"
+            aria-label="Полноэкранный текст"
+          >
             <div className="game-fullscreen-block__paragraphs">
-              {paragraphs.map((paragraph, index) => (
-                <p key={index} className="game-fullscreen-block__text">
-                  {paragraph}
-                </p>
-              ))}
+              {renderStreamedParagraphs('game-fullscreen-block__text')}
             </div>
             {canAdvance && renderAdvanceControl(true)}
           </article>
@@ -177,23 +218,21 @@ export function GameDialogueBox({
   // Режим текстового квеста: чистый блок текста справа без заголовка поверх тёмного градиента в прозрачность
   if (mode === 'text_quest') {
     return (
-      <div className="game-dialogue-layer game-dialogue-layer--quest">
-        <aside
-          className={`game-quest-scrim ${isDenseQuest ? 'game-quest-scrim--wide' : ''}`}
-          aria-label="Текстовый блок"
-        >
+      <div
+        className={`game-dialogue-layer game-dialogue-layer--quest ${
+          canInteract ? 'game-dialogue-layer--interactive' : ''
+        }`}
+        onClick={canInteract ? handlePrimaryAction : undefined}
+      >
+        <aside className="game-quest-scrim" aria-label="Текстовый блок">
           <div
-            className={`game-quest-block ${isDenseQuest ? 'game-quest-block--dense' : ''} ${
-              canAdvance ? 'game-quest-block--clickable' : ''
+            key={text}
+            className={`game-quest-block game-step-enter ${
+              canInteract ? 'game-quest-block--clickable' : ''
             }`}
-            onClick={canAdvance ? onAdvance : undefined}
           >
             <div className="game-quest-block__paragraphs">
-              {paragraphs.map((paragraph, index) => (
-                <p key={index} className="game-quest-block__text">
-                  {paragraph}
-                </p>
-              ))}
+              {renderStreamedParagraphs('game-quest-block__text')}
             </div>
             {canAdvance && renderAdvanceControl(true)}
           </div>
@@ -204,16 +243,29 @@ export function GameDialogueBox({
 
   // Режим визуальной новеллы: удлинённая нижняя плашка для мыслей, диалогов и выборов
   return (
-    <div className="game-dialogue-layer game-dialogue-layer--vn">
-      {/* Блок выборов игрока над диалоговой плашкой */}
+    <div
+      className={`game-dialogue-layer game-dialogue-layer--vn ${
+        isTyping ? 'game-dialogue-layer--streaming' : ''
+      }`}
+      onClick={isTyping ? revealAll : undefined}
+    >
+      {/* Блок выборов игрока над диалоговой плашкой (плавно появляется после завершения печати) */}
       {hasChoices && (
-        <div className="game-choices" role="group" aria-label="Выбор действия">
+        <div
+          className={`game-choices ${isTyping ? 'game-reveal-wait' : ''}`}
+          role="group"
+          aria-label="Выбор действия"
+        >
           {choices.map((choice, index) => (
             <button
               key={choice.id}
               type="button"
               className="game-choice-btn"
-              onClick={choice.onSelect}
+              tabIndex={isTyping ? -1 : 0}
+              onClick={(event) => {
+                event.stopPropagation();
+                choice.onSelect();
+              }}
             >
               <span className="game-choice-btn__index" aria-hidden="true">
                 {String(index + 1).padStart(2, '0')}
@@ -241,14 +293,26 @@ export function GameDialogueBox({
 
         {/* Текст реплики или мыслей */}
         <div
-          className={`game-dialogue-panel__body ${canAdvance ? 'game-dialogue-panel__body--clickable' : ''}`}
-          onClick={canAdvance ? onAdvance : undefined}
+          key={text}
+          className={`game-dialogue-panel__body game-step-enter ${
+            canInteract ? 'game-dialogue-panel__body--clickable' : ''
+          }`}
+          onClick={
+            canInteract
+              ? (event) => {
+                  event.stopPropagation();
+                  handlePrimaryAction();
+                }
+              : undefined
+          }
         >
-          <p className="game-dialogue-panel__text">{text}</p>
+          <div className="game-dialogue-panel__paragraphs">
+            {renderStreamedParagraphs('game-dialogue-panel__text')}
+          </div>
         </div>
 
         {/* Продолжение: медленно мигающая подсказка на ПК / простая стрелка > на телефоне */}
-        {canAdvance && renderAdvanceControl(false)}
+        {canAdvance && renderAdvanceControl(true)}
       </section>
     </div>
   );

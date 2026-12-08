@@ -22,6 +22,7 @@ import {
   GAME_STAGE_BASE_WIDTH,
   useGameStageScale,
 } from '../../hooks/useGameStageScale';
+import { splitTextParagraphs } from '../../hooks/useTypewriterText';
 import type {
   GameChoice,
   GameEpochMode,
@@ -260,6 +261,14 @@ export function GameStage({
               aria-hidden="true"
             />
 
+            {/* Слой 48: Плавная тёмная завеса пролога для кинематографичного перехода к фону первой сцены */}
+            <div
+              className={`game-layer game-layer--curtain ${
+                mode === 'text_fullscreen' && !uiHidden ? 'game-layer--curtain-visible' : ''
+              }`}
+              aria-hidden="true"
+            />
+
             {/* Слой 50: Верхняя левая панель (Лог, Меню, Глазик скрытия UI, стенд) и текстовый/диалоговый слой */}
             <div className={`game-layer game-layer--dialogue ${uiHidden ? 'game-layer--ui-hidden' : ''}`}>
               {/* Прозрачный перехватчик клика по фону для мгновенного возврата скрытого интерфейса */}
@@ -364,14 +373,18 @@ export function GameStage({
             {/* Слой 80: Системные меню (история диалогов и пауза) */}
             {isSystemOpen && (
               <div
-                className="game-layer game-layer--system"
+                className={`game-layer game-layer--system ${
+                  systemMenu === 'log' ? 'game-layer--system--log' : ''
+                }`}
                 role="dialog"
                 aria-modal="true"
                 aria-label={systemMenu === 'log' ? 'История диалогов' : 'Меню паузы'}
                 onClick={() => setSystemMenu('none')}
               >
                 <div
-                  className="game-system-modal"
+                  className={`game-system-modal ${
+                    systemMenu === 'log' ? 'game-system-modal--log' : ''
+                  }`}
                   onClick={(event) => event.stopPropagation()}
                 >
                   <header className="game-system-modal__header">
@@ -392,19 +405,40 @@ export function GameStage({
                       {logEntries.length === 0 ? (
                         <p className="game-log-empty">История реплик пока пуста.</p>
                       ) : (
-                        logEntries.map((entry) => (
-                          <article key={entry.id} className="game-log-item">
-                            <div className="game-log-item__meta">
-                              <span className="game-log-item__speaker">
-                                {entry.speaker ?? 'Повествование'}
-                              </span>
-                              {entry.time && (
-                                <span className="game-log-item__time">{entry.time}</span>
-                              )}
-                            </div>
-                            <p className="game-log-item__text">{entry.text}</p>
-                          </article>
-                        ))
+                        logEntries.map((entry) => {
+                          // Текстовые блоки (пролог и повествование справа) выделяем курсивом янтарного цвета и разбиваем по абзацам как на экране
+                          const isNarrativeBlock =
+                            entry.mode === 'text_fullscreen' ||
+                            entry.mode === 'text_quest' ||
+                            (!entry.mode && !entry.speaker);
+                          const isFullscreenBlock = entry.mode === 'text_fullscreen';
+                          const entryParagraphs = splitTextParagraphs(entry.text);
+
+                          return (
+                            <article
+                              key={entry.id}
+                              className={`game-log-item ${
+                                isNarrativeBlock ? 'game-log-item--narrative' : ''
+                              } ${isFullscreenBlock ? 'game-log-item--fullscreen' : ''}`}
+                            >
+                              <div className="game-log-item__meta">
+                                <span className="game-log-item__speaker">
+                                  {entry.speaker ?? 'Повествование'}
+                                </span>
+                                {entry.time && (
+                                  <span className="game-log-item__time">{entry.time}</span>
+                                )}
+                              </div>
+                              <div className="game-log-item__paragraphs">
+                                {entryParagraphs.map((paragraph, paragraphIndex) => (
+                                  <p key={paragraphIndex} className="game-log-item__text">
+                                    {paragraph}
+                                  </p>
+                                ))}
+                              </div>
+                            </article>
+                          );
+                        })
                       )}
                     </div>
                   ) : (

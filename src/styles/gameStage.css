@@ -429,6 +429,20 @@
   filter: sepia(0.28) contrast(1.04) brightness(0.94);
 }
 
+/* z-index 48: Плавная тёмная завеса пролога для мягкого растворения при переходе к фону гостиной */
+.game-layer--curtain {
+  z-index: 48;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(16, 26, 33, 0.94) 0%, rgba(7, 11, 15, 0.98) 72%, #05080b 100%);
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-layer--curtain-visible {
+  opacity: 1;
+}
+
 /* z-index 50: Верхняя левая панель (Лог, Меню, Глазик) и слой диалогов/текста */
 .game-layer--dialogue {
   z-index: 50;
@@ -507,7 +521,29 @@
   pointer-events: none;
 }
 
-/* Полноэкранный тёмный текстовый блок (пролог / атмосферные вставки) */
+.game-dialogue-layer--interactive,
+.game-dialogue-layer--streaming {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Плавное появление нового шага текста без резкого переключения */
+.game-step-enter {
+  animation: gameStepFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Невидимый хвост стримингового текста: держит финальную геометрию строк без прыжков */
+.game-typewriter-hidden {
+  visibility: hidden;
+}
+
+/* Скрывает подсказку продолжения и выборы на время стриминговой печати без скачка высоты */
+.game-reveal-wait {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Полноэкранный тёмный текстовый блок (фон задаётся плавной завесой слоя z-index: 48) */
 .game-dialogue-layer--fullscreen {
   padding: 0;
 }
@@ -521,8 +557,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(16, 26, 33, 0.94) 0%, rgba(7, 11, 15, 0.98) 72%, #05080b 100%);
+  background: transparent;
 }
 
 .game-fullscreen-backdrop--clickable {
@@ -557,6 +592,7 @@
   align-items: center;
   justify-content: flex-end;
   padding-top: 4px;
+  transition: opacity 0.28s ease;
 }
 
 /* Режим текстового квеста: чистая колонка текста справа без заголовка поверх тёмного градиента */
@@ -567,11 +603,12 @@
   justify-content: flex-end;
 }
 
+/* Единая фиксированная ширина (620px, как в третьем блоке) для всех текстовых блоков справа */
 .game-quest-scrim {
   pointer-events: none;
   width: 620px;
   height: 100%;
-  padding: 52px 44px 48px 136px;
+  padding: 28px 42px 26px 132px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -582,19 +619,7 @@
     rgba(6, 11, 15, 0.58) 78%,
     rgba(6, 11, 15, 0) 100%
   );
-}
-
-/* Расширенная градиентная зона для длинных многоабзацных блоков (3 абзаца), чтобы весь текст и подсказка помещались без обрезки */
-.game-quest-scrim--wide {
-  width: 748px;
-  padding: 26px 38px 24px 128px;
-  background: linear-gradient(
-    270deg,
-    rgba(6, 11, 15, 0.95) 0%,
-    rgba(6, 11, 15, 0.9) 64%,
-    rgba(6, 11, 15, 0.62) 84%,
-    rgba(6, 11, 15, 0) 100%
-  );
+  animation: gameQuestScrimEnter 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .game-quest-block {
@@ -603,11 +628,7 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-.game-quest-block--dense {
-  gap: 12px;
+  gap: 14px;
 }
 
 .game-quest-block--clickable {
@@ -617,25 +638,17 @@
 .game-quest-block__paragraphs {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 13px;
 }
 
-.game-quest-block--dense .game-quest-block__paragraphs {
-  gap: 10px;
-}
-
+/* Единый размер шрифта и межстрочный интервал для всех текстовых блоков справа */
 .game-quest-block__text {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 15.5px;
-  line-height: 1.72;
+  font-size: 13.5px;
+  line-height: 1.52;
   color: #f3ecde;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
-}
-
-.game-quest-block--dense .game-quest-block__text {
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 .game-quest-block__footer {
@@ -643,6 +656,7 @@
   align-items: center;
   justify-content: flex-end;
   padding-top: 2px;
+  transition: opacity 0.28s ease;
 }
 
 /* Кнопки выбора игрока */
@@ -655,6 +669,7 @@
   flex-direction: column;
   gap: 10px;
   margin-bottom: 16px;
+  transition: opacity 0.28s ease;
 }
 
 .game-choice-btn {
@@ -723,6 +738,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
+  animation: gameVnPanelEnter 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .game-dialogue-panel__header {
@@ -796,6 +812,12 @@
   cursor: pointer;
 }
 
+.game-dialogue-panel__paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .game-dialogue-panel__text {
   margin: 0;
   font-family: var(--font-mono);
@@ -809,6 +831,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  transition: opacity 0.28s ease;
 }
 
 /* На ПК: медленно мигающая текстовая подсказка «Нажмите Пробел, чтобы продолжить» */
@@ -882,6 +905,39 @@
   }
 }
 
+@keyframes gameStepFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gameQuestScrimEnter {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes gameVnPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* z-index 60: Интерактивные модалки мини-игр и читалок */
 .game-layer--modal {
   z-index: 60;
@@ -912,6 +968,11 @@
   backdrop-filter: blur(6px);
 }
 
+/* Для лога убираем внешний отступ слоя, чтобы модалка занимала ровно 90% кадра новеллы */
+.game-layer--system--log {
+  padding: 0;
+}
+
 .game-system-modal {
   width: 100%;
   max-width: 680px;
@@ -923,13 +984,22 @@
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85);
 }
 
+/* Расширенная модалка истории диалогов: 90% ширины и 90% высоты экрана новеллы */
+.game-system-modal--log {
+  width: 90%;
+  height: 90%;
+  max-width: none;
+  max-height: none;
+}
+
 .game-system-modal__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 22px;
+  padding: 16px 26px;
   border-bottom: 1px solid rgba(234, 226, 208, 0.14);
+  flex-shrink: 0;
 }
 
 .game-system-modal__title {
@@ -960,11 +1030,13 @@
 }
 
 .game-log-list {
-  padding: 18px 22px;
+  flex: 1;
+  min-height: 0;
+  padding: 24px 34px 28px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 22px;
 }
 
 .game-log-empty {
@@ -974,8 +1046,8 @@
 }
 
 .game-log-item {
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(234, 226, 208, 0.1);
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(234, 226, 208, 0.12);
 }
 
 .game-log-item:last-child {
@@ -988,7 +1060,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .game-log-item__speaker {
@@ -1006,11 +1078,35 @@
   color: var(--glitch-cyan);
 }
 
+/* Контейнер абзацев записи в логе: абзацы никогда не слипаются и повторяют структуру экрана */
+.game-log-item__paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .game-log-item__text {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  line-height: 1.66;
   color: var(--text-primary);
+}
+
+/* Текстовые блоки (пролог и повествование): курсив, тёплый янтарный цвет и аккуратный отступ слева */
+.game-log-item--narrative .game-log-item__paragraphs {
+  padding-left: 16px;
+  border-left: 2px solid rgba(232, 190, 103, 0.34);
+}
+
+.game-log-item--narrative .game-log-item__text {
+  font-style: italic;
+  color: var(--accent-amber);
+}
+
+/* Полноэкранный пролог в логе сохраняет красную строку, как на стартовом экране */
+.game-log-item--fullscreen .game-log-item__text {
+  text-indent: 1.4em;
 }
 
 .game-pause-body {
@@ -1316,6 +1412,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
+  .game-step-enter,
+  .game-quest-scrim,
+  .game-dialogue-panel--vn,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
@@ -1325,7 +1424,12 @@
   .game-choice-btn,
   .game-hotspot,
   .game-sprite,
-  .game-layer--epoch {
+  .game-layer--epoch,
+  .game-layer--curtain,
+  .game-fullscreen-block__footer,
+  .game-quest-block__footer,
+  .game-dialogue-panel__footer,
+  .game-choices {
     transition: none;
   }
 }

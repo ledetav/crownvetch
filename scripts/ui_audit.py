@@ -25,6 +25,8 @@ ROUTES = [
     {"name": "acts", "path": "/tz/blog/acts"},
     {"name": "act1", "path": "/act-1"},
     {"name": "act1_text", "path": "/act-1?scene=1"},
+    {"name": "act1_block2", "path": "/act-1?scene=2"},
+    {"name": "act1_block3", "path": "/act-1?scene=2b"},
     {"name": "act1_vn", "path": "/act-1?scene=3"},
     {"name": "game", "path": "/game"},
 ]
@@ -70,6 +72,12 @@ def run_audit() -> int:
                     response = page.goto(target_url, wait_until="networkidle")
                     status = response.status if response else 0
 
+                    # На десктопе маршрутов /act-1 проверяем мгновенное раскрытие стримингового текста по Space
+                    if viewport["name"] == "desktop" and route["path"].startswith("/act-1"):
+                        page.wait_for_timeout(180)
+                        page.keyboard.press("Space")
+                        page.wait_for_timeout(220)
+
                     # Проверяем отсутствие горизонтального переполнения экрана
                     has_horizontal_overflow = page.evaluate(
                         "document.documentElement.scrollWidth > window.innerWidth"
@@ -78,6 +86,20 @@ def run_audit() -> int:
                     screenshot_name = f"{route['name']}_{viewport['name']}.png"
                     screenshot_path = OUTPUT_DIR / screenshot_name
                     page.screenshot(path=str(screenshot_path), full_page=True)
+
+                    # Для стартовой сцены Акта I дополнительно проверяем переход в Блок 1 и раскрытый на 90% Лог
+                    if viewport["name"] == "desktop" and route["name"] == "act1":
+                        page.keyboard.press("Space")
+                        page.wait_for_timeout(950)
+                        page.keyboard.press("Space")
+                        page.wait_for_timeout(150)
+                        page.get_by_role("button", name="Лог").click()
+                        page.wait_for_timeout(180)
+                        page.screenshot(
+                            path=str(OUTPUT_DIR / "act1_log_desktop.png"),
+                            full_page=True,
+                        )
+
                     page.close()
 
                     check_ok = (
