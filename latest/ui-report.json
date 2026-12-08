@@ -101,6 +101,17 @@
       "passed": true
     },
     {
+      "route": "/act-1?scene=1",
+      "viewport": "desktop",
+      "dimensions": "1440x900",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "act1_text_desktop.png",
+      "passed": true
+    },
+    {
       "route": "/act-1?scene=3",
       "viewport": "desktop",
       "dimensions": "1440x900",
@@ -219,6 +230,17 @@
       "consoleErrors": [],
       "pageErrors": [],
       "screenshot": "act1_mobile.png",
+      "passed": true
+    },
+    {
+      "route": "/act-1?scene=1",
+      "viewport": "mobile",
+      "dimensions": "390x844",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "act1_text_mobile.png",
       "passed": true
     },
     {
