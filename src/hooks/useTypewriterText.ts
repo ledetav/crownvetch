@@ -79,18 +79,26 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Управляет потоковым появлением текста с возможностью мгновенного полного раскрытия.
+ * Управляет потоковым появлением текста с поддержкой паузы/возобновления
+ * (например, при скрытии интерфейса или открытии модального окна) и мгновенного полного раскрытия.
  * @param paragraphs Массив абзацев, которые нужно раскрыть посимвольно.
  * @param charsPerSecond Скорость печати в символах в секунду.
+ * @param paused Признак приостановки анимации: замораживает прогресс на текущем символе и продолжает с него после снятия паузы.
  * @returns Число видимых символов, признак активной печати и функцию мгновенного показа.
  */
 export function useTypewriterText(
   paragraphs: string[],
   charsPerSecond = DEFAULT_CHARS_PER_SECOND,
+  paused = false,
 ): TypewriterTextState {
   const totalChars = paragraphs.reduce((sum, p) => sum + p.length, 0);
   const textKey = paragraphs.join('\n\n');
   const rafRef = useRef<number | null>(null);
+  // Хранит точное число уже раскрытых символов для текущего шага, чтобы корректно ставить на паузу и продолжать без сброса
+  const progressRef = useRef<{ key: string; count: number }>({
+    key: textKey,
+    count: prefersReducedMotion() ? totalChars : 0,
+  });
 
   const [state, setState] = useState<{ key: string; count: number }>(() => ({
     key: textKey,
@@ -107,20 +115,57 @@ export function useTypewriterText(
       rafRef.current = null;
     }
 
+    // При переходе на новый текст сбрасываем внутренний счётчик прогресса
+    if (progressRef.current.key !== textKey) {
+      progressRef.current = {
+        key: textKey,
+        count: prefersReducedMotion() ? totalChars : 0,
+      };
+    }
+
     if (totalChars === 0 || prefersReducedMotion()) {
+      progressRef.current = { key: textKey, count: totalChars };
       setState({ key: textKey, count: totalChars });
       return undefined;
     }
 
+    const baseCount = Math.min(totalChars, progressRef.current.count);
+
+    // Если анимация на паузе (скрыт интерфейс или открыто меню) — замораживаем текущий прогресс
+    if (paused) {
+      setState((prev) =>
+        prev.key === textKey && prev.count === baseCount
+          ? prev
+          : { key: textKey, count: baseCount },
+      );
+      return undefined;
+    }
+
+    // Если текст уже был полностью раскрыт до паузы — не запускаем анимацию заново
+    if (baseCount >= totalChars) {
+      setState((prev) =>
+        prev.key === textKey && prev.count === totalChars
+          ? prev
+          : { key: textKey, count: totalChars },
+      );
+      return undefined;
+    }
+
     let startTimestamp: number | null = null;
-    setState({ key: textKey, count: 0 });
+    setState((prev) =>
+      prev.key === textKey && prev.count === baseCount
+        ? prev
+        : { key: textKey, count: baseCount },
+    );
 
     const tick = (timestamp: number) => {
       if (startTimestamp === null) {
         startTimestamp = timestamp;
       }
       const elapsedSeconds = (timestamp - startTimestamp) / 1000;
-      const nextCount = Math.min(totalChars, Math.floor(elapsedSeconds * charsPerSecond));
+      // Продолжаем ровно с символа baseCount, на котором анимация была приостановлена
+      const nextCount = Math.min(totalChars, baseCount + Math.floor(elapsedSeconds * charsPerSecond));
+      progressRef.current = { key: textKey, count: nextCount };
 
       setState((prev) =>
         prev.key === textKey && prev.count === nextCount
@@ -143,7 +188,7 @@ export function useTypewriterText(
         rafRef.current = null;
       }
     };
-  }, [textKey, totalChars, charsPerSecond]);
+  }, [textKey, totalChars, charsPerSecond, paused]);
 
   /** Немедленно останавливает анимацию и раскрывает весь текст текущего шага целиком */
   const revealAll = useCallback(() => {
@@ -151,6 +196,7 @@ export function useTypewriterText(
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    progressRef.current = { key: textKey, count: totalChars };
     setState({ key: textKey, count: totalChars });
   }, [textKey, totalChars]);
 

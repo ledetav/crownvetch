@@ -32,6 +32,10 @@ export interface GameDialogueBoxProps {
   onAdvance?: () => void;
   /** Блокировать ли обработку клавиатурных шорткатов (например, когда открыта модалка) */
   keyboardBlocked?: boolean;
+  /** Скрыт ли визуально слой диалога (глазик): не размонтирует компонент, чтобы сохранить прогресс текста */
+  hidden?: boolean;
+  /** Приостановить ли стриминговое появление текста (например, при скрытом интерфейсе или открытом Логе) */
+  paused?: boolean;
 }
 
 /**
@@ -47,14 +51,20 @@ export function GameDialogueBox({
   advanceLabel = 'Далее',
   onAdvance,
   keyboardBlocked = false,
+  hidden = false,
+  paused = false,
 }: GameDialogueBoxProps) {
   const hasChoices = choices.length > 0;
   const canAdvance = Boolean(onAdvance) && !hasChoices;
 
-  // Разбиваем текст на абзацы один раз при смене реплики и запускаем потоковое появление
+  // Разбиваем текст на абзацы один раз при смене реплики и запускаем потоковое появление с поддержкой паузы
   const paragraphs = useMemo(() => splitTextParagraphs(text), [text]);
   const charsPerSecond = mode === 'visual_novel' ? 52 : 74;
-  const { visibleCount, isTyping, revealAll } = useTypewriterText(paragraphs, charsPerSecond);
+  const { visibleCount, isTyping, revealAll } = useTypewriterText(
+    paragraphs,
+    charsPerSecond,
+    paused,
+  );
   const slices = useMemo(
     () => sliceParagraphsByCount(paragraphs, visibleCount),
     [paragraphs, visibleCount],
@@ -192,13 +202,18 @@ export function GameDialogueBox({
     );
   };
 
+  const hiddenLayerClass = hidden ? 'game-dialogue-layer--hidden' : '';
+
   // Полноэкранный тёмный текстовый режим (например, вступление Акта I)
   if (mode === 'text_fullscreen') {
     return (
-      <div className="game-dialogue-layer game-dialogue-layer--fullscreen">
+      <div
+        className={`game-dialogue-layer game-dialogue-layer--fullscreen ${hiddenLayerClass}`}
+        aria-hidden={hidden || undefined}
+      >
         <div
           className={`game-fullscreen-backdrop ${canInteract ? 'game-fullscreen-backdrop--clickable' : ''}`}
-          onClick={canInteract ? handlePrimaryAction : undefined}
+          onClick={canInteract && !hidden ? handlePrimaryAction : undefined}
         >
           <article
             key={text}
@@ -220,9 +235,10 @@ export function GameDialogueBox({
     return (
       <div
         className={`game-dialogue-layer game-dialogue-layer--quest ${
-          canInteract ? 'game-dialogue-layer--interactive' : ''
-        }`}
-        onClick={canInteract ? handlePrimaryAction : undefined}
+          canInteract && !hidden ? 'game-dialogue-layer--interactive' : ''
+        } ${hiddenLayerClass}`}
+        aria-hidden={hidden || undefined}
+        onClick={canInteract && !hidden ? handlePrimaryAction : undefined}
       >
         <aside className="game-quest-scrim" aria-label="Текстовый блок">
           <div
@@ -245,9 +261,10 @@ export function GameDialogueBox({
   return (
     <div
       className={`game-dialogue-layer game-dialogue-layer--vn ${
-        isTyping ? 'game-dialogue-layer--streaming' : ''
-      }`}
-      onClick={isTyping ? revealAll : undefined}
+        isTyping && !hidden ? 'game-dialogue-layer--streaming' : ''
+      } ${hiddenLayerClass}`}
+      aria-hidden={hidden || undefined}
+      onClick={isTyping && !hidden ? revealAll : undefined}
     >
       {/* Блок выборов игрока над диалоговой плашкой (плавно появляется после завершения печати) */}
       {hasChoices && (

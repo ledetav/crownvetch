@@ -224,8 +224,13 @@ export function GameStage({
               ))}
             </div>
 
-            {/* Слой 30: Спрайты персонажей */}
-            <div className="game-layer game-layer--sprites">
+            {/* Слой 30: Спрайты персонажей (при скрытии интерфейса по «глазику» тоже скрываются, чтобы открыть чистый фон) */}
+            <div
+              className={`game-layer game-layer--sprites ${
+                uiHidden ? 'game-layer--sprites-hidden' : ''
+              }`}
+              aria-hidden={uiHidden || undefined}
+            >
               {sprites.map((sprite) => (
                 <div
                   key={sprite.id}
@@ -261,10 +266,10 @@ export function GameStage({
               aria-hidden="true"
             />
 
-            {/* Слой 48: Плавная тёмная завеса пролога для кинематографичного перехода к фону первой сцены */}
+            {/* Слой 48: Непрозрачная тёмная завеса пролога с плавным растворением при переходе к фону первой сцены */}
             <div
               className={`game-layer game-layer--curtain ${
-                mode === 'text_fullscreen' && !uiHidden ? 'game-layer--curtain-visible' : ''
+                mode === 'text_fullscreen' ? 'game-layer--curtain-visible' : ''
               }`}
               aria-hidden="true"
             />
@@ -347,17 +352,18 @@ export function GameStage({
                 {!uiHidden && topLeftSlot}
               </div>
 
-              {!uiHidden && (
-                <GameDialogueBox
-                  mode={mode}
-                  speaker={speaker}
-                  text={text}
-                  choices={choices}
-                  advanceLabel={advanceLabel}
-                  onAdvance={onAdvance}
-                  keyboardBlocked={isKeyboardBlocked}
-                />
-              )}
+              {/* Диалоговый слой не размонтируем при скрытии интерфейса, чтобы пауза и продолжение стриминга сохраняли прогресс */}
+              <GameDialogueBox
+                mode={mode}
+                speaker={speaker}
+                text={text}
+                choices={choices}
+                advanceLabel={advanceLabel}
+                onAdvance={onAdvance}
+                keyboardBlocked={isKeyboardBlocked}
+                hidden={uiHidden}
+                paused={isKeyboardBlocked}
+              />
             </div>
 
             {/* Слой 60: Интерактивные модалки мини-игр и читалок */}

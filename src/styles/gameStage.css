@@ -307,6 +307,12 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.game-layer--sprites-hidden {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .game-sprite {
@@ -429,13 +435,12 @@
   filter: sepia(0.28) contrast(1.04) brightness(0.94);
 }
 
-/* z-index 48: Плавная тёмная завеса пролога для мягкого растворения при переходе к фону гостиной */
+/* z-index 48: Полностью непрозрачная тёмная завеса пролога для мягкого растворения при переходе к фону гостиной */
 .game-layer--curtain {
   z-index: 48;
   pointer-events: none;
   opacity: 0;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(16, 26, 33, 0.94) 0%, rgba(7, 11, 15, 0.98) 72%, #05080b 100%);
+  background: radial-gradient(circle at 50% 42%, #0e161c 0%, #070b0f 72%, #05080b 100%);
   transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -519,6 +524,18 @@
   justify-content: flex-end;
   padding: 24px 28px 22px;
   pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+/* Визуальное скрытие диалогового слоя по «глазику» без размонтирования и сброса стриминга */
+.game-dialogue-layer--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+}
+
+.game-dialogue-layer--hidden * {
+  pointer-events: none !important;
 }
 
 .game-dialogue-layer--interactive,
@@ -1424,8 +1441,10 @@
   .game-choice-btn,
   .game-hotspot,
   .game-sprite,
+  .game-layer--sprites,
   .game-layer--epoch,
   .game-layer--curtain,
+  .game-dialogue-layer,
   .game-fullscreen-block__footer,
   .game-quest-block__footer,
   .game-dialogue-panel__footer,
