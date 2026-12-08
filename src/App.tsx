@@ -13,6 +13,7 @@ import { BlogPaletteSection } from './components/tz/BlogPaletteSection';
 import { BlogReadinessSection } from './components/tz/BlogReadinessSection';
 import { CharacterSection } from './components/tz/CharacterSection';
 import { OwnerSection } from './components/tz/OwnerSection';
+import { ActOnePage } from './pages/ActOnePage';
 import { BlogPage } from './pages/BlogPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { GamePlaceholderPage } from './pages/GamePlaceholderPage';
@@ -55,6 +56,7 @@ export function App() {
               <Route path="interface" element={<BlogInterfaceSection />} />
               <Route path="acts" element={<BlogActsSection />} />
             </Route>
+            <Route path="/act-1" element={<ActOnePage />} />
             <Route path="/game" element={<GamePlaceholderPage />} />
             {/* Любые неизвестные маршруты ведут на стартовую заглушку */}
             <Route path="*" element={<Navigate to="/" replace />} />

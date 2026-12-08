@@ -1,6 +1,6 @@
 """
 Скрипт автоматического визуального аудита UI для проекта crownvetch.
-Проверяет рендер ключевых маршрутов (/, /tz/character, /tz/owner, /tz/blog/overview, /tz/blog/readiness, /tz/blog/interface, /tz/blog/acts и /game)
+Проверяет рендер ключевых маршрутов (/, /tz/character, /tz/owner, /tz/blog/overview, /tz/blog/readiness, /tz/blog/interface, /tz/blog/acts, /act-1 и /game)
 на десктопе (1440x900) и мобильном экране (390x844), отслеживает горизонтальный скролл,
 ошибки консоли и сохраняет PNG-скриншоты вместе с отчётами ci-summary.md и ui-report.json.
 """
@@ -23,6 +23,7 @@ ROUTES = [
     {"name": "interface", "path": "/tz/blog/interface"},
     {"name": "interface_code", "path": "/tz/blog/interface#code"},
     {"name": "acts", "path": "/tz/blog/acts"},
+    {"name": "act1", "path": "/act-1"},
     {"name": "game", "path": "/game"},
 ]
 
