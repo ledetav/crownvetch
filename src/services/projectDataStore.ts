@@ -105,7 +105,7 @@ export function getTzBlogPaletteDataset(): TzBlogPaletteDataset {
 
 /**
  * Возвращает конфигурацию вкладки «Интерфейс» раздела «О блоге»
- * (ТЗ на часы, заготовка оформления новеллы и сводные требования для кодера).
+ * (сводные требования для кодера и заготовка оформления новеллы).
  * @returns Набор данных из tzBlogInterface.json.
  */
 export function getTzBlogInterfaceDataset(): TzBlogInterfaceDataset {

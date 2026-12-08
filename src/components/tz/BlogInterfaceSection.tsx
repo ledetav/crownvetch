@@ -1,8 +1,8 @@
 /**
  * Секция «Интерфейс» внутри отдельной страницы «О блоге» (/tz/blog/interface).
- * Собирает в одном месте сквозные требования к UI-элементам (включая ТЗ на часы),
- * оформлению новеллы и технические правила для кодера (управление, PNG-оверлеи, процедурные слои).
- * Поддерживает синхронизацию активной внутренней вкладки с якорем URL (#watch | #novel-ui | #code).
+ * Собирает в одном месте требования к оформлению новеллы и технические правила
+ * для кодера (управление, иерархия слоёв z-index, PNG-оверлеи, процедурные слои).
+ * Поддерживает синхронизацию активной внутренней вкладки с якорем URL (#code | #novel-ui).
  */
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -13,7 +13,7 @@ import { BlogSectionHeader } from './BlogSectionHeader';
 
 /**
  * Определяет активную внутреннюю вкладку раздела «Интерфейс» по хэшу адресной строки.
- * @param hash Текущий хэш URL (например, #watch, #novel-ui, #code).
+ * @param hash Текущий хэш URL (например, #code, #novel-ui).
  * @param tabs Доступные вкладки из tzBlogInterface.json.
  * @returns Идентификатор активной вкладки.
  */
@@ -22,12 +22,12 @@ function resolveInterfaceTabFromHash(
   tabs: BlogInterfaceTab[],
 ): BlogInterfaceTabId {
   const matched = tabs.find((tab) => tab.anchor === hash);
-  return matched?.id ?? tabs[0]?.id ?? 'watch';
+  return matched?.id ?? tabs[0]?.id ?? 'code';
 }
 
 /**
  * Отрисовывает страницу «О блоге → Интерфейс» с общей сводкой готовности,
- * переключателем внутренних вкладок («Часы», «Оформление новеллы», «Для кодера»)
+ * переключателем внутренних вкладок («Для кодера», «Оформление новеллы»)
  * и структурированными карточками технических требований.
  * @returns JSX-разметка раздела /tz/blog/interface.
  */
@@ -71,7 +71,7 @@ export function BlogInterfaceSection() {
           primaryWord={interfaceData.primaryWord}
           secondaryWord={interfaceData.secondaryWord}
         >
-          {/* Внутреннее меню раздела «Интерфейс»: Часы, Оформление новеллы, Для кодера */}
+          {/* Внутреннее меню раздела «Интерфейс»: Для кодера, Оформление новеллы */}
           <div
             className="blog-microtabs blog-acts-nav"
             role="tablist"

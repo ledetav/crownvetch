@@ -175,7 +175,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
     });
   }
 
-  // 3. Интерфейс и код (Часы, Оформление новеллы, Для кодера)
+  // 3. Интерфейс и код (Для кодера, Оформление новеллы)
   for (const tab of interfaceData.tabs) {
     const blocksText = (tab.blocks ?? [])
       .map((b) => {
@@ -194,7 +194,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
       searchText: normalizeText(
         `Интерфейс код ui ${tab.label} ${tab.heading} ${tab.lead} ${tab.summary ?? ''} ${blocksText}`,
       ),
-      featured: tab.id === 'watch' || tab.id === 'code',
+      featured: tab.id === 'code',
     });
   }
 

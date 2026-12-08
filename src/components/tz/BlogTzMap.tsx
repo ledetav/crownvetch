@@ -37,7 +37,7 @@ export function BlogTzMap() {
         { label: 'Спрайты и референсы персонажей', to: '/tz/blog/characters' },
         { label: 'Палитра', to: '/tz/blog/palette' },
         { label: 'ТЗ на шапку', to: '/tz/blog/header' },
-        { label: 'ТЗ на элементы интерфейса', to: '/tz/blog/interface#watch' },
+        { label: 'Оформление новеллы', to: '/tz/blog/interface#novel-ui' },
       ],
     },
     {
@@ -59,7 +59,7 @@ export function BlogTzMap() {
       icon: Code2,
       links: [
         { label: 'Сводные требования', to: '/tz/blog/interface#code' },
-        { label: 'ТЗ на элементы интерфейса', to: '/tz/blog/interface#watch' },
+        { label: 'Оформление новеллы', to: '/tz/blog/interface#novel-ui' },
         { label: 'Логика переходов в актах', to: '/tz/blog/acts#act-1' },
       ],
     },

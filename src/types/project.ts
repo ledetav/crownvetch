@@ -594,7 +594,7 @@ export interface TzBlogPaletteDataset {
 }
 
 /** Идентификаторы внутренних вкладок раздела «ТЗ блога → Интерфейс и код» */
-export type BlogInterfaceTabId = 'watch' | 'novel-ui' | 'code';
+export type BlogInterfaceTabId = 'code' | 'novel-ui';
 
 /** Структурированная таблица внутри блока спецификации «Интерфейс и код» */
 export interface BlogInterfaceSpecTable {
@@ -614,7 +614,7 @@ export interface BlogInterfaceSpecBlock {
   title: string;
   /** Маркированный список требований и деталей (если используется) */
   points?: string[];
-  /** Нумерованный список слоёв или этапов (например, 2 PNG-файла часов) */
+  /** Нумерованный список слоёв или этапов (при необходимости) */
   orderedPoints?: string[];
   /** Структурированная таблица параметров (например, карта слоёв z-index) */
   table?: BlogInterfaceSpecTable;
@@ -622,11 +622,11 @@ export interface BlogInterfaceSpecBlock {
   note?: string;
 }
 
-/** Внутренняя вкладка раздела «ТЗ блога → Интерфейс и код» («Часы», «Оформление новеллы», «Для кодера») */
+/** Внутренняя вкладка раздела «ТЗ блога → Интерфейс и код» («Для кодера», «Оформление новеллы») */
 export interface BlogInterfaceTab {
   /** Системный идентификатор вкладки */
   id: BlogInterfaceTabId;
-  /** Якорь адресной строки (#watch | #novel-ui | #code) */
+  /** Якорь адресной строки (#code | #novel-ui) */
   anchor: string;
   /** Подпись кнопки во внутреннем меню */
   label: string;
@@ -655,7 +655,7 @@ export interface TzBlogInterfaceDataset {
   primaryWord: string;
   /** Вторичный приглушённый подзаголовок */
   secondaryWord: string;
-  /** Список внутренних вкладок раздела («Часы», «Оформление новеллы», «Для кодера») */
+  /** Список внутренних вкладок раздела («Для кодера», «Оформление новеллы») */
   tabs: BlogInterfaceTab[];
 }
 
