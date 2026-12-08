@@ -112,6 +112,28 @@
       "passed": true
     },
     {
+      "route": "/act-1?scene=2",
+      "viewport": "desktop",
+      "dimensions": "1440x900",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "act1_block2_desktop.png",
+      "passed": true
+    },
+    {
+      "route": "/act-1?scene=2b",
+      "viewport": "desktop",
+      "dimensions": "1440x900",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "act1_block3_desktop.png",
+      "passed": true
+    },
+    {
       "route": "/act-1?scene=3",
       "viewport": "desktop",
       "dimensions": "1440x900",
@@ -241,6 +263,28 @@
       "consoleErrors": [],
       "pageErrors": [],
       "screenshot": "act1_text_mobile.png",
+      "passed": true
+    },
+    {
+      "route": "/act-1?scene=2",
+      "viewport": "mobile",
+      "dimensions": "390x844",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "act1_block2_mobile.png",
+      "passed": true
+    },
+    {
+      "route": "/act-1?scene=2b",
+      "viewport": "mobile",
+      "dimensions": "390x844",
+      "httpStatus": 200,
+      "hasHorizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "act1_block3_mobile.png",
       "passed": true
     },
     {
