@@ -76,7 +76,11 @@ def run_audit() -> int:
                     if viewport["name"] == "desktop" and route["path"].startswith("/act-1"):
                         page.wait_for_timeout(180)
                         page.keyboard.press("Space")
-                        page.wait_for_timeout(220)
+                        # В первой сцене ждём отложенное появление напоминалки «Нажмите Пробел» по центру внизу
+                        if route["name"] == "act1":
+                            page.wait_for_timeout(2800)
+                        else:
+                            page.wait_for_timeout(220)
 
                     # Проверяем отсутствие горизонтального переполнения экрана
                     has_horizontal_overflow = page.evaluate(

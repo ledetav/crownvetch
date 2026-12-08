@@ -48,7 +48,6 @@ export function ActOnePage() {
       mode: ACT_ONE_STEPS[initialStepId].mode,
       speaker: ACT_ONE_STEPS[initialStepId].speaker,
       text: ACT_ONE_STEPS[initialStepId].text,
-      time: ACT_ONE_STEPS[initialStepId].logTime,
     },
   ]);
 
@@ -71,7 +70,6 @@ export function ActOnePage() {
         mode: nextStep.mode,
         speaker: nextStep.speaker,
         text: nextStep.text,
-        time: watchOverride ? watchOverride.state.time : nextStep.logTime,
       },
     ]);
   };

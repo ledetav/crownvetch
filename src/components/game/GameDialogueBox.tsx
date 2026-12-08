@@ -8,13 +8,16 @@
  * первое нажатие Space / KeyE или клик по экрану мгновенно раскрывает весь текст целиком,
  * второе — переходит к следующему шагу.
  */
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   sliceParagraphsByCount,
   splitTextParagraphs,
   useTypewriterText,
 } from '../../hooks/useTypewriterText';
 import type { GameChoice, GameSceneMode } from '../../types/game';
+
+/** Задержка появления напоминалки «Нажмите Пробел» в первой полноэкранной сцене после завершения печати (мс) */
+const FULLSCREEN_PROMPT_DELAY_MS = 2600;
 
 /** Свойства компонента диалогового окна и текстового квеста */
 export interface GameDialogueBoxProps {
@@ -69,6 +72,35 @@ export function GameDialogueBox({
     () => sliceParagraphsByCount(paragraphs, visibleCount),
     [paragraphs, visibleCount],
   );
+
+  // В первой полноэкранной сцене напоминалка про Пробел появляется не сразу, а спустя пару секунд после печати
+  const [delayedPrompt, setDelayedPrompt] = useState<{ key: string; ready: boolean }>({
+    key: text,
+    ready: false,
+  });
+
+  const isFullscreenPromptReady =
+    mode !== 'text_fullscreen' || (delayedPrompt.key === text && delayedPrompt.ready);
+
+  useEffect(() => {
+    if (mode !== 'text_fullscreen' || isTyping || paused) {
+      return undefined;
+    }
+
+    if (delayedPrompt.key === text && delayedPrompt.ready) {
+      return undefined;
+    }
+
+    const timerId = window.setTimeout(() => {
+      setDelayedPrompt({ key: text, ready: true });
+    }, FULLSCREEN_PROMPT_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [mode, isTyping, paused, text, delayedPrompt.key, delayedPrompt.ready]);
+
+  const isAdvanceHidden = isTyping || !isFullscreenPromptReady;
 
   // Первое действие во время печати раскрывает текст целиком, последующее — переходит к следующей сцене
   const handlePrimaryAction = useCallback(() => {
@@ -154,11 +186,11 @@ export function GameDialogueBox({
           : 'game-dialogue-panel__footer';
 
     return (
-      <div className={`${footerClassName} ${isTyping ? 'game-reveal-wait' : ''}`}>
+      <div className={`${footerClassName} ${isAdvanceHidden ? 'game-reveal-wait' : ''}`}>
         <button
           type="button"
           className="game-advance-prompt"
-          tabIndex={isTyping ? -1 : 0}
+          tabIndex={isAdvanceHidden ? -1 : 0}
           onClick={(event) => {
             if (stopProp) {
               event.stopPropagation();
@@ -172,7 +204,7 @@ export function GameDialogueBox({
         <button
           type="button"
           className="game-advance-arrow"
-          tabIndex={isTyping ? -1 : 0}
+          tabIndex={isAdvanceHidden ? -1 : 0}
           onClick={(event) => {
             if (stopProp) {
               event.stopPropagation();
@@ -223,8 +255,9 @@ export function GameDialogueBox({
             <div className="game-fullscreen-block__paragraphs">
               {renderStreamedParagraphs('game-fullscreen-block__text')}
             </div>
-            {canAdvance && renderAdvanceControl(true)}
           </article>
+          {/* В первой сцене напоминалка появляется по центру внизу экрана спустя пару секунд */}
+          {canAdvance && renderAdvanceControl(true)}
         </div>
       </div>
     );

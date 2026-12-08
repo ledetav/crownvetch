@@ -566,10 +566,11 @@
 }
 
 .game-fullscreen-backdrop {
+  position: relative;
   pointer-events: auto;
   width: 100%;
   height: 100%;
-  padding: 78px 140px 58px;
+  padding: 78px 140px 84px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -604,12 +605,17 @@
   text-indent: 1.4em;
 }
 
+/* В первой сцене подсказка про Пробел появляется по центру внизу экрана с плавным проявлением */
 .game-fullscreen-block__footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 36px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  padding-top: 4px;
-  transition: opacity 0.28s ease;
+  justify-content: center;
+  padding-top: 0;
+  transition: opacity 0.7s ease;
 }
 
 /* Режим текстового квеста: чистая колонка текста справа без заголовка поверх тёмного градиента */

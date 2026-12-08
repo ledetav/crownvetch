@@ -427,14 +427,12 @@ export function GameStage({
                                 isNarrativeBlock ? 'game-log-item--narrative' : ''
                               } ${isFullscreenBlock ? 'game-log-item--fullscreen' : ''}`}
                             >
-                              <div className="game-log-item__meta">
-                                <span className="game-log-item__speaker">
-                                  {entry.speaker ?? 'Повествование'}
-                                </span>
-                                {entry.time && (
-                                  <span className="game-log-item__time">{entry.time}</span>
-                                )}
-                              </div>
+                              {/* У текстовых блоков заголовок не выводится — только у реплик персонажей */}
+                              {!isNarrativeBlock && entry.speaker && (
+                                <div className="game-log-item__meta">
+                                  <span className="game-log-item__speaker">{entry.speaker}</span>
+                                </div>
+                              )}
                               <div className="game-log-item__paragraphs">
                                 {entryParagraphs.map((paragraph, paragraphIndex) => (
                                   <p key={paragraphIndex} className="game-log-item__text">
