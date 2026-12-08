@@ -48,8 +48,6 @@ export interface GameStageProps {
   mode: GameSceneMode;
   /** Текущая эпоха для слоя фильтра z-index: 40 (2026 или 1859) */
   epoch: GameEpochMode;
-  /** Короткая подпись сцены (например, «Акт I · Сцена 1») */
-  sceneLabel?: string;
   /** URL фонового изображения 16:9 (если подключён готовый арт) */
   backgroundSrc?: string;
   /** Описание фона для alt */
@@ -68,7 +66,7 @@ export interface GameStageProps {
   text: string;
   /** Кнопки выбора игрока (z-index: 50) */
   choices?: GameChoice[];
-  /** Текст кнопки перехода к следующей реплике (z-index: 50) */
+  /** Подпись кнопки перехода к следующей реплике (z-index: 50) */
   advanceLabel?: string;
   /** Обработчик перехода вперёд */
   onAdvance?: () => void;
@@ -90,7 +88,6 @@ export interface GameStageProps {
 export function GameStage({
   mode,
   epoch,
-  sceneLabel,
   backgroundSrc,
   backgroundAlt = 'Фон игровой сцены',
   backgroundNode,
@@ -108,7 +105,6 @@ export function GameStage({
   topLeftSlot,
 }: GameStageProps) {
   const { isPortraitBlocked, scale, renderedWidth, renderedHeight } = useGameStageScale();
-  const [autoMode, setAutoMode] = useState(false);
   const [systemMenu, setSystemMenu] = useState<SystemMenuKind>('none');
 
   const isSystemOpen = systemMenu !== 'none';
@@ -263,14 +259,11 @@ export function GameStage({
 
               <GameDialogueBox
                 mode={mode}
-                sceneLabel={sceneLabel}
                 speaker={speaker}
                 text={text}
                 choices={choices}
                 advanceLabel={advanceLabel}
                 onAdvance={onAdvance}
-                autoMode={autoMode}
-                onToggleAuto={() => setAutoMode((prev) => !prev)}
                 onOpenLog={() => setSystemMenu('log')}
                 onOpenPause={() => setSystemMenu('pause')}
                 keyboardBlocked={isKeyboardBlocked}

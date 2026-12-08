@@ -14,22 +14,16 @@ import type { GameChoice, GameSceneMode } from '../../types/game';
 export interface GameDialogueBoxProps {
   /** Текущий режим сцены: текстовый блок поверх катсцены или диалог визуальной новеллы */
   mode: GameSceneMode;
-  /** Короткая метка текущей сцены (например, «Акт I · Сцена 1») */
-  sceneLabel?: string;
   /** Имя говорящего (для режима visual_novel; если не задано — отображается как мысли/повествование) */
   speaker?: string;
   /** Основной текст реплики, мыслей или абзаца повествования */
   text: string;
   /** Кнопки выбора игрока (отображаются над диалоговой плашкой) */
   choices?: GameChoice[];
-  /** Текст кнопки перехода к следующей реплике/сцене (если нет списка выборов) */
+  /** Доступная подпись кнопки продолжения для скринридеров и подсказки */
   advanceLabel?: string;
   /** Обработчик перехода дальше по клику/тапу или физическим клавишам Space / KeyE */
   onAdvance?: () => void;
-  /** Включён ли режим автопрокрутки реплик */
-  autoMode: boolean;
-  /** Переключатель режима автопрокрутки */
-  onToggleAuto: () => void;
   /** Открыть журнал истории диалогов (лог, z-index: 80) */
   onOpenLog: () => void;
   /** Открыть системное меню паузы и управления (z-index: 80) */
@@ -45,14 +39,11 @@ export interface GameDialogueBoxProps {
  */
 export function GameDialogueBox({
   mode,
-  sceneLabel,
   speaker,
   text,
   choices = [],
   advanceLabel = 'Далее',
   onAdvance,
-  autoMode,
-  onToggleAuto,
   onOpenLog,
   onOpenPause,
   keyboardBlocked = false,
@@ -145,10 +136,9 @@ export function GameDialogueBox({
                 {mode === 'text_quest' ? 'Повествование' : 'Мысли'}
               </span>
             )}
-            {sceneLabel && <span className="game-dialogue-panel__scene">{sceneLabel}</span>}
           </div>
 
-          {/* Панель быстрых действий (лог, авто, пауза) */}
+          {/* Панель быстрых действий (лог и системное меню) */}
           <div className="game-quick-actions" role="toolbar" aria-label="Быстрые действия">
             <button
               type="button"
@@ -156,14 +146,6 @@ export function GameDialogueBox({
               onClick={onOpenLog}
             >
               Лог
-            </button>
-            <button
-              type="button"
-              className={`game-quick-btn ${autoMode ? 'game-quick-btn--active' : ''}`}
-              aria-pressed={autoMode}
-              onClick={onToggleAuto}
-            >
-              Авто
             </button>
             <button
               type="button"
@@ -183,19 +165,31 @@ export function GameDialogueBox({
           <p className="game-dialogue-panel__text">{text}</p>
         </div>
 
-        {/* Нижняя строка продолжения с подсказкой физического дублёра Space / E */}
+        {/* Компактная кнопка-стрелка перехода дальше без текстовых подписей */}
         {canAdvance && (
           <div className="game-dialogue-panel__footer">
-            <span className="game-dialogue-panel__keyhint">Space / E</span>
             <button
               type="button"
               className="game-advance-btn"
               onClick={onAdvance}
+              aria-label={advanceLabel}
+              title={advanceLabel}
             >
-              <span>{advanceLabel}</span>
-              <span className="game-advance-btn__arrow" aria-hidden="true">
-                →
-              </span>
+              <svg
+                className="game-advance-btn__icon"
+                viewBox="0 0 16 16"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5.5 3.25 L10.75 8 L5.5 12.75"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                />
+              </svg>
             </button>
           </div>
         )}

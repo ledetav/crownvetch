@@ -373,7 +373,6 @@ export function ActOnePage() {
     <GameStage
       mode={currentStep.mode}
       epoch={epoch}
-      sceneLabel={currentStep.sceneLabel}
       backgroundNode={
         <ActOneBackdrop mode={currentStep.mode} showPuddle={currentStep.showPuddle} />
       }
