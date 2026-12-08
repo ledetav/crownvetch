@@ -1,0 +1,376 @@
+/**
+ * Единая каноничная 16:9 игровая рамка (1280×720) для визуальной новеллы и текстового квеста.
+ * Реализует строгую 8-слойную иерархию z-index из ТЗ (src/data/tzBlogInterface.json):
+ * 10 — базовый фон сцены или катсцена;
+ * 20 — PNG-оверлеи состояний и кликабельные хотспоты предметов;
+ * 30 — спрайты персонажей;
+ * 40 — фильтр эпохи (pointer-events: none; для 1859 — виньетка, сепия, зерно);
+ * 50 — диалоговое окно, текстовый блок, выборы и быстрые действия;
+ * 60 — интерактивные модалки мини-игр и читалок;
+ * 70 — виджет электронных часов;
+ * 80 — системные меню (история диалогов / лог, пауза и управление).
+ *
+ * На мобильных и планшетах повторяет механику страницы «О персонаже»:
+ * в вертикальной ориентации показывает заглушку RotateDeviceOverlay,
+ * а в горизонтальной равномерно масштабирует 16:9 сцену целиком.
+ */
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { RotateDeviceOverlay, type RotateDeviceLinkItem } from '../darkroom/RotateDeviceOverlay';
+import {
+  GAME_STAGE_BASE_HEIGHT,
+  GAME_STAGE_BASE_WIDTH,
+  useGameStageScale,
+} from '../../hooks/useGameStageScale';
+import type {
+  GameChoice,
+  GameEpochMode,
+  GameHotspot,
+  GameLogEntry,
+  GameOverlayLayer,
+  GameSceneMode,
+  GameSpriteItem,
+} from '../../types/game';
+import { GameDialogueBox } from './GameDialogueBox';
+
+/** Ссылки в заглушке поворота экрана на маршруте игры (ведут на вертикально-адаптивные разделы) */
+const GAME_ROTATE_LINKS: RotateDeviceLinkItem[] = [
+  { label: 'Сценарий', to: '/tz/blog/acts' },
+  { label: 'О блоге', to: '/tz/blog/overview' },
+];
+
+/** Активное системное меню слоя z-index: 80 */
+type SystemMenuKind = 'none' | 'log' | 'pause';
+
+/** Свойства контейнера игровой сцены 16:9 */
+export interface GameStageProps {
+  /** Текущий режим отображения сцены: текстовый блок или визуальная новелла */
+  mode: GameSceneMode;
+  /** Текущая эпоха для слоя фильтра z-index: 40 (2026 или 1859) */
+  epoch: GameEpochMode;
+  /** Короткая подпись сцены (например, «Акт I · Сцена 1») */
+  sceneLabel?: string;
+  /** URL фонового изображения 16:9 (если подключён готовый арт) */
+  backgroundSrc?: string;
+  /** Описание фона для alt */
+  backgroundAlt?: string;
+  /** Кастомный фоновый узел (используется до загрузки финальных 16:9 артов или для катсцен) */
+  backgroundNode?: ReactNode;
+  /** PNG-оверлеи состояний поверх фона (z-index: 20) */
+  overlays?: GameOverlayLayer[];
+  /** Кликабельные зоны предметов на сцене (z-index: 20) */
+  hotspots?: GameHotspot[];
+  /** Спрайты персонажей (z-index: 30) */
+  sprites?: GameSpriteItem[];
+  /** Имя говорящего в диалоге (z-index: 50) */
+  speaker?: string;
+  /** Текущий текст реплики или повествования (z-index: 50) */
+  text: string;
+  /** Кнопки выбора игрока (z-index: 50) */
+  choices?: GameChoice[];
+  /** Текст кнопки перехода к следующей реплике (z-index: 50) */
+  advanceLabel?: string;
+  /** Обработчик перехода вперёд */
+  onAdvance?: () => void;
+  /** История пройденных реплик для системного окна «Лог» (z-index: 80) */
+  logEntries?: GameLogEntry[];
+  /** Дополнительная интерактивная модалка мини-игры (z-index: 60) */
+  interactiveModal?: ReactNode;
+  /** Виджет электронных часов (z-index: 70) */
+  watchNode?: ReactNode;
+  /** Компактный левый верхний слот (например, сворачиваемая панель стенда для проверки сцен) */
+  topLeftSlot?: ReactNode;
+}
+
+/**
+ * Рендерит масштабируемую 16:9 игровую сцену со всеми слоями интерфейса и защитой ориентации.
+ * @param props Параметры текущей сцены, фонов, спрайтов, диалога, часов и модалок.
+ * @returns JSX-разметка полноэкранного контейнера игровой сцены.
+ */
+export function GameStage({
+  mode,
+  epoch,
+  sceneLabel,
+  backgroundSrc,
+  backgroundAlt = 'Фон игровой сцены',
+  backgroundNode,
+  overlays = [],
+  hotspots = [],
+  sprites = [],
+  speaker,
+  text,
+  choices = [],
+  advanceLabel,
+  onAdvance,
+  logEntries = [],
+  interactiveModal,
+  watchNode,
+  topLeftSlot,
+}: GameStageProps) {
+  const { isPortraitBlocked, scale, renderedWidth, renderedHeight } = useGameStageScale();
+  const [autoMode, setAutoMode] = useState(false);
+  const [systemMenu, setSystemMenu] = useState<SystemMenuKind>('none');
+
+  const isSystemOpen = systemMenu !== 'none';
+  const isKeyboardBlocked = isPortraitBlocked || isSystemOpen || Boolean(interactiveModal);
+
+  useEffect(() => {
+    if (!isSystemOpen) {
+      return undefined;
+    }
+
+    /** Закрытие системных меню по клавише Escape */
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'Escape') {
+        event.preventDefault();
+        setSystemMenu('none');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isSystemOpen]);
+
+  return (
+    <div
+      className={`game-orientation-guard ${
+        isPortraitBlocked ? 'game-orientation-guard--portrait' : ''
+      }`}
+    >
+      {/* Заглушка для вертикального положения телефона или планшета (аналогично /tz/character) */}
+      <RotateDeviceOverlay
+        subtitle="Интерактивная новелла доступна только в горизонтальном положении экрана. Поверните телефон или планшет горизонтально"
+        links={GAME_ROTATE_LINKS}
+      />
+
+      {/* Полноэкранная тёмная сцена-кинозал с центрированной 16:9 рамкой */}
+      <div className="game-viewport">
+        <div
+          className="game-stage-lock"
+          style={{
+            width: `${renderedWidth}px`,
+            height: `${renderedHeight}px`,
+          }}
+        >
+          <div
+            className={`game-stage-canvas ${epoch === '1859' ? 'game-stage-canvas--1859' : ''}`}
+            style={{
+              width: `${GAME_STAGE_BASE_WIDTH}px`,
+              height: `${GAME_STAGE_BASE_HEIGHT}px`,
+              transform: `scale(${scale})`,
+            }}
+            role="application"
+            aria-label="Игровая сцена 16:9"
+          >
+            {/* Декоративные тонкие уголки видоискателя по углам кадра 16:9 */}
+            <div className="game-stage-frame-corners" aria-hidden="true">
+              <span className="game-stage-corner game-stage-corner--tl" />
+              <span className="game-stage-corner game-stage-corner--tr" />
+              <span className="game-stage-corner game-stage-corner--bl" />
+              <span className="game-stage-corner game-stage-corner--br" />
+            </div>
+
+            {/* Слой 10: Базовый фон сцены или катсцена */}
+            <div className="game-layer game-layer--bg">
+              {backgroundSrc ? (
+                <img
+                  src={backgroundSrc}
+                  alt={backgroundAlt}
+                  className="game-bg-image"
+                  draggable={false}
+                />
+              ) : (
+                backgroundNode
+              )}
+            </div>
+
+            {/* Слой 20: PNG-оверлеи состояний и кликабельные хотспоты предметов */}
+            <div className="game-layer game-layer--overlays">
+              {overlays.map((overlay) =>
+                overlay.visible ? (
+                  <img
+                    key={overlay.id}
+                    src={overlay.src}
+                    alt={overlay.alt}
+                    className="game-overlay-image"
+                    draggable={false}
+                  />
+                ) : null,
+              )}
+
+              {hotspots.map((hotspot) => (
+                <button
+                  key={hotspot.id}
+                  type="button"
+                  className="game-hotspot"
+                  style={{
+                    left: `${hotspot.x}%`,
+                    top: `${hotspot.y}%`,
+                    width: `${hotspot.width}%`,
+                    height: `${hotspot.height}%`,
+                  }}
+                  onClick={hotspot.onClick}
+                  aria-label={hotspot.label}
+                >
+                  <span className="game-hotspot__pulse" aria-hidden="true" />
+                  <span className="game-hotspot__label">{hotspot.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Слой 30: Спрайты персонажей */}
+            <div className="game-layer game-layer--sprites">
+              {sprites.map((sprite) => (
+                <div
+                  key={sprite.id}
+                  className={`game-sprite game-sprite--${sprite.position} ${
+                    sprite.active ? 'game-sprite--active' : 'game-sprite--dimmed'
+                  }`}
+                >
+                  {sprite.src ? (
+                    <img
+                      src={sprite.src}
+                      alt={sprite.name}
+                      className="game-sprite__image"
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="game-sprite__placeholder" aria-label={sprite.name}>
+                      <span className="game-sprite__placeholder-role">Спрайт · z-30</span>
+                      <span className="game-sprite__placeholder-name">{sprite.name}</span>
+                      {sprite.moodLabel && (
+                        <span className="game-sprite__placeholder-mood">{sprite.moodLabel}</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Слой 40: Фильтр эпохи (pointer-events: none; 1859 — виньетка, сепия, зерно) */}
+            <div
+              className={`game-layer game-layer--epoch ${
+                epoch === '1859' ? 'game-layer--epoch-1859' : ''
+              }`}
+              aria-hidden="true"
+            />
+
+            {/* Слой 50: Диалоговое окно, выборы, текстовый блок и необязательный верхний слот стенда */}
+            <div className="game-layer game-layer--dialogue">
+              {topLeftSlot && <div className="game-top-left-slot">{topLeftSlot}</div>}
+
+              <GameDialogueBox
+                mode={mode}
+                sceneLabel={sceneLabel}
+                speaker={speaker}
+                text={text}
+                choices={choices}
+                advanceLabel={advanceLabel}
+                onAdvance={onAdvance}
+                autoMode={autoMode}
+                onToggleAuto={() => setAutoMode((prev) => !prev)}
+                onOpenLog={() => setSystemMenu('log')}
+                onOpenPause={() => setSystemMenu('pause')}
+                keyboardBlocked={isKeyboardBlocked}
+              />
+            </div>
+
+            {/* Слой 60: Интерактивные модалки мини-игр и читалок */}
+            {interactiveModal && (
+              <div className="game-layer game-layer--modal">{interactiveModal}</div>
+            )}
+
+            {/* Слой 70: Виджет электронных часов */}
+            {watchNode && <div className="game-layer game-layer--watch">{watchNode}</div>}
+
+            {/* Слой 80: Системные меню (история диалогов и пауза) */}
+            {isSystemOpen && (
+              <div
+                className="game-layer game-layer--system"
+                role="dialog"
+                aria-modal="true"
+                aria-label={systemMenu === 'log' ? 'История диалогов' : 'Меню паузы'}
+                onClick={() => setSystemMenu('none')}
+              >
+                <div
+                  className="game-system-modal"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <header className="game-system-modal__header">
+                    <h2 className="game-system-modal__title">
+                      {systemMenu === 'log' ? 'История диалогов' : 'Меню и управление'}
+                    </h2>
+                    <button
+                      type="button"
+                      className="game-system-modal__close"
+                      onClick={() => setSystemMenu('none')}
+                    >
+                      Закрыть · Esc
+                    </button>
+                  </header>
+
+                  {systemMenu === 'log' ? (
+                    <div className="game-log-list">
+                      {logEntries.length === 0 ? (
+                        <p className="game-log-empty">История реплик пока пуста.</p>
+                      ) : (
+                        logEntries.map((entry) => (
+                          <article key={entry.id} className="game-log-item">
+                            <div className="game-log-item__meta">
+                              <span className="game-log-item__speaker">
+                                {entry.speaker ?? 'Повествование'}
+                              </span>
+                              {entry.time && (
+                                <span className="game-log-item__time">{entry.time}</span>
+                              )}
+                            </div>
+                            <p className="game-log-item__text">{entry.text}</p>
+                          </article>
+                        ))
+                      )}
+                    </div>
+                  ) : (
+                    <div className="game-pause-body">
+                      <dl className="game-controls-list">
+                        <div className="game-controls-list__row">
+                          <dt>Клик / Тап</dt>
+                          <dd>Продолжить текст, выбрать ответ или осмотреть предмет</dd>
+                        </div>
+                        <div className="game-controls-list__row">
+                          <dt>Space / E</dt>
+                          <dd>Физический дублёр действия (работает в RU и EN раскладке)</dd>
+                        </div>
+                        <div className="game-controls-list__row">
+                          <dt>Esc</dt>
+                          <dd>Закрыть открытое системное окно</dd>
+                        </div>
+                      </dl>
+
+                      <div className="game-pause-links">
+                        <button
+                          type="button"
+                          className="game-pause-action game-pause-action--primary"
+                          onClick={() => setSystemMenu('none')}
+                        >
+                          Вернуться к сцене
+                        </button>
+                        <Link to="/tz/blog/acts" className="game-pause-action">
+                          Открыть сценарий (ТЗ) →
+                        </Link>
+                        <Link to="/tz/blog/interface" className="game-pause-action">
+                          ТЗ интерфейса и часов →
+                        </Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
