@@ -106,20 +106,27 @@ export function GameStage({
 }: GameStageProps) {
   const { isPortraitBlocked, scale, renderedWidth, renderedHeight } = useGameStageScale();
   const [systemMenu, setSystemMenu] = useState<SystemMenuKind>('none');
+  const [uiHidden, setUiHidden] = useState(false);
 
   const isSystemOpen = systemMenu !== 'none';
-  const isKeyboardBlocked = isPortraitBlocked || isSystemOpen || Boolean(interactiveModal);
+  const isKeyboardBlocked = isPortraitBlocked || isSystemOpen || uiHidden || Boolean(interactiveModal);
 
   useEffect(() => {
-    if (!isSystemOpen) {
+    if (!isSystemOpen && !uiHidden) {
       return undefined;
     }
 
-    /** Закрытие системных меню по клавише Escape */
+    /** Закрытие системных меню по Escape и возврат скрытого интерфейса по Escape или Пробелу */
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code === 'Escape') {
+      if (isSystemOpen && event.code === 'Escape') {
         event.preventDefault();
         setSystemMenu('none');
+        return;
+      }
+
+      if (uiHidden && (event.code === 'Escape' || event.code === 'Space')) {
+        event.preventDefault();
+        setUiHidden(false);
       }
     };
 
@@ -127,7 +134,7 @@ export function GameStage({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isSystemOpen]);
+  }, [isSystemOpen, uiHidden]);
 
   return (
     <div
@@ -253,37 +260,95 @@ export function GameStage({
               aria-hidden="true"
             />
 
-            {/* Слой 50: Верхняя левая панель (Лог, Меню, стенд) и текстовый/диалоговый слой */}
-            <div className="game-layer game-layer--dialogue">
+            {/* Слой 50: Верхняя левая панель (Лог, Меню, Глазик скрытия UI, стенд) и текстовый/диалоговый слой */}
+            <div className={`game-layer game-layer--dialogue ${uiHidden ? 'game-layer--ui-hidden' : ''}`}>
+              {/* Прозрачный перехватчик клика по фону для мгновенного возврата скрытого интерфейса */}
+              {uiHidden && (
+                <button
+                  type="button"
+                  className="game-ui-restore-catcher"
+                  aria-label="Показать интерфейс"
+                  onClick={() => setUiHidden(false)}
+                />
+              )}
+
               <div className="game-top-left-bar">
-                <div className="game-quick-actions" role="toolbar" aria-label="Быстрые действия">
-                  <button
-                    type="button"
-                    className="game-quick-btn"
-                    onClick={() => setSystemMenu('log')}
-                  >
-                    Лог
-                  </button>
-                  <button
-                    type="button"
-                    className="game-quick-btn"
-                    onClick={() => setSystemMenu('pause')}
-                  >
-                    Меню
-                  </button>
-                </div>
-                {topLeftSlot}
+                {!uiHidden && (
+                  <div className="game-quick-actions" role="toolbar" aria-label="Быстрые действия">
+                    <button
+                      type="button"
+                      className="game-quick-btn"
+                      onClick={() => setSystemMenu('log')}
+                    >
+                      Лог
+                    </button>
+                    <button
+                      type="button"
+                      className="game-quick-btn"
+                      onClick={() => setSystemMenu('pause')}
+                    >
+                      Меню
+                    </button>
+                  </div>
+                )}
+
+                {/* Кнопка «глазик» для скрытия/возврата интерфейса и просмотра всего фона целиком */}
+                <button
+                  type="button"
+                  className={`game-eye-btn ${uiHidden ? 'game-eye-btn--hidden-mode' : ''}`}
+                  aria-pressed={uiHidden}
+                  aria-label={uiHidden ? 'Показать интерфейс' : 'Скрыть интерфейс'}
+                  title={uiHidden ? 'Показать интерфейс' : 'Скрыть интерфейс, чтобы рассмотреть фон'}
+                  onClick={() => setUiHidden((prev) => !prev)}
+                >
+                  {uiHidden ? (
+                    <svg
+                      className="game-eye-btn__icon"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 10 C4.6 6.4 7.2 4.8 10 4.8 C12.8 4.8 15.4 6.4 17.5 10 C15.4 13.6 12.8 15.2 10 15.2 C7.2 15.2 4.6 13.6 2.5 10 Z"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                      />
+                      <circle cx="10" cy="10" r="2.4" stroke="currentColor" strokeWidth="1.5" />
+                      <line x1="3.5" y1="16.5" x2="16.5" y2="3.5" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  ) : (
+                    <svg
+                      className="game-eye-btn__icon"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.5 10 C4.6 6.4 7.2 4.8 10 4.8 C12.8 4.8 15.4 6.4 17.5 10 C15.4 13.6 12.8 15.2 10 15.2 C7.2 15.2 4.6 13.6 2.5 10 Z"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                      />
+                      <circle cx="10" cy="10" r="2.4" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  )}
+                </button>
+
+                {!uiHidden && topLeftSlot}
               </div>
 
-              <GameDialogueBox
-                mode={mode}
-                speaker={speaker}
-                text={text}
-                choices={choices}
-                advanceLabel={advanceLabel}
-                onAdvance={onAdvance}
-                keyboardBlocked={isKeyboardBlocked}
-              />
+              {!uiHidden && (
+                <GameDialogueBox
+                  mode={mode}
+                  speaker={speaker}
+                  text={text}
+                  choices={choices}
+                  advanceLabel={advanceLabel}
+                  onAdvance={onAdvance}
+                  keyboardBlocked={isKeyboardBlocked}
+                />
+              )}
             </div>
 
             {/* Слой 60: Интерактивные модалки мини-игр и читалок */}
@@ -291,8 +356,10 @@ export function GameStage({
               <div className="game-layer game-layer--modal">{interactiveModal}</div>
             )}
 
-            {/* Слой 70: Виджет электронных часов */}
-            {watchNode && <div className="game-layer game-layer--watch">{watchNode}</div>}
+            {/* Слой 70: Плашка времени HUD (для Акта III, правый верхний угол) */}
+            {watchNode && !uiHidden && (
+              <div className="game-layer game-layer--watch">{watchNode}</div>
+            )}
 
             {/* Слой 80: Системные меню (история диалогов и пауза) */}
             {isSystemOpen && (

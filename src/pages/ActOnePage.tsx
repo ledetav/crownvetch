@@ -37,20 +37,15 @@ interface WatchPreset {
   state: GameWatchState;
 }
 
-/** Набор демонстрационных состояний часов из ТЗ (Акты I–III) */
+/** Набор демонстрационных состояний HUD-плашки времени для Акта III */
 const WATCH_PRESETS: WatchPreset[] = [
   {
-    id: 'act1-evening',
-    label: '22:40',
-    state: { time: '22:40', mode: 'normal' },
+    id: 'act3-normal',
+    label: '17:45 Норма',
+    state: { time: '17:45', date: '1859.11.24', countdown: '12:00', mode: 'normal' },
   },
   {
-    id: 'act1-midnight',
-    label: '00:15',
-    state: { time: '00:15', mode: 'normal' },
-  },
-  {
-    id: 'act2-flash',
+    id: 'act3-flash',
     label: '17:45 Вспышка',
     state: { time: '17:45', date: '1859.11.24', countdown: '12:00', mode: 'flash' },
   },
@@ -60,7 +55,7 @@ const WATCH_PRESETS: WatchPreset[] = [
     state: { time: '17:45', date: '1859.11.24', countdown: '12:00', mode: 'glitch' },
   },
   {
-    id: 'watch-error',
+    id: 'act3-error',
     label: '--:-- Сбой',
     state: { time: '--:--', date: '----.--.--', countdown: '--:--', mode: 'error' },
   },
@@ -189,7 +184,8 @@ export function ActOnePage() {
   ]);
 
   const currentStep = PROTOTYPE_STEPS[stepId];
-  const activeWatch: GameWatchState = watchOverride ? watchOverride.state : currentStep.defaultWatch;
+  // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
+  const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
 
   /**
    * Переходит к указанному шагу прототипа и фиксирует новую реплику в журнале «Лог».
@@ -332,14 +328,14 @@ export function ActOnePage() {
           </div>
 
           <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">SVG-часы (z-70)</p>
+            <p className="act-sandbox-group__title">Плашка времени (Акт III · z-70)</p>
             <div className="act-sandbox-row">
               <button
                 type="button"
                 className={`act-sandbox-btn ${watchOverride === null ? 'act-sandbox-btn--active' : ''}`}
                 onClick={() => setWatchOverride(null)}
               >
-                По сцене
+                Скрыта (Акт I)
               </button>
               {WATCH_PRESETS.map((preset) => (
                 <button
@@ -394,7 +390,7 @@ export function ActOnePage() {
       advanceLabel={advanceLabel}
       onAdvance={handleAdvance}
       logEntries={logEntries}
-      watchNode={<GameWatchWidget watch={activeWatch} />}
+      watchNode={activeTimeHud ? <GameWatchWidget watch={activeTimeHud} /> : undefined}
       topLeftSlot={sandboxSlot}
     />
   );

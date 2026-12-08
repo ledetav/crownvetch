@@ -88,7 +88,54 @@ export function GameDialogueBox({
     };
   }, [canAdvance, keyboardBlocked, onAdvance]);
 
-  // Режим текстового квеста: колонка текста справа поверх тёмного градиента, переходящего в прозрачный
+  /** Рендерит нижний элемент продолжения: на ПК — медленно мигающую подсказку про Пробел, на телефоне — простую стрелку без обводки */
+  const renderAdvanceControl = (stopProp = false) => (
+    <div className={mode === 'text_quest' ? 'game-quest-block__footer' : 'game-dialogue-panel__footer'}>
+      <button
+        type="button"
+        className="game-advance-prompt"
+        onClick={(event) => {
+          if (stopProp) {
+            event.stopPropagation();
+          }
+          onAdvance?.();
+        }}
+      >
+        Нажмите Пробел, чтобы продолжить
+      </button>
+
+      <button
+        type="button"
+        className="game-advance-arrow"
+        onClick={(event) => {
+          if (stopProp) {
+            event.stopPropagation();
+          }
+          onAdvance?.();
+        }}
+        aria-label={advanceLabel}
+        title={advanceLabel}
+      >
+        <svg
+          className="game-advance-arrow__icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M5.5 3.25 L10.75 8 L5.5 12.75"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="square"
+            strokeLinejoin="miter"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+
+  // Режим текстового квеста: чистый блок текста справа без заголовка поверх тёмного градиента в прозрачность
   if (mode === 'text_quest') {
     return (
       <div className="game-dialogue-layer game-dialogue-layer--quest">
@@ -97,44 +144,8 @@ export function GameDialogueBox({
             className={`game-quest-block ${canAdvance ? 'game-quest-block--clickable' : ''}`}
             onClick={canAdvance ? onAdvance : undefined}
           >
-            <div className="game-quest-block__header">
-              <span className="game-dialogue-panel__narrator">
-                {speaker ?? 'Повествование'}
-              </span>
-            </div>
-
             <p className="game-quest-block__text">{text}</p>
-
-            {canAdvance && (
-              <div className="game-quest-block__footer">
-                <button
-                  type="button"
-                  className="game-advance-btn"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onAdvance?.();
-                  }}
-                  aria-label={advanceLabel}
-                  title={advanceLabel}
-                >
-                  <svg
-                    className="game-advance-btn__icon"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M5.5 3.25 L10.75 8 L5.5 12.75"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    />
-                  </svg>
-                </button>
-              </div>
-            )}
+            {canAdvance && renderAdvanceControl(true)}
           </div>
         </aside>
       </div>
@@ -186,34 +197,8 @@ export function GameDialogueBox({
           <p className="game-dialogue-panel__text">{text}</p>
         </div>
 
-        {/* Компактная кнопка-стрелка перехода дальше */}
-        {canAdvance && (
-          <div className="game-dialogue-panel__footer">
-            <button
-              type="button"
-              className="game-advance-btn"
-              onClick={onAdvance}
-              aria-label={advanceLabel}
-              title={advanceLabel}
-            >
-              <svg
-                className="game-advance-btn__icon"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M5.5 3.25 L10.75 8 L5.5 12.75"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="square"
-                  strokeLinejoin="miter"
-                />
-              </svg>
-            </button>
-          </div>
-        )}
+        {/* Продолжение: медленно мигающая подсказка на ПК / простая стрелка > на телефоне */}
+        {canAdvance && renderAdvanceControl(false)}
       </section>
     </div>
   );

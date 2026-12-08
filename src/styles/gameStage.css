@@ -429,10 +429,22 @@
   filter: sepia(0.28) contrast(1.04) brightness(0.94);
 }
 
-/* z-index 50: Верхняя левая панель (Лог, Меню) и слой диалогов/текста */
+/* z-index 50: Верхняя левая панель (Лог, Меню, Глазик) и слой диалогов/текста */
 .game-layer--dialogue {
   z-index: 50;
   pointer-events: none;
+}
+
+/* Прозрачный слой на весь кадр для возврата скрытого интерфейса по клику на фон */
+.game-ui-restore-catcher {
+  position: absolute;
+  inset: 0;
+  z-index: 51;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .game-top-left-bar {
@@ -446,6 +458,45 @@
   pointer-events: auto;
 }
 
+/* Кнопка «глазик» для скрытия/возврата интерфейса и просмотра всего фона целиком */
+.game-eye-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 31px;
+  padding: 0;
+  background: rgba(10, 16, 20, 0.84);
+  border: 1px solid rgba(234, 226, 208, 0.28);
+  color: var(--text-primary);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+}
+
+.game-eye-btn:hover,
+.game-eye-btn:focus-visible {
+  outline: none;
+  color: var(--accent-amber);
+  border-color: rgba(232, 190, 103, 0.72);
+  background: rgba(16, 24, 29, 0.94);
+}
+
+.game-eye-btn--hidden-mode {
+  opacity: 0.45;
+}
+
+.game-eye-btn--hidden-mode:hover,
+.game-eye-btn--hidden-mode:focus-visible {
+  opacity: 1;
+}
+
+.game-eye-btn__icon {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
 .game-dialogue-layer {
   position: absolute;
   inset: 0;
@@ -456,7 +507,7 @@
   pointer-events: none;
 }
 
-/* Режим текстового квеста: блок текста справа поверх плавного тёмного градиента в прозрачность */
+/* Режим текстового квеста: чистая колонка текста справа без заголовка поверх тёмного градиента */
 .game-dialogue-layer--quest {
   padding: 0;
   flex-direction: row;
@@ -466,9 +517,9 @@
 
 .game-quest-scrim {
   pointer-events: none;
-  width: 610px;
+  width: 600px;
   height: 100%;
-  padding: 58px 46px 214px 136px;
+  padding: 58px 46px 58px 136px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -485,25 +536,18 @@
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .game-quest-block--clickable {
   cursor: pointer;
 }
 
-.game-quest-block__header {
-  display: flex;
-  align-items: center;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(232, 190, 103, 0.34);
-}
-
 .game-quest-block__text {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 15.5px;
-  line-height: 1.72;
+  font-size: 16px;
+  line-height: 1.74;
   color: #f3ecde;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
   white-space: pre-line;
@@ -513,7 +557,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 /* Кнопки выбора игрока */
@@ -525,7 +569,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .game-choice-btn {
@@ -533,9 +577,9 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: 48px;
-  padding: 12px 18px;
-  background: rgba(11, 19, 23, 0.92);
+  min-height: 46px;
+  padding: 11px 18px;
+  background: rgba(11, 19, 23, 0.88);
   border: 1px solid rgba(232, 190, 103, 0.45);
   color: var(--text-primary);
   text-align: left;
@@ -575,23 +619,21 @@
   flex-shrink: 0;
 }
 
-/* Удлинённая нижняя плашка визуальной новеллы (мысли, диалоги).
-   Растянута почти на всю ширину кадра (1224px), а правый защитный отступ 246px
-   сохраняет текст и стрелку > свободными, пока часы аккуратно заезжают на край плашки. */
+/* Удлинённая полупрозрачная нижняя плашка визуальной новеллы (мысли, диалоги) */
 .game-dialogue-panel {
   pointer-events: auto;
   width: 100%;
   max-width: 1224px;
   margin: 0 auto;
-  background: rgba(10, 16, 20, 0.88);
+  background: rgba(10, 16, 20, 0.8);
   border: 1px solid rgba(232, 190, 103, 0.34);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
   backdrop-filter: blur(8px);
 }
 
 .game-dialogue-panel--vn {
-  min-height: 178px;
-  padding: 16px 248px 16px 28px;
+  min-height: 156px;
+  padding: 15px 28px 15px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -603,7 +645,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   border-bottom: 1px solid rgba(234, 226, 208, 0.12);
 }
 
@@ -630,13 +672,6 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--glitch-cyan);
-}
-
-.game-dialogue-panel__scene {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
 }
 
 .game-quick-actions {
@@ -685,46 +720,81 @@
   white-space: pre-line;
 }
 
-.game-dialogue-panel--quest .game-dialogue-panel__text {
-  font-size: 16px;
-  line-height: 1.7;
-  color: #f0e9da;
-}
-
 .game-dialogue-panel__footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
 }
 
-/* Компактная кнопка-стрелка > для перехода к следующей реплике */
-.game-advance-btn {
+/* На ПК: медленно мигающая текстовая подсказка «Нажмите Пробел, чтобы продолжить» */
+.game-advance-prompt {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 30px;
-  padding: 0;
-  background: rgba(232, 190, 103, 0.14);
-  border: 1px solid rgba(232, 190, 103, 0.68);
+  padding: 2px 0;
+  background: transparent;
+  border: none;
   color: var(--accent-amber);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  animation: gameAdvancePromptBlink 2.8s ease-in-out infinite;
 }
 
-.game-advance-btn:hover,
-.game-advance-btn:focus-visible {
+.game-advance-prompt:hover,
+.game-advance-prompt:focus-visible {
   outline: none;
-  background: rgba(232, 190, 103, 0.26);
   color: #f8eed9;
-  border-color: var(--accent-amber);
+  animation-play-state: paused;
+  opacity: 1;
+}
+
+/* На сенсорных экранах (телефоны/планшеты): простая стрелка > без обводки */
+.game-advance-arrow {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--accent-amber);
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.game-advance-arrow:hover,
+.game-advance-arrow:focus-visible {
+  outline: none;
+  color: #f8eed9;
   transform: translateX(2px);
 }
 
-.game-advance-btn__icon {
-  width: 15px;
-  height: 15px;
+.game-advance-arrow__icon {
+  width: 18px;
+  height: 18px;
   display: block;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .game-advance-prompt {
+    display: none;
+  }
+
+  .game-advance-arrow {
+    display: inline-flex;
+  }
+}
+
+@keyframes gameAdvancePromptBlink {
+  0%,
+  100% {
+    opacity: 0.36;
+  }
+  50% {
+    opacity: 0.96;
+  }
 }
 
 /* z-index 60: Интерактивные модалки мини-игр и читалок */
@@ -736,14 +806,14 @@
   background: rgba(6, 10, 12, 0.72);
 }
 
-/* z-index 70: Виджет электронных часов в нижнем правом углу с мягким заходом на плашку */
+/* z-index 70: Интерфейсная плашка времени (Акт III) в правом верхнем углу */
 .game-layer--watch {
   z-index: 70;
   pointer-events: none;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: flex-end;
-  padding: 0 18px 8px 0;
+  padding: 20px 24px 0 0;
 }
 
 /* z-index 80: Системные меню (лог, пауза) */
@@ -928,28 +998,21 @@
 }
 
 /* ==========================================================================
-   SVG-виджет электронных часов в духе часов Лу Гуана (z-index: 70)
-   Нижний правый угол с лёгким наклоном вбок, перспективой и видимым ремешком
+   Интерфейсная HUD-плашка времени для Акта III (z-index: 70, правый верхний угол)
    ========================================================================== */
-.game-watch {
+.game-time-hud {
   position: relative;
-  width: 268px;
-  height: 198px;
+  width: 184px;
+  height: 86px;
   pointer-events: auto;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(6px);
 }
 
-.game-watch__perspective {
-  width: 100%;
-  height: 100%;
-  transform: perspective(740px) rotateX(14deg) rotateY(-12deg) rotateZ(-8deg);
-  transform-origin: center center;
-}
-
-.game-watch__svg {
+.game-time-hud__svg {
   width: 100%;
   height: 100%;
   display: block;
-  overflow: visible;
 }
 
 .game-watch__time {
@@ -1167,6 +1230,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .game-advance-prompt,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
