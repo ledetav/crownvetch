@@ -1,175 +1,43 @@
 /**
  * Временная страница прототипа Акта I по маршруту /act-1.
- * Демонстрирует единую масштабируемую 16:9 игровую рамку (GameStage),
- * SVG-виджет электронных часов (GameWatchWidget), переключение между режимами
- * текстового квеста (колонка справа поверх тёмного градиента) и визуальной новеллы
- * (удлинённая нижняя плашка мыслей/диалогов), хотспоты, фильтр эпохи 1859 и системные окна.
+ * Последовательно ведёт игрока через начало Акта I:
+ * - полноэкранный тёмный пролог («Осень. Сезон-перемычка…»);
+ * - три текстовых блока справа поверх тёмного градиента над фоном гостиной;
+ * - сцены визуальной новеллы (выборы и хотспоты гостиной).
+ * Также предоставляет сворачиваемую панель «Стенд · Акт I» для быстрого
+ * переключения шагов, фильтра эпохи 1859 и превью HUD-плашки времени Акта III.
  */
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
+import {
+  ACT_ONE_LIVING_ROOM_BG,
+  ACT_ONE_STEPS,
+  ACT_THREE_TIME_PRESETS,
+  resolveInitialActOneStep,
+  type ActOneStepId,
+  type ActThreeTimePreset,
+} from '../data/actOneScript';
 import type {
   GameChoice,
   GameEpochMode,
   GameHotspot,
   GameLogEntry,
-  GameSceneMode,
-  GameSpriteItem,
   GameWatchState,
 } from '../types/game';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import '../styles/gameStage.css';
 
-/** Временный 16:9 фон гостиной для прототипа Акта I */
-const ACT_ONE_LIVING_ROOM_BG = '/assets/aistudio/image_37e269d6.png';
-
-/** Идентификатор шага интерактивного прототипа Акта I */
-type PrototypeStepId = 'scene-1' | 'scene-2' | 'scene-3' | 'scene-3-1' | 'scene-4';
-
-/** Пресет отображения SVG-часов в сворачиваемой панели стенда */
-interface WatchPreset {
-  /** Уникальный ключ пресета */
-  id: string;
-  /** Короткая подпись кнопки */
-  label: string;
-  /** Состояние дисплея часов */
-  state: GameWatchState;
-}
-
-/** Набор демонстрационных состояний HUD-плашки времени для Акта III */
-const WATCH_PRESETS: WatchPreset[] = [
-  {
-    id: 'act3-normal',
-    label: '17:45 Норма',
-    state: { time: '17:45', date: '1859.11.24', countdown: '12:00', mode: 'normal' },
-  },
-  {
-    id: 'act3-flash',
-    label: '17:45 Вспышка',
-    state: { time: '17:45', date: '1859.11.24', countdown: '12:00', mode: 'flash' },
-  },
-  {
-    id: 'act3-glitch',
-    label: '17:45 Глитч',
-    state: { time: '17:45', date: '1859.11.24', countdown: '12:00', mode: 'glitch' },
-  },
-  {
-    id: 'act3-error',
-    label: '--:-- Сбой',
-    state: { time: '--:--', date: '----.--.--', countdown: '--:--', mode: 'error' },
-  },
-];
-
-/** Описание шага сценария прототипа Акта I */
-interface PrototypeStep {
-  /** Идентификатор шага */
-  id: PrototypeStepId;
-  /** Режим сцены (текстовый блок справа или визуальная новелла) */
-  mode: GameSceneMode;
-  /** Имя говорящего (пусто для повествования / мыслей без имени) */
-  speaker?: string;
-  /** Текст реплики или текстового блока */
-  text: string;
-  /** Время на часах по умолчанию для этого шага */
-  defaultWatch: GameWatchState;
-  /** Спрайты персонажей на слое z-index: 30 */
-  sprites: GameSpriteItem[];
-}
-
-/** Шаги прототипа, собранные строго по сценарию Акта I из tzBlogActs.json */
-const PROTOTYPE_STEPS: Record<PrototypeStepId, PrototypeStep> = {
-  'scene-1': {
-    id: 'scene-1',
-    mode: 'text_quest',
-    text: 'Ноябрьский вечер. За окном с самого заката зарядил промозглый осенний ливень — тяжёлые капли монотонно барабанили по стеклу и старой черепице над головой. Вязель сидел на диване, подвернув под себя ногу, и уже четвёртый день подряд безвылазно закапывался в курсовую по звёздной эволюции. Единственной компанией за эти дни оставался сурок, сонно сопящий в своём домике в прохладном углу.',
-    defaultWatch: { time: '22:40', mode: 'normal' },
-    sprites: [],
-  },
-  'scene-2': {
-    id: 'scene-2',
-    mode: 'text_quest',
-    text: 'Пальцы снова замерли над клавиатурой — оставалось докрутить последний кусок расчётов. Но вдруг прямо на кончик носа сорвалась ледяная капля. Вязель моргнул, скосил глаза к переносице и медленно задрал морду к деревянному потолку. Сверху, из тёмного стыка досок, набухала следующая. Протечка.',
-    defaultWatch: { time: '22:40', mode: 'normal' },
-    sprites: [],
-  },
-  'scene-3': {
-    id: 'scene-3',
-    mode: 'visual_novel',
-    speaker: 'Вязель',
-    text: '«Ну вот, только этого не хватало… Совсем черепица на крыше исхудала. Время уже позднее, на крышу в такой ливень точно не полезешь. Сначала нужно лужу вытереть, пока половицы не промокли насквозь».',
-    defaultWatch: { time: '22:42', mode: 'normal' },
-    sprites: [
-      {
-        id: 'vyazel-sigh',
-        name: 'Вязель',
-        moodLabel: 'вздыхает · слой спрайта',
-        position: 'center',
-        active: true,
-      },
-    ],
-  },
-  'scene-3-1': {
-    id: 'scene-3-1',
-    mode: 'visual_novel',
-    speaker: 'Вязель',
-    text: '«Хоть сюда не накапало… Совсем сонный стал, готовится к ноябрьской спячке — зарылся в сено и свои флисовые лоскутки без задних лап. Везёт же кому-то — ни тебе курсовой, ни дырявой крыши».',
-    defaultWatch: { time: '22:43', mode: 'normal' },
-    sprites: [
-      {
-        id: 'vyazel-smile',
-        name: 'Вязель',
-        moodLabel: 'тёплая усмешка · слой спрайта',
-        position: 'center',
-        active: true,
-      },
-    ],
-  },
-  'scene-4': {
-    id: 'scene-4',
-    mode: 'visual_novel',
-    speaker: 'Вязель',
-    text: '«Пол сухой — уже легче. Теперь нужно подставить ведро на чердаке, а лампочка там давно перегорела. Где-то здесь лежали ведро и фонарик…»',
-    defaultWatch: { time: '22:45', mode: 'normal' },
-    sprites: [
-      {
-        id: 'vyazel-search',
-        name: 'Вязель',
-        moodLabel: 'осматривает гостиную',
-        position: 'left',
-        active: true,
-      },
-    ],
-  },
-};
-
 /**
- * Определяет начальный шаг прототипа по параметру URL `?scene=` (по умолчанию — Сцена 1).
- * @param sceneParam Значение query-параметра scene.
- * @returns Валидный идентификатор шага прототипа.
- */
-function resolveInitialStep(sceneParam: string | null): PrototypeStepId {
-  if (sceneParam === '2' || sceneParam === 'scene-2') {
-    return 'scene-2';
-  }
-  if (sceneParam === '3' || sceneParam === 'scene-3') {
-    return 'scene-3';
-  }
-  if (sceneParam === '4' || sceneParam === 'scene-4') {
-    return 'scene-4';
-  }
-  return 'scene-1';
-}
-
-/**
- * Рендерит интерактивный прототип игровой рамки 16:9 и SVG-часов на маршруте /act-1.
+ * Рендерит интерактивный прототип Акта I на маршруте /act-1.
  * @returns JSX-разметка страницы прототипа Акта I.
  */
 export function ActOnePage() {
   const [searchParams] = useSearchParams();
-  const initialStepId = resolveInitialStep(searchParams.get('scene'));
-  const [stepId, setStepId] = useState<PrototypeStepId>(initialStepId);
-  const [watchOverride, setWatchOverride] = useState<WatchPreset | null>(null);
+  const initialStepId = resolveInitialActOneStep(searchParams.get('scene'));
+  const [stepId, setStepId] = useState<ActOneStepId>(initialStepId);
+  const [watchOverride, setWatchOverride] = useState<ActThreeTimePreset | null>(null);
   const [epoch, setEpoch] = useState<GameEpochMode>('2026');
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const [hotspotMessage, setHotspotMessage] = useState<string | null>(null);
@@ -177,22 +45,22 @@ export function ActOnePage() {
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => [
     {
       id: `init-${initialStepId}`,
-      speaker: PROTOTYPE_STEPS[initialStepId].speaker,
-      text: PROTOTYPE_STEPS[initialStepId].text,
-      time: PROTOTYPE_STEPS[initialStepId].defaultWatch.time,
+      speaker: ACT_ONE_STEPS[initialStepId].speaker,
+      text: ACT_ONE_STEPS[initialStepId].text,
+      time: ACT_ONE_STEPS[initialStepId].logTime,
     },
   ]);
 
-  const currentStep = PROTOTYPE_STEPS[stepId];
+  const currentStep = ACT_ONE_STEPS[stepId];
   // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
   const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
 
   /**
    * Переходит к указанному шагу прототипа и фиксирует новую реплику в журнале «Лог».
-   * @param nextId Идентификатор целевой сцены прототипа.
+   * @param nextId Идентификатор целевого шага сценария.
    */
-  const goToStep = (nextId: PrototypeStepId) => {
-    const nextStep = PROTOTYPE_STEPS[nextId];
+  const goToStep = (nextId: ActOneStepId) => {
+    const nextStep = ACT_ONE_STEPS[nextId];
     setStepId(nextId);
     setHotspotMessage(null);
     setLogEntries((prev) => [
@@ -201,7 +69,7 @@ export function ActOnePage() {
         id: `${nextId}-${prev.length + 1}`,
         speaker: nextStep.speaker,
         text: nextStep.text,
-        time: watchOverride ? watchOverride.state.time : nextStep.defaultWatch.time,
+        time: watchOverride ? watchOverride.state.time : nextStep.logTime,
       },
     ]);
   };
@@ -263,29 +131,33 @@ export function ActOnePage() {
         ]
       : [];
 
-  // Обработчик линейного перехода вперёд (кнопка «Далее» и физические клавиши Space / KeyE)
+  // Последовательная цепочка переходов по нажатию Пробела / клику / стрелке
   const handleAdvance =
-    stepId === 'scene-1'
-      ? () => goToStep('scene-2')
-      : stepId === 'scene-2'
-        ? () => goToStep('scene-3')
-        : stepId === 'scene-3-1'
-          ? () => goToStep('scene-3')
-          : stepId === 'scene-4'
-            ? () => {
-                setCheckedMarmot(false);
-                goToStep('scene-1');
-              }
-            : undefined;
+    stepId === 'intro'
+      ? () => goToStep('block-1')
+      : stepId === 'block-1'
+        ? () => goToStep('block-2')
+        : stepId === 'block-2'
+          ? () => goToStep('block-3')
+          : stepId === 'block-3'
+            ? () => goToStep('scene-3')
+            : stepId === 'scene-3-1'
+              ? () => goToStep('scene-3')
+              : stepId === 'scene-4'
+                ? () => {
+                    setCheckedMarmot(false);
+                    goToStep('intro');
+                  }
+                : undefined;
 
   const advanceLabel =
     stepId === 'scene-3-1'
       ? 'Вернуться к выбору'
       : stepId === 'scene-4'
-        ? 'Сначала (Сцена 1)'
+        ? 'Сначала'
         : 'Далее';
 
-  // Сворачиваемый стенд для быстрой проверки режимов рамки, часов и фильтра 1859
+  // Сворачиваемый стенд для быстрой проверки шагов Акта I, плашки Акта III и фильтра 1859
   const sandboxSlot = (
     <div className="act-sandbox-wrap">
       <button
@@ -301,14 +173,35 @@ export function ActOnePage() {
       {sandboxOpen && (
         <aside className="act-sandbox-panel" aria-label="Панель проверки прототипа">
           <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Режим сцены (16:9)</p>
+            <p className="act-sandbox-group__title">Шаги Акта I</p>
             <div className="act-sandbox-row">
               <button
                 type="button"
-                className={`act-sandbox-btn ${stepId === 'scene-1' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-1')}
+                className={`act-sandbox-btn ${stepId === 'intro' ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('intro')}
               >
-                Сц. 1 · Текст
+                Пролог (экран)
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${stepId === 'block-1' ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('block-1')}
+              >
+                Блок 1
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${stepId === 'block-2' ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('block-2')}
+              >
+                Блок 2
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${stepId === 'block-3' ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('block-3')}
+              >
+                Блок 3
               </button>
               <button
                 type="button"
@@ -337,7 +230,7 @@ export function ActOnePage() {
               >
                 Скрыта (Акт I)
               </button>
-              {WATCH_PRESETS.map((preset) => (
+              {ACT_THREE_TIME_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"

@@ -507,6 +507,58 @@
   pointer-events: none;
 }
 
+/* Полноэкранный тёмный текстовый блок (пролог / атмосферные вставки) */
+.game-dialogue-layer--fullscreen {
+  padding: 0;
+}
+
+.game-fullscreen-backdrop {
+  pointer-events: auto;
+  width: 100%;
+  height: 100%;
+  padding: 78px 140px 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(16, 26, 33, 0.94) 0%, rgba(7, 11, 15, 0.98) 72%, #05080b 100%);
+}
+
+.game-fullscreen-backdrop--clickable {
+  cursor: pointer;
+}
+
+.game-fullscreen-block {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.game-fullscreen-block__paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.game-fullscreen-block__text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1.74;
+  color: #efe8d8;
+  text-indent: 1.4em;
+}
+
+.game-fullscreen-block__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
 /* Режим текстового квеста: чистая колонка текста справа без заголовка поверх тёмного градиента */
 .game-dialogue-layer--quest {
   padding: 0;
@@ -517,40 +569,73 @@
 
 .game-quest-scrim {
   pointer-events: none;
-  width: 600px;
+  width: 620px;
   height: 100%;
-  padding: 58px 46px 58px 136px;
+  padding: 52px 44px 48px 136px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   background: linear-gradient(
     270deg,
     rgba(6, 11, 15, 0.94) 0%,
-    rgba(6, 11, 15, 0.86) 54%,
-    rgba(6, 11, 15, 0.56) 76%,
+    rgba(6, 11, 15, 0.88) 56%,
+    rgba(6, 11, 15, 0.58) 78%,
+    rgba(6, 11, 15, 0) 100%
+  );
+}
+
+/* Расширенная градиентная зона для длинных многоабзацных блоков (3 абзаца), чтобы весь текст помещался без обрезки */
+.game-quest-scrim--wide {
+  width: 720px;
+  padding: 34px 40px 30px 136px;
+  background: linear-gradient(
+    270deg,
+    rgba(6, 11, 15, 0.95) 0%,
+    rgba(6, 11, 15, 0.9) 62%,
+    rgba(6, 11, 15, 0.62) 82%,
     rgba(6, 11, 15, 0) 100%
   );
 }
 
 .game-quest-block {
   pointer-events: auto;
+  max-height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+.game-quest-block--dense {
+  gap: 14px;
 }
 
 .game-quest-block--clickable {
   cursor: pointer;
 }
 
+.game-quest-block__paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.game-quest-block--dense .game-quest-block__paragraphs {
+  gap: 11px;
+}
+
 .game-quest-block__text {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 16px;
-  line-height: 1.74;
+  font-size: 15.5px;
+  line-height: 1.72;
   color: #f3ecde;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
-  white-space: pre-line;
+}
+
+.game-quest-block--dense .game-quest-block__text {
+  font-size: 13.5px;
+  line-height: 1.56;
 }
 
 .game-quest-block__footer {

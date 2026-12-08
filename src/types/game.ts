@@ -5,7 +5,7 @@
  */
 
 /** Режим отображения активной сцены внутри единой 16:9 рамки */
-export type GameSceneMode = 'text_quest' | 'visual_novel';
+export type GameSceneMode = 'text_fullscreen' | 'text_quest' | 'visual_novel';
 
 /** Визуальное состояние виджета электронных часов */
 export type GameWatchMode = 'normal' | 'flash' | 'glitch' | 'error';

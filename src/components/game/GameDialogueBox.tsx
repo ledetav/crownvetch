@@ -88,63 +88,113 @@ export function GameDialogueBox({
     };
   }, [canAdvance, keyboardBlocked, onAdvance]);
 
-  /** Рендерит нижний элемент продолжения: на ПК — медленно мигающую подсказку про Пробел, на телефоне — простую стрелку без обводки */
-  const renderAdvanceControl = (stopProp = false) => (
-    <div className={mode === 'text_quest' ? 'game-quest-block__footer' : 'game-dialogue-panel__footer'}>
-      <button
-        type="button"
-        className="game-advance-prompt"
-        onClick={(event) => {
-          if (stopProp) {
-            event.stopPropagation();
-          }
-          onAdvance?.();
-        }}
-      >
-        Нажмите Пробел, чтобы продолжить
-      </button>
+  const paragraphs = text
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  // Для длинных многоабзацных блоков справа включаем чуть более плотную типографику, чтобы текст целиком помещался в 1280×720
+  const isDenseQuest = mode === 'text_quest' && text.length > 900;
 
-      <button
-        type="button"
-        className="game-advance-arrow"
-        onClick={(event) => {
-          if (stopProp) {
-            event.stopPropagation();
-          }
-          onAdvance?.();
-        }}
-        aria-label={advanceLabel}
-        title={advanceLabel}
-      >
-        <svg
-          className="game-advance-arrow__icon"
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
+  /** Рендерит нижний элемент продолжения: на ПК — медленно мигающую подсказку про Пробел, на телефоне — простую стрелку без обводки */
+  const renderAdvanceControl = (stopProp = false) => {
+    const footerClassName =
+      mode === 'text_fullscreen'
+        ? 'game-fullscreen-block__footer'
+        : mode === 'text_quest'
+          ? 'game-quest-block__footer'
+          : 'game-dialogue-panel__footer';
+
+    return (
+      <div className={footerClassName}>
+        <button
+          type="button"
+          className="game-advance-prompt"
+          onClick={(event) => {
+            if (stopProp) {
+              event.stopPropagation();
+            }
+            onAdvance?.();
+          }}
         >
-          <path
-            d="M5.5 3.25 L10.75 8 L5.5 12.75"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
-          />
-        </svg>
-      </button>
-    </div>
-  );
+          Нажмите Пробел, чтобы продолжить
+        </button>
+
+        <button
+          type="button"
+          className="game-advance-arrow"
+          onClick={(event) => {
+            if (stopProp) {
+              event.stopPropagation();
+            }
+            onAdvance?.();
+          }}
+          aria-label={advanceLabel}
+          title={advanceLabel}
+        >
+          <svg
+            className="game-advance-arrow__icon"
+            viewBox="0 0 16 16"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M5.5 3.25 L10.75 8 L5.5 12.75"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="square"
+              strokeLinejoin="miter"
+            />
+          </svg>
+        </button>
+      </div>
+    );
+  };
+
+  // Полноэкранный тёмный текстовый режим (например, вступление Акта I)
+  if (mode === 'text_fullscreen') {
+    return (
+      <div className="game-dialogue-layer game-dialogue-layer--fullscreen">
+        <div
+          className={`game-fullscreen-backdrop ${canAdvance ? 'game-fullscreen-backdrop--clickable' : ''}`}
+          onClick={canAdvance ? onAdvance : undefined}
+        >
+          <article className="game-fullscreen-block" aria-label="Полноэкранный текст">
+            <div className="game-fullscreen-block__paragraphs">
+              {paragraphs.map((paragraph, index) => (
+                <p key={index} className="game-fullscreen-block__text">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+            {canAdvance && renderAdvanceControl(true)}
+          </article>
+        </div>
+      </div>
+    );
+  }
 
   // Режим текстового квеста: чистый блок текста справа без заголовка поверх тёмного градиента в прозрачность
   if (mode === 'text_quest') {
     return (
       <div className="game-dialogue-layer game-dialogue-layer--quest">
-        <aside className="game-quest-scrim" aria-label="Текстовый блок">
+        <aside
+          className={`game-quest-scrim ${isDenseQuest ? 'game-quest-scrim--wide' : ''}`}
+          aria-label="Текстовый блок"
+        >
           <div
-            className={`game-quest-block ${canAdvance ? 'game-quest-block--clickable' : ''}`}
+            className={`game-quest-block ${isDenseQuest ? 'game-quest-block--dense' : ''} ${
+              canAdvance ? 'game-quest-block--clickable' : ''
+            }`}
             onClick={canAdvance ? onAdvance : undefined}
           >
-            <p className="game-quest-block__text">{text}</p>
+            <div className="game-quest-block__paragraphs">
+              {paragraphs.map((paragraph, index) => (
+                <p key={index} className="game-quest-block__text">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
             {canAdvance && renderAdvanceControl(true)}
           </div>
         </aside>
