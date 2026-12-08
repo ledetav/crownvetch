@@ -22,7 +22,7 @@
         {
           "id": "general-vyazel-sprites",
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
-          "title": "Спрайты Вязеля: вздыхающий, обычный, задумчивый, поймавший идею, расстроенный, с тёплой усмешкой",
+          "title": "Спрайты Вязеля: обычный, вздыхающий, задумчивый, поймавший идею, расстроенный, с тёплой усмешкой, испуганный",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -164,7 +164,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-3",
           "title": "Сцена 3: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -173,7 +173,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-3-1",
           "title": "Сцена 3.1: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -182,7 +182,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-4",
           "title": "Сцена 4: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
