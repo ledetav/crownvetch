@@ -1,26 +1,22 @@
 /**
  * Список карточек спрайтов персонажа во вкладке «Спрайты» раздела «О блоге → Персонажи».
- * Отрисовывает общее примечание (при наличии), нумерованную сетку эмоций/поз
- * с текстовым описанием и слотом под скетч (с просмотром в лайтбоксе, когда скетч добавлен).
+ * Отрисовывает общее примечание (при наличии) и нумерованную сетку эмоций/поз
+ * с текстовым описанием каждого спрайта.
  */
-import { useState } from 'react';
 import type { BlogCharacterSpriteItem } from '../../types/project';
-import { resolveAssetUrl } from '../../utils/assetUrl';
-import { BlogImageLightbox } from './BlogImageLightbox';
 
 /** Входные свойства списка спрайтов персонажа */
 interface BlogCharacterSpritesListProps {
   /** Заголовок списка спрайтов */
   heading: string;
-  /** Необязательное общее примечание к набору спрайтов (например, «Все скетчи будут позже.») */
+  /** Необязательное общее примечание к набору спрайтов (например, «Описание будет позже.») */
   note?: string;
   /** Упорядоченный список спрайтов персонажа */
   sprites: BlogCharacterSpriteItem[];
 }
 
 /**
- * Отрисовывает сетку карточек спрайтов выбранного персонажа с текстовым описанием
- * и поддержкой полноэкранного просмотра прикреплённых скетчей.
+ * Отрисовывает сетку карточек спрайтов выбранного персонажа с текстовым описанием.
  * @param props Заголовок, примечание и массив спрайтов персонажа.
  * @returns JSX-разметка списка спрайтов персонажа.
  */
@@ -29,8 +25,6 @@ export function BlogCharacterSpritesList({
   note,
   sprites,
 }: BlogCharacterSpritesListProps) {
-  const [lightboxSprite, setLightboxSprite] = useState<BlogCharacterSpriteItem | null>(null);
-
   return (
     <div className="blog-character-sprites" aria-label={heading}>
       {note && <p className="blog-character-sprites__note">{note}</p>}
@@ -55,46 +49,10 @@ export function BlogCharacterSpritesList({
                   </p>
                 )}
               </div>
-
-              {sprite.sketchSrc ? (
-                <figure className="blog-sprite-card__sketch">
-                  <button
-                    type="button"
-                    className="blog-sprite-card__sketch-trigger"
-                    onClick={() => setLightboxSprite(sprite)}
-                    aria-label={`Открыть скетч спрайта «${sprite.title}» в полном размере`}
-                  >
-                    <img
-                      src={resolveAssetUrl(sprite.sketchSrc)}
-                      alt={sprite.sketchAlt ?? `Скетч спрайта «${sprite.title}»`}
-                      className="blog-sprite-card__sketch-img"
-                      loading="lazy"
-                    />
-                  </button>
-                </figure>
-              ) : (
-                <div className="blog-sprite-card__sketch-soon" aria-label="Скетч появится позже">
-                  <span className="blog-sprite-card__sketch-soon-label">Скетч — позже</span>
-                </div>
-              )}
             </li>
           );
         })}
       </ol>
-
-      <BlogImageLightbox
-        src={lightboxSprite?.sketchSrc}
-        alt={
-          lightboxSprite
-            ? (lightboxSprite.sketchAlt ?? `Скетч спрайта «${lightboxSprite.title}»`)
-            : ''
-        }
-        dialogAriaLabel={
-          lightboxSprite ? `Скетч спрайта «${lightboxSprite.title}»` : 'Просмотр скетча спрайта'
-        }
-        closeAriaLabel="Закрыть просмотр скетча"
-        onClose={() => setLightboxSprite(null)}
-      />
     </div>
   );
 }

@@ -4,7 +4,7 @@
  * - внутреннее меню разделов («Все разделы», «Общее», «Шапка», «Акт I–IV», «Вторая часть», «Кредиты»);
  * - быстрый текстовый фильтр по названию работы и отбор по исполнителю в 1 клик;
  * - панель фильтрации по тегу («Все», «Арты», «Тексты», «Реплики», «Оформление», «Код», «Другое»);
- * - 6-колоночную таблицу работ и правую боковую панель с дедлайном и сводкой прогресса.
+ * - 5-колоночную таблицу работ и правую боковую панель с дедлайном и сводкой прогресса.
  */
 import { useMemo, useState } from 'react';
 import type {
@@ -290,13 +290,12 @@ export function BlogReadinessTable({
                       <th scope="col">Тег</th>
                       <th scope="col">Статус</th>
                       <th scope="col">Исполнитель</th>
-                      <th scope="col">Ссылка на готовую работу</th>
                     </tr>
                   </thead>
                   <tbody>
                     {visibleItems.length === 0 ? (
                       <tr className="blog-readiness-table__empty-row">
-                        <td colSpan={6} className="blog-readiness-table__empty-cell">
+                        <td colSpan={5} className="blog-readiness-table__empty-cell">
                           <span>По выбранным условиям работ не найдено.</span>
                           {hasActiveFilters && (
                             <button
@@ -369,19 +368,6 @@ export function BlogReadinessTable({
                               ) : (
                                 <span className="blog-assignee-empty">Не назначен</span>
                               )}
-                            </td>
-
-                            <td
-                              className="blog-readiness-table__result-cell"
-                              data-label="Готовая работа"
-                            >
-                              <BlogCompactLink
-                                url={work.resultUrl}
-                                label="Работа"
-                                titleText={`Открыть готовую работу «${work.title}»`}
-                                emptyAriaLabel="Ссылка на готовую работу не указана"
-                                variant="result"
-                              />
                             </td>
                           </tr>
                         );
