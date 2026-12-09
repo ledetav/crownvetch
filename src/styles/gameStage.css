@@ -764,6 +764,85 @@
   animation: gameVnPanelEnter 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Повествование в новелле без заголовка имени: сбалансированный верхний отступ */
+.game-dialogue-panel--no-header {
+  padding-top: 22px;
+}
+
+/* Позиционируемые интерактивные кнопки действий поверх сцены при скрытом диалоговом окне */
+.game-scene-actions {
+  position: absolute;
+  inset: 0;
+  z-index: 51;
+  pointer-events: none;
+}
+
+.game-scene-action {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 10px 18px;
+  background: rgba(10, 16, 20, 0.88);
+  border: 1px solid rgba(232, 190, 103, 0.72);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.65),
+    0 0 18px rgba(232, 190, 103, 0.14);
+  backdrop-filter: blur(8px);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: gameSceneActionEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+.game-scene-action:hover,
+.game-scene-action:focus-visible {
+  outline: none;
+  background: rgba(18, 28, 34, 0.96);
+  border-color: var(--accent-amber);
+  color: #fff6e2;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.74),
+    0 0 24px rgba(232, 190, 103, 0.28);
+  transform: translate(-50%, calc(-50% - 2px));
+}
+
+.game-scene-action__marker {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-amber);
+  box-shadow: 0 0 10px rgba(232, 190, 103, 0.9);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.game-scene-action__label {
+  line-height: 1.25;
+}
+
+@keyframes gameSceneActionEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
 .game-dialogue-panel__header {
   display: flex;
   align-items: center;
@@ -848,6 +927,11 @@
   line-height: 1.62;
   color: var(--text-primary);
   white-space: pre-line;
+}
+
+/* Внутренние мысли персонажа в диалоговой плашке новеллы выделяются курсивом */
+.game-dialogue-panel__text--italic {
+  font-style: italic;
 }
 
 .game-dialogue-panel__footer {
@@ -1114,6 +1198,10 @@
   font-size: 14.5px;
   line-height: 1.66;
   color: var(--text-primary);
+}
+
+.game-log-item__text--italic {
+  font-style: italic;
 }
 
 /* Текстовые блоки (пролог и повествование): курсив, тёплый янтарный цвет и аккуратный отступ слева */

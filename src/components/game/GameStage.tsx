@@ -29,6 +29,7 @@ import type {
   GameHotspot,
   GameLogEntry,
   GameOverlayLayer,
+  GameSceneAction,
   GameSceneMode,
   GameSpriteItem,
 } from '../../types/game';
@@ -63,10 +64,16 @@ export interface GameStageProps {
   sprites?: GameSpriteItem[];
   /** Имя говорящего в диалоге (z-index: 50) */
   speaker?: string;
+  /** Выделять ли текст курсивом (для мыслей персонажа в визуальной новелле) */
+  italic?: boolean;
+  /** Скрывать ли диалоговое окно (например, в момент интерактивного выбора действий поверх сцены) */
+  hideDialogue?: boolean;
   /** Текущий текст реплики или повествования (z-index: 50) */
   text: string;
-  /** Кнопки выбора игрока (z-index: 50) */
+  /** Кнопки выбора игрока над диалоговой плашкой (z-index: 50) */
   choices?: GameChoice[];
+  /** Позиционируемые кнопки действий прямо поверх 16:9 сцены (z-index: 50) */
+  sceneActions?: GameSceneAction[];
   /** Подпись кнопки перехода к следующей реплике (z-index: 50) */
   advanceLabel?: string;
   /** Обработчик перехода вперёд */
@@ -96,8 +103,11 @@ export function GameStage({
   hotspots = [],
   sprites = [],
   speaker,
+  italic = false,
+  hideDialogue = false,
   text,
   choices = [],
+  sceneActions = [],
   advanceLabel,
   onAdvance,
   logEntries = [],
@@ -352,18 +362,42 @@ export function GameStage({
                 {!uiHidden && topLeftSlot}
               </div>
 
-              {/* Диалоговый слой не размонтируем при скрытии интерфейса, чтобы пауза и продолжение стриминга сохраняли прогресс */}
-              <GameDialogueBox
-                mode={mode}
-                speaker={speaker}
-                text={text}
-                choices={choices}
-                advanceLabel={advanceLabel}
-                onAdvance={onAdvance}
-                keyboardBlocked={isKeyboardBlocked}
-                hidden={uiHidden}
-                paused={isKeyboardBlocked}
-              />
+              {/* Позиционируемые кнопки действий поверх сцены (при скрытом диалоговом окне) */}
+              {sceneActions.length > 0 && !uiHidden && (
+                <div className="game-scene-actions" role="group" aria-label="Действия на сцене">
+                  {sceneActions.map((action) => (
+                    <button
+                      key={action.id}
+                      type="button"
+                      className="game-scene-action"
+                      style={{
+                        left: `${action.x}%`,
+                        top: `${action.y}%`,
+                      }}
+                      onClick={action.onSelect}
+                    >
+                      <span className="game-scene-action__marker" aria-hidden="true" />
+                      <span className="game-scene-action__label">{action.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Диалоговый слой не размонтируем при скрытии интерфейса по «глазику», чтобы сохранить прогресс стриминга */}
+              {!hideDialogue && (
+                <GameDialogueBox
+                  mode={mode}
+                  speaker={speaker}
+                  italic={italic}
+                  text={text}
+                  choices={choices}
+                  advanceLabel={advanceLabel}
+                  onAdvance={onAdvance}
+                  keyboardBlocked={isKeyboardBlocked}
+                  hidden={uiHidden}
+                  paused={isKeyboardBlocked}
+                />
+              )}
             </div>
 
             {/* Слой 60: Интерактивные модалки мини-игр и читалок */}
@@ -435,7 +469,12 @@ export function GameStage({
                               )}
                               <div className="game-log-item__paragraphs">
                                 {entryParagraphs.map((paragraph, paragraphIndex) => (
-                                  <p key={paragraphIndex} className="game-log-item__text">
+                                  <p
+                                    key={paragraphIndex}
+                                    className={`game-log-item__text ${
+                                      entry.italic ? 'game-log-item__text--italic' : ''
+                                    }`}
+                                  >
                                     {paragraph}
                                   </p>
                                 ))}

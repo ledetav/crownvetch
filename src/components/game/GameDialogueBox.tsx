@@ -23,8 +23,10 @@ const FULLSCREEN_PROMPT_DELAY_MS = 2600;
 export interface GameDialogueBoxProps {
   /** Текущий режим сцены: полноэкранный текст, текстовый блок справа или нижняя плашка новеллы */
   mode: GameSceneMode;
-  /** Имя говорящего (для режима visual_novel; если не задано — отображается как мысли/повествование) */
+  /** Имя говорящего (для режима visual_novel; если не задано — заголовок скрывается, выводится чистое повествование) */
   speaker?: string;
+  /** Выделять ли текст курсивом (используется для мыслей персонажа в режиме visual_novel) */
+  italic?: boolean;
   /** Основной текст реплики, мыслей или абзаца повествования */
   text: string;
   /** Кнопки выбора игрока (отображаются над диалоговой плашкой) */
@@ -49,6 +51,7 @@ export interface GameDialogueBoxProps {
 export function GameDialogueBox({
   mode,
   speaker,
+  italic = false,
   text,
   choices = [],
   advanceLabel = 'Далее',
@@ -328,20 +331,21 @@ export function GameDialogueBox({
       )}
 
       <section
-        className="game-dialogue-panel game-dialogue-panel--vn"
+        className={`game-dialogue-panel game-dialogue-panel--vn ${
+          speaker ? '' : 'game-dialogue-panel--no-header'
+        }`}
         aria-label="Диалоговое окно"
       >
-        <div className="game-dialogue-panel__header">
-          <div className="game-dialogue-panel__identity">
-            {speaker ? (
+        {/* Имя говорящего выводим только для мыслей/реплик персонажа; для повествования тайтл скрывается полностью */}
+        {speaker && (
+          <div className="game-dialogue-panel__header">
+            <div className="game-dialogue-panel__identity">
               <span className="game-dialogue-panel__speaker">{speaker}</span>
-            ) : (
-              <span className="game-dialogue-panel__narrator">Мысли</span>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Текст реплики или мыслей */}
+        {/* Текст реплики, мыслей или повествования */}
         <div
           key={text}
           className={`game-dialogue-panel__body game-step-enter ${
@@ -357,7 +361,9 @@ export function GameDialogueBox({
           }
         >
           <div className="game-dialogue-panel__paragraphs">
-            {renderStreamedParagraphs('game-dialogue-panel__text')}
+            {renderStreamedParagraphs(
+              `game-dialogue-panel__text ${italic ? 'game-dialogue-panel__text--italic' : ''}`,
+            )}
           </div>
         </div>
 
