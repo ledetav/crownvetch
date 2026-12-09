@@ -175,7 +175,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
     });
   }
 
-  // 3. Интерфейс и код (Для кодера, Оформление новеллы)
+  // 3. Интерфейс и код (памятка для кодера)
   for (const tab of interfaceData.tabs) {
     const blocksText = (tab.blocks ?? [])
       .map((b) => {

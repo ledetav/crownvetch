@@ -1,8 +1,7 @@
 /**
- * Секция «Интерфейс» внутри отдельной страницы «О блоге» (/tz/blog/interface).
- * Собирает в одном месте требования к оформлению новеллы и технические правила
- * для кодера (управление, иерархия слоёв z-index, PNG-оверлеи, процедурные слои).
- * Поддерживает синхронизацию активной внутренней вкладки с якорем URL (#code | #novel-ui).
+ * Секция «Интерфейс и код» внутри отдельной страницы «О блоге» (/tz/blog/interface).
+ * Собирает в одном месте сводные технические правила для кодера
+ * (управление, иерархия слоёв z-index, PNG-оверлеи, процедурные слои).
  */
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -12,8 +11,8 @@ import { BlogInterfaceTable } from './BlogInterfaceTable';
 import { BlogSectionHeader } from './BlogSectionHeader';
 
 /**
- * Определяет активную внутреннюю вкладку раздела «Интерфейс» по хэшу адресной строки.
- * @param hash Текущий хэш URL (например, #code, #novel-ui).
+ * Определяет активную внутреннюю вкладку раздела «Интерфейс и код» по хэшу адресной строки.
+ * @param hash Текущий хэш URL (например, #code).
  * @param tabs Доступные вкладки из tzBlogInterface.json.
  * @returns Идентификатор активной вкладки.
  */
@@ -26,9 +25,8 @@ function resolveInterfaceTabFromHash(
 }
 
 /**
- * Отрисовывает страницу «О блоге → Интерфейс» с общей сводкой готовности,
- * переключателем внутренних вкладок («Для кодера», «Оформление новеллы»)
- * и структурированными карточками технических требований.
+ * Отрисовывает страницу «О блоге → Интерфейс и код» со сводкой готовности
+ * и структурированными карточками технических требований для разработчика.
  * @returns JSX-разметка раздела /tz/blog/interface.
  */
 export function BlogInterfaceSection() {
@@ -71,31 +69,33 @@ export function BlogInterfaceSection() {
           primaryWord={interfaceData.primaryWord}
           secondaryWord={interfaceData.secondaryWord}
         >
-          {/* Внутреннее меню раздела «Интерфейс»: Для кодера, Оформление новеллы */}
-          <div
-            className="blog-microtabs blog-acts-nav"
-            role="tablist"
-            aria-label="Подразделы требований к интерфейсу и коду"
-          >
-            {interfaceData.tabs.map((tab) => {
-              const isActive = tab.id === activeTab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`interface-panel-${tab.id}`}
-                  className={`blog-microtabs__item ${
-                    isActive ? 'blog-microtabs__item--active' : ''
-                  }`}
-                  onClick={() => handleSelectTab(tab)}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+          {/* Показываем переключатель подвкладок только если подразделов больше одного */}
+          {interfaceData.tabs.length > 1 && (
+            <div
+              className="blog-microtabs blog-acts-nav"
+              role="tablist"
+              aria-label="Подразделы требований к интерфейсу и коду"
+            >
+              {interfaceData.tabs.map((tab) => {
+                const isActive = tab.id === activeTab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`interface-panel-${tab.id}`}
+                    className={`blog-microtabs__item ${
+                      isActive ? 'blog-microtabs__item--active' : ''
+                    }`}
+                    onClick={() => handleSelectTab(tab)}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </BlogSectionHeader>
 
         {/* Рабочая панель выбранного подраздела интерфейса и кода */}
