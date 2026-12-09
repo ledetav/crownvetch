@@ -13,12 +13,6 @@
 | `/tz/blog/interface` | desktop | 1440x900 | 200 | `False` | 0 | `interface_desktop.png` |
 | `/tz/blog/interface#code` | desktop | 1440x900 | 200 | `False` | 0 | `interface_code_desktop.png` |
 | `/tz/blog/acts` | desktop | 1440x900 | 200 | `False` | 0 | `acts_desktop.png` |
-| `/act-1` | desktop | 1440x900 | 200 | `False` | 0 | `act1_desktop.png` |
-| `/act-1?scene=1` | desktop | 1440x900 | 200 | `False` | 0 | `act1_text_desktop.png` |
-| `/act-1?scene=2` | desktop | 1440x900 | 200 | `False` | 0 | `act1_block2_desktop.png` |
-| `/act-1?scene=2b` | desktop | 1440x900 | 200 | `False` | 0 | `act1_block3_desktop.png` |
-| `/act-1?scene=3` | desktop | 1440x900 | 200 | `False` | 0 | `act1_vn_desktop.png` |
-| `/act-1?scene=3-actions` | desktop | 1440x900 | 200 | `False` | 0 | `act1_actions_desktop.png` |
 | `/game` | desktop | 1440x900 | 200 | `False` | 0 | `game_desktop.png` |
 | `/` | mobile | 390x844 | 200 | `False` | 0 | `home_mobile.png` |
 | `/tz/character` | mobile | 390x844 | 200 | `False` | 0 | `tz_mobile.png` |
@@ -28,10 +22,4 @@
 | `/tz/blog/interface` | mobile | 390x844 | 200 | `False` | 0 | `interface_mobile.png` |
 | `/tz/blog/interface#code` | mobile | 390x844 | 200 | `False` | 0 | `interface_code_mobile.png` |
 | `/tz/blog/acts` | mobile | 390x844 | 200 | `False` | 0 | `acts_mobile.png` |
-| `/act-1` | mobile | 390x844 | 200 | `False` | 0 | `act1_mobile.png` |
-| `/act-1?scene=1` | mobile | 390x844 | 200 | `False` | 0 | `act1_text_mobile.png` |
-| `/act-1?scene=2` | mobile | 390x844 | 200 | `False` | 0 | `act1_block2_mobile.png` |
-| `/act-1?scene=2b` | mobile | 390x844 | 200 | `False` | 0 | `act1_block3_mobile.png` |
-| `/act-1?scene=3` | mobile | 390x844 | 200 | `False` | 0 | `act1_vn_mobile.png` |
-| `/act-1?scene=3-actions` | mobile | 390x844 | 200 | `False` | 0 | `act1_actions_mobile.png` |
 | `/game` | mobile | 390x844 | 200 | `False` | 0 | `game_mobile.png` |
