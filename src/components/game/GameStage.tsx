@@ -172,6 +172,8 @@ export interface GameStageProps {
   watchNode?: ReactNode;
   /** Компактный левый верхний слот (например, сворачиваемая панель стенда для проверки сцен) */
   topLeftSlot?: ReactNode;
+  /** Дополнительный интерактивный оверлей поверх сцены (удержание клавиши E / карточка находки, z-index: 50) */
+  stageOverlaySlot?: ReactNode;
 }
 
 /**
@@ -200,6 +202,7 @@ export function GameStage({
   interactiveModal,
   watchNode,
   topLeftSlot,
+  stageOverlaySlot,
 }: GameStageProps) {
   const { isPortraitBlocked, scale, renderedWidth, renderedHeight } = useGameStageScale();
   const [systemMenu, setSystemMenu] = useState<SystemMenuKind>('none');
@@ -429,6 +432,9 @@ export function GameStage({
                   ))}
                 </div>
               )}
+
+              {/* Дополнительный интерактивный оверлей поверх сцены (удержание E, карточка находки) */}
+              {stageOverlaySlot && !uiHidden && stageOverlaySlot}
 
               {/* Диалоговый слой не размонтируем при скрытии интерфейса по «глазику», чтобы сохранить прогресс стриминга */}
               {!hideDialogue && (
