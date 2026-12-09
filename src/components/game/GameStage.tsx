@@ -14,7 +14,7 @@
  * в вертикальной ориентации показывает заглушку RotateDeviceOverlay,
  * а в горизонтальной равномерно масштабирует 16:9 сцену целиком.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateDeviceOverlay, type RotateDeviceLinkItem } from '../darkroom/RotateDeviceOverlay';
 import {
@@ -43,6 +43,92 @@ const GAME_ROTATE_LINKS: RotateDeviceLinkItem[] = [
 
 /** Активное системное меню слоя z-index: 80 */
 type SystemMenuKind = 'none' | 'log' | 'pause';
+
+/** Свойства мемоизированного блока слоёв фона и оверлеев (z-index: 10 и 20) */
+interface GameBackdropLayersProps {
+  /** URL фонового изображения 16:9 */
+  backgroundSrc?: string;
+  /** Описание фона для alt */
+  backgroundAlt: string;
+  /** Кастомный фоновый узел (если используется процедурная или SVG-заготовка) */
+  backgroundNode?: ReactNode;
+  /** PNG-оверлеи поверх фона */
+  overlays: GameOverlayLayer[];
+  /** Кликабельные зоны предметов */
+  hotspots: GameHotspot[];
+}
+
+/**
+ * Изолирует слои фона (z-10) и PNG-оверлеев/хотспотов (z-20) через React.memo,
+ * чтобы частые обновления диалога и потокового текста никогда не пересоздавали
+ * узлы изображений и не вызывали мерцание прозрачных PNG-оверлеев.
+ * @param props Фон, PNG-оверлеи и хотспоты текущей сцены.
+ * @returns JSX-разметка слоёв 10 и 20.
+ */
+const GameBackdropLayers = memo(function GameBackdropLayers({
+  backgroundSrc,
+  backgroundAlt,
+  backgroundNode,
+  overlays,
+  hotspots,
+}: GameBackdropLayersProps) {
+  return (
+    <>
+      {/* Слой 10: Базовый фон сцены или катсцена */}
+      <div className="game-layer game-layer--bg">
+        {backgroundSrc ? (
+          <img
+            src={backgroundSrc}
+            alt={backgroundAlt}
+            className="game-bg-image"
+            decoding="sync"
+            loading="eager"
+            draggable={false}
+          />
+        ) : (
+          backgroundNode
+        )}
+      </div>
+
+      {/* Слой 20: PNG-оверлеи состояний и кликабельные хотспоты предметов */}
+      <div className="game-layer game-layer--overlays">
+        {overlays.map((overlay) => (
+          <img
+            key={overlay.id}
+            src={overlay.src}
+            alt={overlay.alt}
+            aria-hidden={!overlay.visible || undefined}
+            className={`game-overlay-image ${
+              overlay.visible ? '' : 'game-overlay-image--hidden'
+            } ${overlay.visible && overlay.highlighted ? 'game-overlay-image--highlighted' : ''}`}
+            decoding="sync"
+            loading="eager"
+            draggable={false}
+          />
+        ))}
+
+        {hotspots.map((hotspot) => (
+          <button
+            key={hotspot.id}
+            type="button"
+            className="game-hotspot"
+            style={{
+              left: `${hotspot.x}%`,
+              top: `${hotspot.y}%`,
+              width: `${hotspot.width}%`,
+              height: `${hotspot.height}%`,
+            }}
+            onClick={hotspot.onClick}
+            aria-label={hotspot.label}
+          >
+            <span className="game-hotspot__pulse" aria-hidden="true" />
+            <span className="game-hotspot__label">{hotspot.label}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+});
 
 /** Свойства контейнера игровой сцены 16:9 */
 export interface GameStageProps {
@@ -186,53 +272,14 @@ export function GameStage({
               <span className="game-stage-corner game-stage-corner--br" />
             </div>
 
-            {/* Слой 10: Базовый фон сцены или катсцена */}
-            <div className="game-layer game-layer--bg">
-              {backgroundSrc ? (
-                <img
-                  src={backgroundSrc}
-                  alt={backgroundAlt}
-                  className="game-bg-image"
-                  draggable={false}
-                />
-              ) : (
-                backgroundNode
-              )}
-            </div>
-
-            {/* Слой 20: PNG-оверлеи состояний и кликабельные хотспоты предметов */}
-            <div className="game-layer game-layer--overlays">
-              {overlays.map((overlay) =>
-                overlay.visible ? (
-                  <img
-                    key={overlay.id}
-                    src={overlay.src}
-                    alt={overlay.alt}
-                    className="game-overlay-image"
-                    draggable={false}
-                  />
-                ) : null,
-              )}
-
-              {hotspots.map((hotspot) => (
-                <button
-                  key={hotspot.id}
-                  type="button"
-                  className="game-hotspot"
-                  style={{
-                    left: `${hotspot.x}%`,
-                    top: `${hotspot.y}%`,
-                    width: `${hotspot.width}%`,
-                    height: `${hotspot.height}%`,
-                  }}
-                  onClick={hotspot.onClick}
-                  aria-label={hotspot.label}
-                >
-                  <span className="game-hotspot__pulse" aria-hidden="true" />
-                  <span className="game-hotspot__label">{hotspot.label}</span>
-                </button>
-              ))}
-            </div>
+            {/* Слои 10 и 20: Базовый фон, PNG-оверлеи и хотспоты (изолированы в memo-компоненте) */}
+            <GameBackdropLayers
+              backgroundSrc={backgroundSrc}
+              backgroundAlt={backgroundAlt}
+              backgroundNode={backgroundNode}
+              overlays={overlays}
+              hotspots={hotspots}
+            />
 
             {/* Слой 30: Спрайты персонажей (при скрытии интерфейса по «глазику» тоже скрываются, чтобы открыть чистый фон) */}
             <div
@@ -396,6 +443,7 @@ export function GameStage({
                   keyboardBlocked={isKeyboardBlocked}
                   hidden={uiHidden}
                   paused={isKeyboardBlocked}
+                  hasHotspots={hotspots.length > 0}
                 />
               )}
             </div>

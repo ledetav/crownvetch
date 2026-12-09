@@ -41,6 +41,8 @@ export interface GameDialogueBoxProps {
   hidden?: boolean;
   /** Приостановить ли стриминговое появление текста (например, при скрытом интерфейсе или открытом Логе) */
   paused?: boolean;
+  /** Есть ли на текущей сцене активные кликабельные хотспоты поверх фона (чтобы не перехватывать клики по ним вне печати) */
+  hasHotspots?: boolean;
 }
 
 /**
@@ -59,6 +61,7 @@ export function GameDialogueBox({
   keyboardBlocked = false,
   hidden = false,
   paused = false,
+  hasHotspots = false,
 }: GameDialogueBoxProps) {
   const hasChoices = choices.length > 0;
   const canAdvance = Boolean(onAdvance) && !hasChoices;
@@ -293,14 +296,23 @@ export function GameDialogueBox({
     );
   }
 
+  // В режиме новеллы без хотспотов и выборов оставляем слой кликабельным постоянно:
+  // это избавляет браузер от переключения pointer-events при раскрытии текста и позволяет двигаться по диалогу кликом по экрану
+  const vnStageClickHandler =
+    !hidden && !hasHotspots && !hasChoices && canInteract
+      ? handlePrimaryAction
+      : isTyping && !hidden
+        ? revealAll
+        : undefined;
+
   // Режим визуальной новеллы: удлинённая нижняя плашка для мыслей, диалогов и выборов
   return (
     <div
       className={`game-dialogue-layer game-dialogue-layer--vn ${
-        isTyping && !hidden ? 'game-dialogue-layer--streaming' : ''
+        vnStageClickHandler ? 'game-dialogue-layer--interactive' : ''
       } ${hiddenLayerClass}`}
       aria-hidden={hidden || undefined}
-      onClick={isTyping && !hidden ? revealAll : undefined}
+      onClick={vnStageClickHandler}
     >
       {/* Блок выборов игрока над диалоговой плашкой (плавно появляется после завершения печати) */}
       {hasChoices && (

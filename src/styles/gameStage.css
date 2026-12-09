@@ -147,6 +147,7 @@
   justify-content: center;
   overflow: hidden;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .game-stage-lock {
@@ -219,9 +220,12 @@
   inset: 0;
 }
 
-/* z-index 10: Базовый фон или катсцена */
+/* z-index 10: Базовый фон или катсцена (закреплён на отдельном GPU-слое от мерцания) */
 .game-layer--bg {
   z-index: 10;
+  contain: layout paint;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .game-bg-image {
@@ -229,12 +233,18 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
-/* z-index 20: PNG-оверлеи состояний и кликабельные хотспоты предметов */
+/* z-index 20: PNG-оверлеи состояний и кликабельные хотспоты предметов (закреплены на GPU-слое от мерцания при кликах) */
 .game-layer--overlays {
   z-index: 20;
   pointer-events: none;
+  isolation: isolate;
+  contain: layout paint;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .game-overlay-image {
@@ -244,14 +254,45 @@
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  transition: opacity 0.24s ease;
+}
+
+/* Скрытие уже убранного или подобранного PNG-оверлея без размонтирования DOM-узла */
+.game-overlay-image--hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Мягкая янтарная подсветка силуэта интерактивного PNG-предмета (ведро и фонарик в Сцене 4) */
+.game-overlay-image--highlighted {
+  animation: gameOverlayHighlightPulse 2s ease-in-out infinite;
+}
+
+@keyframes gameOverlayHighlightPulse {
+  0%,
+  100% {
+    filter:
+      drop-shadow(0 0 6px rgba(232, 190, 103, 0.85))
+      drop-shadow(0 0 14px rgba(232, 190, 103, 0.42))
+      brightness(1.08);
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 12px rgba(248, 214, 134, 1))
+      drop-shadow(0 0 26px rgba(232, 190, 103, 0.78))
+      brightness(1.22);
+  }
 }
 
 .game-hotspot {
   position: absolute;
   pointer-events: auto;
   cursor: pointer;
-  background: rgba(232, 190, 103, 0.04);
-  border: 1px dashed rgba(232, 190, 103, 0.44);
+  background: radial-gradient(circle at center, rgba(232, 190, 103, 0.12) 0%, rgba(232, 190, 103, 0.02) 72%);
+  border: 1px solid rgba(232, 190, 103, 0.56);
+  box-shadow: 0 0 18px rgba(232, 190, 103, 0.22);
   padding: 0;
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -259,21 +300,22 @@
 .game-hotspot:hover,
 .game-hotspot:focus-visible {
   outline: none;
-  background: rgba(232, 190, 103, 0.14);
+  background: rgba(232, 190, 103, 0.18);
   border-color: var(--accent-amber);
   box-shadow:
-    0 0 22px rgba(232, 190, 103, 0.3),
-    inset 0 0 14px rgba(52, 185, 200, 0.16);
+    0 0 26px rgba(232, 190, 103, 0.45),
+    inset 0 0 14px rgba(248, 214, 134, 0.24);
 }
 
 .game-hotspot__pulse {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: -4px;
+  right: -4px;
   width: 8px;
   height: 8px;
   background: var(--accent-amber);
-  box-shadow: 0 0 10px rgba(232, 190, 103, 0.85);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(232, 190, 103, 0.95);
 }
 
 .game-hotspot__label {
@@ -286,7 +328,7 @@
   white-space: nowrap;
   padding: 4px 10px;
   background: rgba(11, 19, 23, 0.94);
-  border: 1px solid rgba(232, 190, 103, 0.6);
+  border: 1px solid rgba(232, 190, 103, 0.68);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -307,6 +349,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   transition: opacity 0.22s ease, visibility 0.22s ease;
 }
 
@@ -452,6 +496,8 @@
 .game-layer--dialogue {
   z-index: 50;
   pointer-events: none;
+  isolation: isolate;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Прозрачный слой на весь кадр для возврата скрытого интерфейса по клику на фон */
@@ -524,6 +570,7 @@
   justify-content: flex-end;
   padding: 24px 28px 22px;
   pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
   transition: opacity 0.22s ease, visibility 0.22s ease;
 }
 
@@ -742,16 +789,15 @@
   flex-shrink: 0;
 }
 
-/* Удлинённая полупрозрачная нижняя плашка визуальной новеллы (мысли, диалоги) */
+/* Удлинённая полупрозрачная нижняя плашка визуальной новеллы (без backdrop-filter, чтобы не вызывать перерисовку PNG-оверлеев при кликах) */
 .game-dialogue-panel {
   pointer-events: auto;
   width: 100%;
   max-width: 1224px;
   margin: 0 auto;
-  background: rgba(10, 16, 20, 0.8);
-  border: 1px solid rgba(232, 190, 103, 0.34);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(8px);
+  background: rgba(10, 16, 20, 0.88);
+  border: 1px solid rgba(232, 190, 103, 0.36);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.64);
 }
 
 .game-dialogue-panel--vn {
@@ -1526,6 +1572,7 @@
   .game-step-enter,
   .game-quest-scrim,
   .game-dialogue-panel--vn,
+  .game-overlay-image--highlighted,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
@@ -1534,6 +1581,7 @@
 
   .game-choice-btn,
   .game-hotspot,
+  .game-overlay-image,
   .game-sprite,
   .game-layer--sprites,
   .game-layer--epoch,
