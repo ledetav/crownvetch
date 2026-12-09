@@ -32,6 +32,10 @@ ROUTES = [
     {"name": "act1_scene31", "path": "/act-1?scene=3-1"},
     {"name": "act1_scene4_pickup", "path": "/act-1?scene=4-pickup"},
     {"name": "act1_scene5", "path": "/act-1?scene=5"},
+    {"name": "act1_scene61_move", "path": "/act-1?scene=6-1-move"},
+    {"name": "act1_scene62_take", "path": "/act-1?scene=6-2-take"},
+    {"name": "act1_scene63", "path": "/act-1?scene=6-3"},
+    {"name": "act1_scene63_bucket", "path": "/act-1?scene=6-3-bucket"},
     {"name": "game", "path": "/game"},
 ]
 

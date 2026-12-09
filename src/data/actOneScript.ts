@@ -49,7 +49,44 @@ export type ActOneStepId =
   | 'scene-4-10'
   | 'scene-4-pickup'
   | 'scene-4-pickup-dialogue'
-  | 'scene-5';
+  | 'scene-5'
+  | 'scene-6-1-01'
+  | 'scene-6-1-02'
+  | 'scene-6-1-03'
+  | 'scene-6-1-04'
+  | 'scene-6-1-05'
+  | 'scene-6-1-06'
+  | 'scene-6-1-07'
+  | 'scene-6-1-08'
+  | 'scene-6-1-09'
+  | 'scene-6-1-10'
+  | 'scene-6-1-11'
+  | 'scene-6-1-12'
+  | 'scene-6-1-13'
+  | 'scene-6-1-move-chest'
+  | 'scene-6-2-01'
+  | 'scene-6-2-02'
+  | 'scene-6-2-03'
+  | 'scene-6-2-04'
+  | 'scene-6-2-05'
+  | 'scene-6-2-06'
+  | 'scene-6-2-07'
+  | 'scene-6-2-08'
+  | 'scene-6-2-09'
+  | 'scene-6-2-10'
+  | 'scene-6-2-take-bundle'
+  | 'scene-6-3-01'
+  | 'scene-6-3-02'
+  | 'scene-6-3-03'
+  | 'scene-6-3-04'
+  | 'scene-6-3-05'
+  | 'scene-6-3-06'
+  | 'scene-6-3-07'
+  | 'scene-6-3-08'
+  | 'scene-6-3-09'
+  | 'scene-6-3-10'
+  | 'scene-6-3-place-bucket'
+  | 'scene-7';
 
 /** Описание одного шага сценария прототипа Акта I */
 export interface ActOneStep {
@@ -118,7 +155,7 @@ const PROTAGONIST_TITLE = 'Лин Вэй';
 
 /** Вспомогательная фабрика спрайта Лин Вэя на слое z-index: 30 */
 function protagonistSprite(
-  moodKey: 'sighing' | 'scared' | 'upset' | 'neutral' | 'warm-smirk' | 'idea',
+  moodKey: 'sighing' | 'scared' | 'upset' | 'neutral' | 'warm-smirk' | 'idea' | 'thoughtful',
   moodLabel: string,
   position: 'left' | 'center' | 'right' = 'center',
 ): GameSpriteItem[] {
@@ -158,24 +195,54 @@ export const ACT_THREE_TIME_PRESETS: ActThreeTimePreset[] = [
 ];
 
 /**
- * Определяет, относится ли шаг к гостиной Сцен 3, 3.1 и 4 (где используется фон гостиной с PNG-оверлеями).
+ * Определяет, относится ли шаг к гостиной Сцен 3, 3.1, 4 или 7 (где используется фон гостиной).
  * @param stepId Текущий идентификатор шага Акта I.
  * @returns true для всех шагов в гостиной.
  */
 export function isLivingRoomSceneStep(stepId: ActOneStepId): boolean {
   return (
     stepId.startsWith('scene-3') ||
-    stepId.startsWith('scene-4')
+    stepId.startsWith('scene-4') ||
+    stepId === 'scene-7'
   );
 }
 
 /**
- * Определяет, вытерта ли уже лужа на текущем шаге (скрывает PNG-оверлей лужи на протяжении всей Сцены 4).
+ * Определяет, относится ли шаг к чердаку Сцены 6 (6.1, 6.2 или 6.3).
  * @param stepId Текущий идентификатор шага Акта I.
- * @returns true для шагов Сцены 4.
+ * @returns true для всех шагов Сцены 6.
+ */
+export function isAtticSceneStep(stepId: ActOneStepId): boolean {
+  return stepId.startsWith('scene-6-');
+}
+
+/**
+ * Определяет, нужно ли показывать карточку найденного свёртка поверх экрана в Сцене 6.3
+ * (после извлечения из тайника и до момента, когда Лин Вэй пристраивает свёрток под мышкой).
+ * @param stepId Текущий идентификатор шага Акта I.
+ * @returns true для шагов осмотра свёртка в Сцене 6.3.
+ */
+export function isAtticBundleShownStep(stepId: ActOneStepId): boolean {
+  return (
+    stepId === 'scene-6-3-01' ||
+    stepId === 'scene-6-3-02' ||
+    stepId === 'scene-6-3-03' ||
+    stepId === 'scene-6-3-04' ||
+    stepId === 'scene-6-3-05' ||
+    stepId === 'scene-6-3-06' ||
+    stepId === 'scene-6-3-07' ||
+    stepId === 'scene-6-3-08' ||
+    stepId === 'scene-6-3-09'
+  );
+}
+
+/**
+ * Определяет, вытерта ли уже лужа на текущем шаге (скрывает PNG-оверлей лужи начиная со Сцены 4).
+ * @param stepId Текущий идентификатор шага Акта I.
+ * @returns true для шагов Сцены 4 и Сцены 7.
  */
 export function isPuddleWipedStep(stepId: ActOneStepId): boolean {
-  return stepId.startsWith('scene-4');
+  return stepId.startsWith('scene-4') || stepId === 'scene-7';
 }
 
 /** Последовательные шаги Акта I: пролог → блоки 1–3 → Сцена 3 → Сцена 3.1 (сурок) → Сцена 4 (уборка и подбор предметов) → Сцена 5 */
@@ -532,6 +599,289 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
       'На середине подъёма лапа зацепилась за какую-то ржавую железяку, брошенную где попало, и студент едва не встретился со ступенькой лицом к лицу, носом к носу, но в последний момент умудрился удержать равновесие, вцепившись в перила мёртвой хваткой и глухо пробормотав что-то, за что старшие пару лет назад по голове явно бы не погладили. Наконец преодолев испытание коварной лестницей, Лин Вэй выпрямился, пригладив взъехавшую от переподвыподверта одежду, и толкнул чердачную дверцу, мгновенно отозвавшуюся не слишком-то триумфальным скрипом.',
     ].join('\n\n'),
     sprites: [],
+    nextStepId: 'scene-6-1-01',
+  },
+
+  /* ===================== СЦЕНА 6.1: ЧЕРДАК И СТАРЫЙ СУНДУК ===================== */
+  'scene-6-1-01': {
+    id: 'scene-6-1-01',
+    mode: 'visual_novel',
+    text: 'Ступил Лин Вэй за порог чердачный и на мгновение замер, прислушиваясь.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-6-1-02',
+  },
+  'scene-6-1-02': {
+    id: 'scene-6-1-02',
+    mode: 'visual_novel',
+    text: 'Снаружи по самой черепице над головой барабанил ливень — здесь, под скатом крыши, шум дождя звучал глухо, тяжело, будто кто-то горстями сыпал крупную гальку по полому бревну.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-6-1-03',
+  },
+  'scene-6-1-03': {
+    id: 'scene-6-1-03',
+    mode: 'visual_novel',
+    text: 'В нос сразу ударил застоявшийся, пыльно-сырой дух нежилого помещения.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-6-1-04',
+  },
+  'scene-6-1-04': {
+    id: 'scene-6-1-04',
+    mode: 'visual_novel',
+    text: 'Полоснул по глухому полумраку тусклый луч фонарика, выхватывая из темноты паутину по углам, связки каких-то старых коробок, облезлые лыжи, перевязанные взлохмаченной бечевкой, да прочий хлам, копившийся здесь не одно десятилетие.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-6-1-05',
+  },
+  'scene-6-1-05': {
+    id: 'scene-6-1-05',
+    mode: 'visual_novel',
+    text: 'Сквозь маленькое слуховое окошко под самой крышей пробивался лишь бледный, холодный отсвет уличного фонаря, размазанный по мокрому от дождя стеклу.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-6-1-06',
+  },
+  'scene-6-1-06': {
+    id: 'scene-6-1-06',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Добрался-таки.. Ну и свалка тут, конечно. Надо бы как-нибудь собраться с силами и прибраться по-человечески..',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-6-1-07',
+  },
+  'scene-6-1-07': {
+    id: 'scene-6-1-07',
+    mode: 'visual_novel',
+    text: 'Перехватив поудобнее дужку ведра, Лин Вэй повел лучом дальше — вдоль тёмных, грубо тёсанных стропил, туда, откуда доносился знакомый перестук капели, которой уж точно не должно быть под крышей.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-1-08',
+  },
+  'scene-6-1-08': {
+    id: 'scene-6-1-08',
+    mode: 'visual_novel',
+    text: 'И почти сразу поймал в свет блестящую влажную дорожку. Вода просачивалась где-то под коньком, тонкой струйкой бежала по потемневшему стропилу и срывалась вниз, глухо шлёпая по чему-то массивному в полумраке.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-1-09',
+  },
+  'scene-6-1-09': {
+    id: 'scene-6-1-09',
+    mode: 'visual_novel',
+    text: 'Луч опустился ниже и упёрся в старый, окованный по углам сундук, стоявший аккурат под стропильной балкой. На его крышке уже расплылось тёмное мокрое пятно.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-1-10',
+  },
+  'scene-6-1-10': {
+    id: 'scene-6-1-10',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'А вот и течь..',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-1-11',
+  },
+  'scene-6-1-11': {
+    id: 'scene-6-1-11',
+    mode: 'visual_novel',
+    text: 'Лин Вэй шагнул ближе, осторожно ступая босыми лапами по пыльным, стылым половицам, и прикинул на глаз расстояние.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-1-12',
+  },
+  'scene-6-1-12': {
+    id: 'scene-6-1-12',
+    mode: 'visual_novel',
+    text: 'Только вот поставить ведро сверху не выходило никак: крышка у сундука была округлой, покатой — стоит первой же капле ударить по эмалированному дну, как ведро съедет набок и с грохотом опрокинется. Толку от этого было бы мало.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-1-13',
+  },
+  'scene-6-1-13': {
+    id: 'scene-6-1-13',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Хм.. Придётся сначала эту махину в сторону оттащить.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-1-move-chest',
+  },
+  'scene-6-1-move-chest': {
+    id: 'scene-6-1-move-chest',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+
+  /* ===================== СЦЕНА 6.2: СДВИНУТЫЙ СУНДУК И ПОЛОВИЦА ===================== */
+  'scene-6-2-01': {
+    id: 'scene-6-2-01',
+    mode: 'visual_novel',
+    text: 'Упёрся Лин Вэй плечом да лапами в холодный, окованный потемневшим железом бок сундука и с глухим кряхтением навалился всем весом.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-2-02',
+  },
+  'scene-6-2-02': {
+    id: 'scene-6-2-02',
+    mode: 'visual_novel',
+    text: 'Тяжёлая махина поддалась не сразу — с протяжным, скребущим скрежетом проползла по сухим половицам на полшага в сторону, подняв в тусклый луч фонарика целое облако мелкой, щекочущей нос пыли.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-2-03',
+  },
+  'scene-6-2-03': {
+    id: 'scene-6-2-03',
+    mode: 'visual_novel',
+    text: 'Выпрямился он, отряхивая пыльно-серые ладони, чтобы перевести дух.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-2-04',
+  },
+  'scene-6-2-04': {
+    id: 'scene-6-2-04',
+    mode: 'visual_novel',
+    text: 'В тишине чердака сразу же отозвался знакомый перестук — очередная ледяная капля сорвалась со стропила и звонко разбилась о голое дерево ровно туда, где минуту назад стоял сундук.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-2-05',
+  },
+  'scene-6-2-05': {
+    id: 'scene-6-2-05',
+    mode: 'visual_novel',
+    text: 'Скользнул луч фонарика по освободившемуся пятачку пола, выхватывая тёмный, влажно поблёскивающий след от воды — и вдруг замер.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-2-06',
+  },
+  'scene-6-2-06': {
+    id: 'scene-6-2-06',
+    mode: 'visual_novel',
+    text: 'У самой стропильной балки, прямо под тем местом, которое прикрывало тяжёлое днище сундука, чернела неровная щель.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-2-07',
+  },
+  'scene-6-2-07': {
+    id: 'scene-6-2-07',
+    mode: 'visual_novel',
+    text: 'Край старой, рассохшейся половицы заметно приподнялся над соседними досками, словно кто-то когда-то поддевал её, да так и не прибил обратно намертво.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-2-08',
+  },
+  'scene-6-2-08': {
+    id: 'scene-6-2-08',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Хм?.. Это ещё что такое?',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-2-09',
+  },
+  'scene-6-2-09': {
+    id: 'scene-6-2-09',
+    mode: 'visual_novel',
+    text: 'Присел Лин Вэй на корточки, поднёс фонарик ближе к тёмному провалу между досками и прищурился.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-2-10',
+  },
+  'scene-6-2-10': {
+    id: 'scene-6-2-10',
+    mode: 'visual_novel',
+    text: 'Из-под приподнятой половицы, утопая в вековой пыли и паутине, тускло проглядывал край чего-то плотного, перетянутого грубой, потемневшей от времени тканью.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-2-take-bundle',
+  },
+  'scene-6-2-take-bundle': {
+    id: 'scene-6-2-take-bundle',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+
+  /* ===================== СЦЕНА 6.3: НАХОДКА СВЁРТКА И УСТАНОВКА ВЕДРА ===================== */
+  'scene-6-3-01': {
+    id: 'scene-6-3-01',
+    mode: 'visual_novel',
+    text: 'Просунул Лин Вэй пальцы в узкую щель, подцепил находку и осторожно вытянул её на свет из пыльного тайника.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-3-02',
+  },
+  'scene-6-3-02': {
+    id: 'scene-6-3-02',
+    mode: 'visual_novel',
+    text: 'Свёрток оказался неожиданно увесистым — плотный, прямоугольный, обёрнутый в льняную холстину, которая по краям уже начала расползаться от сырости.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-3-03',
+  },
+  'scene-6-3-03': {
+    id: 'scene-6-3-03',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Тяжёлый какой.. Похоже на старую книгу в обёртке. Чей-то дневник? Или запрещенная литература?',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-3-04',
+  },
+  'scene-6-3-04': {
+    id: 'scene-6-3-04',
+    mode: 'visual_novel',
+    text: 'Повертел он свёрток в лапах, стараясь не рассыпать ветхую ткань, и нахмурился.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-3-05',
+  },
+  'scene-6-3-05': {
+    id: 'scene-6-3-05',
+    mode: 'visual_novel',
+    text: 'Сколько себя помнил, этот старый дом он знал вдоль и поперёк — в детстве весь чердак облазил до последнего угла, но ни о каком тайнике под половицей и понятия не имел.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-3-06',
+  },
+  'scene-6-3-06': {
+    id: 'scene-6-3-06',
+    mode: 'visual_novel',
+    text: 'Оно и понятно — как несмышленому и любопытному мальчишке вообще такую тяжесть сдвинуть, если и сейчас сундучок тот поддался неохотно?',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-3-07',
+  },
+  'scene-6-3-07': {
+    id: 'scene-6-3-07',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Но как он вообще тут оказался?..',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-6-3-08',
+  },
+  'scene-6-3-08': {
+    id: 'scene-6-3-08',
+    mode: 'visual_novel',
+    text: 'Лин Вэй мотнул головой, стоило капле снова упасть и разбиться о половицы.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-3-09',
+  },
+  'scene-6-3-09': {
+    id: 'scene-6-3-09',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: '..Ладно, внизу спокойно разберусь. Сначала протечка, иначе через полчаса тут плавать придётся.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-3-10',
+  },
+  'scene-6-3-10': {
+    id: 'scene-6-3-10',
+    mode: 'visual_novel',
+    text: 'Пристроив свёрток под мышкой поудобнее, Лин Вэй перехватил отставленное ранее голубое эмалированное ведро и прицелился им аккурат под влажное стропило.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-6-3-place-bucket',
+  },
+  'scene-6-3-place-bucket': {
+    id: 'scene-6-3-place-bucket',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+
+  /* ===================== СЦЕНА 7: ВОЗВРАЩЕНИЕ В ГОСТИНУЮ СО СВЁРТКОМ ===================== */
+  'scene-7': {
+    id: 'scene-7',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Так… Ведро поставил, до утра точно хватит. А теперь посмотрим, что скрывалось под половицей. Холстина по краям совсем потемнела, отсырела и буквально расползается в лапах от времени, но переплёт внутри, кажется, уцелел.',
+    sprites: [],
   },
 };
 
@@ -572,6 +922,31 @@ export function resolveInitialActOneStep(sceneParam: string | null): ActOneStepI
     case '5':
     case 'scene-5':
       return 'scene-5';
+    case '6':
+    case '6-1':
+    case 'scene-6-1':
+    case 'scene-6-1-01':
+      return 'scene-6-1-01';
+    case '6-1-move':
+    case 'scene-6-1-move-chest':
+      return 'scene-6-1-move-chest';
+    case '6-2':
+    case 'scene-6-2':
+    case 'scene-6-2-01':
+      return 'scene-6-2-01';
+    case '6-2-take':
+    case 'scene-6-2-take-bundle':
+      return 'scene-6-2-take-bundle';
+    case '6-3':
+    case 'scene-6-3':
+    case 'scene-6-3-01':
+      return 'scene-6-3-01';
+    case '6-3-bucket':
+    case 'scene-6-3-place-bucket':
+      return 'scene-6-3-place-bucket';
+    case '7':
+    case 'scene-7':
+      return 'scene-7';
     default:
       return 'intro';
   }
