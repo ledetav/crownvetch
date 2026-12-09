@@ -290,32 +290,19 @@
   position: absolute;
   pointer-events: auto;
   cursor: pointer;
-  background: radial-gradient(circle at center, rgba(232, 190, 103, 0.12) 0%, rgba(232, 190, 103, 0.02) 72%);
-  border: 1px solid rgba(232, 190, 103, 0.56);
-  box-shadow: 0 0 18px rgba(232, 190, 103, 0.22);
+  background: transparent;
+  border: none;
+  box-shadow: none;
   padding: 0;
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .game-hotspot:hover,
 .game-hotspot:focus-visible {
   outline: none;
-  background: rgba(232, 190, 103, 0.18);
-  border-color: var(--accent-amber);
-  box-shadow:
-    0 0 26px rgba(232, 190, 103, 0.45),
-    inset 0 0 14px rgba(248, 214, 134, 0.24);
 }
 
 .game-hotspot__pulse {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 8px;
-  height: 8px;
-  background: var(--accent-amber);
-  transform: rotate(45deg);
-  box-shadow: 0 0 12px rgba(232, 190, 103, 0.95);
+  display: none;
 }
 
 .game-hotspot__label {
