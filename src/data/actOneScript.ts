@@ -2,7 +2,7 @@
  * Сценарные шаги прототипа Акта I для маршрута /act-1.
  * Вынесены в отдельный модуль по принципу SRP, чтобы страница ActOnePage
  * отвечала только за состояние прохождения и рендер, а ассеты фонов/оверлеев,
- * тексты, спрайты и последовательность реплик Сцены 3 хранились изолированно.
+ * тексты, спрайты и последовательность реплик Сцен 3, 3.1, 4 и 5 хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem, GameWatchState } from '../types/game';
 
@@ -30,8 +30,26 @@ export type ActOneStepId =
   | 'scene-3-16'
   | 'scene-3-17'
   | 'scene-3-actions'
-  | 'scene-3-1'
-  | 'scene-4';
+  | 'scene-3-1-01'
+  | 'scene-3-1-02'
+  | 'scene-3-1-03'
+  | 'scene-3-1-04'
+  | 'scene-3-1-05'
+  | 'scene-3-1-06'
+  | 'scene-3-1-07'
+  | 'scene-4-01'
+  | 'scene-4-02'
+  | 'scene-4-03'
+  | 'scene-4-04'
+  | 'scene-4-05'
+  | 'scene-4-06'
+  | 'scene-4-07'
+  | 'scene-4-08'
+  | 'scene-4-09'
+  | 'scene-4-10'
+  | 'scene-4-pickup'
+  | 'scene-4-pickup-dialogue'
+  | 'scene-5';
 
 /** Описание одного шага сценария прототипа Акта I */
 export interface ActOneStep {
@@ -41,9 +59,9 @@ export interface ActOneStep {
   mode: GameSceneMode;
   /** Имя говорящего (указывается для мыслей и реплик; для повествования отсутствует) */
   speaker?: string;
-  /** Выделять ли текст курсивом (используется для внутренних мыслей Вязеля) */
+  /** Выделять ли текст курсивом (используется для внутренних мыслей Лин Вэя) */
   italic?: boolean;
-  /** Скрывать ли нижнюю диалоговую плашку (например, при выборе действий прямо поверх сцены) */
+  /** Скрывать ли нижнюю диалоговую плашку (например, при выборе действий или поиске предметов поверх сцены) */
   hideDialogue?: boolean;
   /** Текст шага (абзацы разделены двойным переносом строки '\n\n') */
   text: string;
@@ -66,10 +84,10 @@ export interface ActThreeTimePreset {
 /** Временный 16:9 фон для текстовых блоков 1–3 (до загрузки финальной катсцены дивана) */
 export const ACT_ONE_INTRO_BG = '/assets/aistudio/image_37e269d6.png';
 
-/** Готовый 16:9 базовый фон гостиной дома Вязеля (показывается начиная со Сцены 3) */
+/** Готовый 16:9 базовый фон гостиной дома Лин Вэя (показывается в Сценах 3, 3.1 и 4) */
 export const ACT_ONE_LIVING_ROOM_BG = '/assets/aistudio/_________________-_____1c7c2959.png';
 
-/** Прозрачные 16:9 PNG-оверлеи поверх фона гостиной дома Вязеля (слой z-index: 20) */
+/** Прозрачные 16:9 PNG-оверлеи поверх фона гостиной (слой z-index: 20) */
 export const ACT_ONE_LIVING_ROOM_OVERLAYS = {
   /** Лужа на полу под журнальным столиком (скрывается после уборки в Сцене 4) */
   puddle: '/assets/aistudio/_______e40973e2.png',
@@ -79,16 +97,35 @@ export const ACT_ONE_LIVING_ROOM_OVERLAYS = {
   bucket: '/assets/aistudio/________44c31f84.png',
 } as const;
 
-/** Вспомогательная фабрика спрайта Вязеля на слое z-index: 30 для шагов Сцены 3 */
-function vyazelSprite(
-  moodKey: 'sighing' | 'scared' | 'upset' | 'neutral' | 'warm-smirk' | 'search',
+/** Варианты текстов подбора предметов в Сцене 4 (первый предмет включает напоминание о втором, последний — без финального предложения) */
+export const ACT_ONE_PICKUP_TEXTS = {
+  bucket: {
+    first:
+      'Ведро. Лёгкое, пустое, ненужное в обозримом будущем — то что надо. Когда-то бабушка в нем варила джинсы, а Лин Вэй так и задается вопросом, зачем. Осталось только свет раздобыть.',
+    second:
+      'Ведро. Лёгкое, пустое, ненужное в обозримом будущем — то что надо. Когда-то бабушка в нем варила джинсы, а Лин Вэй так и задается вопросом, зачем.',
+  },
+  flashlight: {
+    first:
+      'Снял он с полки тяжёлый металлический фонарик, щёлкнул кнопкой — тусклый белый луч уверенно полоснул прямо по лицу, заставив недовольно фыркнуть и зажмуриться. Батарейки живые, уже неплохо. Осталось ведро прихватить.',
+    second:
+      'Снял он с полки тяжёлый металлический фонарик, щёлкнул кнопкой — тусклый белый луч уверенно полоснул прямо по лицу, заставив недовольно фыркнуть и зажмуриться. Батарейки живые, уже неплохо.',
+  },
+} as const;
+
+/** Отображаемое имя главного героя в заголовке диалогового окна новеллы */
+const PROTAGONIST_TITLE = 'Лин Вэй';
+
+/** Вспомогательная фабрика спрайта Лин Вэя на слое z-index: 30 */
+function protagonistSprite(
+  moodKey: 'sighing' | 'scared' | 'upset' | 'neutral' | 'warm-smirk' | 'idea',
   moodLabel: string,
   position: 'left' | 'center' | 'right' = 'center',
 ): GameSpriteItem[] {
   return [
     {
-      id: `vyazel-${moodKey}`,
-      name: 'Вязель',
+      id: `linwei-${moodKey}`,
+      name: PROTAGONIST_TITLE,
       moodLabel,
       position,
       active: true,
@@ -121,20 +158,27 @@ export const ACT_THREE_TIME_PRESETS: ActThreeTimePreset[] = [
 ];
 
 /**
- * Определяет, относится ли шаг к гостиной Сцены 3+ (где используется новый фон гостиной с PNG-оверлеями).
+ * Определяет, относится ли шаг к гостиной Сцен 3, 3.1 и 4 (где используется фон гостиной с PNG-оверлеями).
  * @param stepId Текущий идентификатор шага Акта I.
- * @returns true для всех шагов после Блока 3.
+ * @returns true для всех шагов в гостиной.
  */
 export function isLivingRoomSceneStep(stepId: ActOneStepId): boolean {
   return (
-    stepId !== 'intro' &&
-    stepId !== 'block-1' &&
-    stepId !== 'block-2' &&
-    stepId !== 'block-3'
+    stepId.startsWith('scene-3') ||
+    stepId.startsWith('scene-4')
   );
 }
 
-/** Последовательные шаги начала Акта I: полноэкранный пролог → 3 текстовых блока справа → Сцена 3 (гостиная) → 3.1 / 4 */
+/**
+ * Определяет, вытерта ли уже лужа на текущем шаге (скрывает PNG-оверлей лужи на протяжении всей Сцены 4).
+ * @param stepId Текущий идентификатор шага Акта I.
+ * @returns true для шагов Сцены 4.
+ */
+export function isPuddleWipedStep(stepId: ActOneStepId): boolean {
+  return stepId.startsWith('scene-4');
+}
+
+/** Последовательные шаги Акта I: пролог → блоки 1–3 → Сцена 3 → Сцена 3.1 (сурок) → Сцена 4 (уборка и подбор предметов) → Сцена 5 */
 export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
   intro: {
     id: 'intro',
@@ -177,141 +221,143 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     sprites: [],
     nextStepId: 'scene-3-01',
   },
+
+  /* ===================== СЦЕНА 3: ГОСТИНАЯ И ПРОТЕЧКА ===================== */
   'scene-3-01': {
     id: 'scene-3-01',
     mode: 'visual_novel',
     text: 'Поморщился Лин Вэй, смахнул тыльной стороной ладони воду холодную с кончика носа да поспешно отложил ноутбук на самый край дивана — только не хватало, чтобы шальная капля угробила четыре дня вычислений выстраданных.',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-02',
   },
   'scene-3-02': {
     id: 'scene-3-02',
     mode: 'visual_novel',
     text: 'Спустил на пол ногу затёкшую, поднялся, шагнул было к центру комнаты — и тут же дёрнул ею обратно, угодив в расползшееся по доскам ледяное пятно. Носок тут же налился влагой, впитав за короткое мгновение добрую часть лужи.',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-03',
   },
   'scene-3-03': {
     id: 'scene-3-03',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Ай! Когда только успела лужа натечь!?..',
-    sprites: vyazelSprite('scared', 'испуганный · слой спрайта'),
+    sprites: protagonistSprite('scared', 'испуганный · слой спрайта'),
     nextStepId: 'scene-3-04',
   },
   'scene-3-04': {
     id: 'scene-3-04',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Ну вот, только этого мне сейчас и не хватало. Это были мои любимые теплые носки..',
-    sprites: vyazelSprite('upset', 'расстроенный · слой спрайта'),
+    sprites: protagonistSprite('upset', 'расстроенный · слой спрайта'),
     nextStepId: 'scene-3-05',
   },
   'scene-3-05': {
     id: 'scene-3-05',
     mode: 'visual_novel',
     text: 'Присел он обратно на край дивана на одной сухой ноге, с брезгливой гримасой стянул мокрую, мгновенно остывшую ткань и отбросил в сторону.',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-06',
   },
   'scene-3-06': {
     id: 'scene-3-06',
     mode: 'visual_novel',
     text: 'Задрал Лин Вэй снова морду к тёмному стыку досок потолочных, откуда с мерным, издевательским звуком — кап-кап, кап-кап, — срывалась вниз стылая вода.',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-07',
   },
   'scene-3-07': {
     id: 'scene-3-07',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Совсем старая черепица на крыше исхудала.. Дом-то старый, оно и понятно.',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-08',
   },
   'scene-3-08': {
     id: 'scene-3-08',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'И ведь не поймёшь сразу, где именно протечка. По стропиле могла откуда угодно затечь.',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-09',
   },
   'scene-3-09': {
     id: 'scene-3-09',
     mode: 'visual_novel',
     text: 'Покосился Лин Вэй в сторону тумбы, где пристроился домик его сожителя. Оттуда по-прежнему не доносилось ни шороха — лишь край яркого флисового лоскутка едва-едва вздрагивал в такт ровному, сонному дыханию сурка.',
-    sprites: vyazelSprite('neutral', 'обычный · слой спрайта'),
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-3-10',
   },
   'scene-3-10': {
     id: 'scene-3-10',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Надеюсь, что сурок в порядке и ему натечь на голову не успело.',
-    sprites: vyazelSprite('neutral', 'обычный · слой спрайта'),
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-3-11',
   },
   'scene-3-11': {
     id: 'scene-3-11',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Уж кто-кто, а он точно не заслужил проснуться в болоте.',
-    sprites: vyazelSprite('neutral', 'обычный · слой спрайта'),
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-3-12',
   },
   'scene-3-12': {
     id: 'scene-3-12',
     mode: 'visual_novel',
     text: 'Перевёл он взгляд на чёрное окно, куда ветер горстями швырял тяжёлую, студёную воду, да покосился на часы в углу.',
-    sprites: vyazelSprite('neutral', 'обычный · слой спрайта'),
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-3-13',
   },
   'scene-3-13': {
     id: 'scene-3-13',
     mode: 'visual_novel',
     text: 'Почти одиннадцать вечера. Поздно. Оставалось латать беду изнутри.',
-    sprites: vyazelSprite('neutral', 'обычный · слой спрайта'),
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-3-14',
   },
   'scene-3-14': {
     id: 'scene-3-14',
     mode: 'visual_novel',
     text: 'Скользнул взгляд вдоль стены у двери и зацепился за старую тряпку хозяйственную, приткнутую на краю полки.',
-    sprites: vyazelSprite('neutral', 'обычный · слой спрайта'),
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-3-15',
   },
   'scene-3-15': {
     id: 'scene-3-15',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Лезть в такую темень на скользкую, мокрую крышу было бы чистым безумием. Еще и смоет.. Брр!',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-16',
   },
   'scene-3-16': {
     id: 'scene-3-16',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Сначала нужно лужу вытереть, пока половицы не промокли насквозь и я сам на них не растянулся — одного мокрого носка с меня хватит, второй я просто не переживу..',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-17',
   },
   'scene-3-17': {
     id: 'scene-3-17',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Ну и к сурку заглянуть не помешает, на всякий.',
-    sprites: vyazelSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-3-actions',
   },
   'scene-3-actions': {
@@ -321,22 +367,167 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     text: '',
     sprites: [],
   },
-  'scene-3-1': {
-    id: 'scene-3-1',
+
+  /* ===================== СЦЕНА 3.1: ПРОВЕРИТЬ ДОМИК СУРКА ===================== */
+  'scene-3-1-01': {
+    id: 'scene-3-1-01',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    text: 'Осторожно обошёл Лин Вэй расползшееся по доскам ледяное пятно. Ходить в одном носке было странно, поэтому кот и второй нехотя стянул с ноги, тяжело вздохнув по пути к домику сурка.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-3-1-02',
+  },
+  'scene-3-1-02': {
+    id: 'scene-3-1-02',
+    mode: 'visual_novel',
+    text: 'В пышном гнезде из душистого сена да ярких флисовых лоскутков, от старого пледа оставшихся, виднелся только круглый пушистый бок. Спал питомец без задних лап, даже ухом не поведя на дробь дождя за тёмным стеклом.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-3-1-03',
+  },
+  'scene-3-1-03': {
+    id: 'scene-3-1-03',
+    mode: 'visual_novel',
+    text: 'Протянул руку, провёл ладонью по столешнице рядом с клеткой. Сухо. Ни единой капли.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-3-1-04',
+  },
+  'scene-3-1-04': {
+    id: 'scene-3-1-04',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
-    text: 'Хоть сюда не накапало… Совсем сонный стал, готовится к ноябрьской спячке — зарылся в сено и свои флисовые лоскутки без задних лап. Везёт же кому-то — ни тебе курсовой, ни дырявой крыши.',
-    sprites: vyazelSprite('warm-smirk', 'с тёплой усмешкой · слой спрайта'),
+    text: 'Слава звездам, одной лужей дело ограничилось!',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-3-1-05',
+  },
+  'scene-3-1-05': {
+    id: 'scene-3-1-05',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Совсем сонный стал. Через пару дней точно надо будет переносить его на прохладную веранду, как ветеринар рекомендовал.',
+    sprites: protagonistSprite('warm-smirk', 'с тёплой усмешкой · слой спрайта'),
+    nextStepId: 'scene-3-1-06',
+  },
+  'scene-3-1-06': {
+    id: 'scene-3-1-06',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Везёт же кому-то — спи сколько влезет, ни тебе курсовой по звёздной эволюции, ни дырявой крыши..',
+    sprites: protagonistSprite('warm-smirk', 'с тёплой усмешкой · слой спрайта'),
+    nextStepId: 'scene-3-1-07',
+  },
+  'scene-3-1-07': {
+    id: 'scene-3-1-07',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Ладно, не буду тебя тревожить, соня. А мне бы пора и за тряпку браться.',
+    sprites: protagonistSprite('warm-smirk', 'с тёплой усмешкой · слой спрайта'),
     nextStepId: 'scene-3-actions',
   },
-  'scene-4': {
-    id: 'scene-4',
+
+  /* ===================== СЦЕНА 4: ПРОТЕРЕТЬ ЛУЖУ И СБОР ПРЕДМЕТОВ ===================== */
+  'scene-4-01': {
+    id: 'scene-4-01',
     mode: 'visual_novel',
-    speaker: 'Вязель',
+    text: 'Подхватил Лин Вэй тряпку с края полки, присел на корточки да наскоро собрал с половиц стылую, расползшуюся воду, покуда влага не успела впитаться в старое, рассохшееся дерево окончательно.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-4-02',
+  },
+  'scene-4-02': {
+    id: 'scene-4-02',
+    mode: 'visual_novel',
+    text: 'Сверху снова глухо капнуло — точно в середину только что вытертого пятна.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-4-03',
+  },
+  'scene-4-03': {
+    id: 'scene-4-03',
+    mode: 'visual_novel',
+    text: 'Выпрямился он, отбросил насквозь промокшую тряпку к порогу и с тяжёлым вздохом снова уставился на тёмный стык в потолке, где уже набухала следующая прозрачная бусина.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-4-04',
+  },
+  'scene-4-04': {
+    id: 'scene-4-04',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
     italic: true,
-    text: 'Пол сухой — уже легче. Теперь нужно подставить ведро на чердаке, а лампочка там давно перегорела. Где-то здесь лежали ведро и фонарик…',
-    sprites: vyazelSprite('search', 'осматривает гостиную', 'left'),
+    text: 'Пол-то я протёр, а толку.. Проблему это ни разу не решило.',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-4-05',
+  },
+  'scene-4-05': {
+    id: 'scene-4-05',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Если так всю ночь капать будет, то весь дом зальет к утру..',
+    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    nextStepId: 'scene-4-06',
+  },
+  'scene-4-06': {
+    id: 'scene-4-06',
+    mode: 'visual_novel',
+    text: 'Скользнул взгляд по полумраку комнаты, выхватывая знакомые очертания вещей.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-07',
+  },
+  'scene-4-07': {
+    id: 'scene-4-07',
+    mode: 'visual_novel',
+    text: 'Вот полки с книгами, дорогими, редкими, разными, собранными с таким трудом и любовью, что потерять их не хотелось бы никому из-за какой-то протечки.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-08',
+  },
+  'scene-4-08': {
+    id: 'scene-4-08',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Если на крышу никак не попасть, то остается только..',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-09',
+  },
+  'scene-4-09': {
+    id: 'scene-4-09',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Точно, ведро! Подставлю прямо под стропило, до утра всяко хватит.',
+    sprites: protagonistSprite('idea', 'поймавший идею · слой спрайта'),
+    nextStepId: 'scene-4-10',
+  },
+  'scene-4-10': {
+    id: 'scene-4-10',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'И фонарик надо прихватить — на чердаке лампочка сто лет как перегорела, а с телефона светить неудобно, если руки заняты будут..',
+    sprites: protagonistSprite('idea', 'поймавший идею · слой спрайта'),
+    nextStepId: 'scene-4-pickup',
+  },
+  'scene-4-pickup': {
+    id: 'scene-4-pickup',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+  'scene-4-pickup-dialogue': {
+    id: 'scene-4-pickup-dialogue',
+    mode: 'visual_novel',
+    text: '',
+    sprites: [],
+  },
+
+  /* ===================== СЦЕНА 5: ЧЕРДАЧНАЯ ЛЕСТНИЦА ===================== */
+  'scene-5': {
+    id: 'scene-5',
+    mode: 'text_quest',
+    text: 'Вязель подхватил пластиковое ведро, зажал в другой лапе фонарик и полез наверх. На крутой лестнице стояла глухая темень: на чердак в этом доме поднимались от силы пару раз в год, так что лампочку тут никто и не менял. На полпути лапа зацепилась за какую-то брошенную ржавую железку. Вязель глухо чертыхнулся, едва не клюнув носом в деревянную ступеньку, удержал равновесие — и всё-таки толкнул чердачную дверцу.',
+    sprites: [],
   },
 };
 
@@ -365,10 +556,18 @@ export function resolveInitialActOneStep(sceneParam: string | null): ActOneStepI
       return 'scene-3-actions';
     case '3-1':
     case 'scene-3-1':
-      return 'scene-3-1';
+    case 'scene-3-1-01':
+      return 'scene-3-1-01';
     case '4':
     case 'scene-4':
-      return 'scene-4';
+    case 'scene-4-01':
+      return 'scene-4-01';
+    case '4-pickup':
+    case 'scene-4-pickup':
+      return 'scene-4-pickup';
+    case '5':
+    case 'scene-5':
+      return 'scene-5';
     default:
       return 'intro';
   }

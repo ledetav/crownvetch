@@ -29,6 +29,9 @@ ROUTES = [
     {"name": "act1_block3", "path": "/act-1?scene=2b"},
     {"name": "act1_vn", "path": "/act-1?scene=3"},
     {"name": "act1_actions", "path": "/act-1?scene=3-actions"},
+    {"name": "act1_scene31", "path": "/act-1?scene=3-1"},
+    {"name": "act1_scene4_pickup", "path": "/act-1?scene=4-pickup"},
+    {"name": "act1_scene5", "path": "/act-1?scene=5"},
     {"name": "game", "path": "/game"},
 ]
 
