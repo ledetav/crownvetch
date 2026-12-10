@@ -5,7 +5,7 @@
  * между сценами, поддерживает сходящиеся ветки (8.1 / 8.2 → 9) и автофокус
  * с автоматическим раскрытием сцены при переходе по якорной ссылке из таблицы готовности.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { BlogActFlowNode, BlogActId } from '../../types/project';
 import { formatActFlowForClipboard } from '../../utils/blogActClipboard';
 import { copyTextToClipboard } from '../../utils/clipboard';
@@ -36,6 +36,12 @@ function collectAllSceneIds(flow: BlogActFlowNode[]): string[] {
       for (const column of node.columns) {
         if (column.scene) {
           ids.push(column.scene.id);
+        }
+        // Учитываем последовательные дополнительные сцены внутри колонки ветки
+        if (column.followUpSteps) {
+          for (const step of column.followUpSteps) {
+            ids.push(step.scene.id);
+          }
         }
       }
     }
@@ -282,6 +288,37 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                                 onToggle={handleToggleScene}
                               />
                             )}
+
+                            {/* Дополнительные последовательные шаги (действие + сцена) внутри ветки */}
+                            {column.followUpSteps?.map((step) => (
+                              <Fragment key={step.scene.id}>
+                                <div
+                                  className="act-flow-connector act-flow-connector--compact"
+                                  aria-hidden="true"
+                                >
+                                  <span className="act-flow-connector__line" />
+                                  <span className="act-flow-connector__arrow" />
+                                </div>
+                                {step.beforeAction && (
+                                  <>
+                                    <BlogActActionBridge action={step.beforeAction} compact />
+                                    <div
+                                      className="act-flow-connector act-flow-connector--compact act-flow-connector--amber"
+                                      aria-hidden="true"
+                                    >
+                                      <span className="act-flow-connector__line" />
+                                      <span className="act-flow-connector__arrow" />
+                                    </div>
+                                  </>
+                                )}
+                                <BlogActSceneCard
+                                  scene={step.scene}
+                                  isExpanded={expandedIds.has(step.scene.id)}
+                                  isFocused={focusedSceneId === step.scene.id}
+                                  onToggle={handleToggleScene}
+                                />
+                              </Fragment>
+                            ))}
 
                             {column.afterAction && (
                               <>

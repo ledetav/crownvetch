@@ -1,7 +1,7 @@
 /**
  * Секция «Персонажи» внутри отдельной страницы «О блоге» (/tz/blog/characters).
  * Отображает заголовок «ПЕРСОНАЖИ» со световыми прострелами, верхнее внутреннее меню
- * четырёх героев (Лин Вэй (Вязель), Предок Вязеля, Лу Гуан, Чэн Сяоши) и внутри каждого —
+ * четырёх героев (Лин Вэй (Вязель), Предок Вязеля (Лин Сюань), Лу Гуан, Чэн Сяоши) и внутри каждого —
  * второе подменю («Спрайты» и «Дизайн и референсы») с поддержкой глубоких URL-якорей
  * (#vyazel, #vyazel-sprites, #vyazel-design и аналогично для остальных персонажей).
  */
@@ -197,7 +197,9 @@ export function BlogCharactersSection() {
                 <h3 id="blog-character-subtab-heading" className="blog-character-stub__heading">
                   {activeSubTab.heading}
                 </h3>
-                <p className="blog-character-stub__text">{activeSubTab.placeholder}</p>
+                {activeSubTab.placeholder && (
+                  <p className="blog-character-stub__text">{activeSubTab.placeholder}</p>
+                )}
               </article>
             )}
           </div>

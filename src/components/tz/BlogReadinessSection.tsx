@@ -30,6 +30,7 @@ export function BlogReadinessSection() {
         <BlogReadinessTable
           heading={readinessData.readinessHeading}
           note={readinessData.readinessNote}
+          allSectionsDeadlineDate={readinessData.allSectionsDeadlineDate}
           sections={readinessData.readinessSections}
         />
       </div>

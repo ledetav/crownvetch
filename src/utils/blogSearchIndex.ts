@@ -72,6 +72,12 @@ function extractScenesFromFlow(
         if (col.scene) {
           scenes.push(col.scene);
         }
+        // Добавляем последовательные сцены внутри колонки ветки (например, Сцена 9.3 после 9.2)
+        if (col.followUpSteps) {
+          for (const step of col.followUpSteps) {
+            scenes.push(step.scene);
+          }
+        }
       }
     }
   }
@@ -169,7 +175,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
     });
   }
 
-  // 3. Интерфейс и код (Часы, Оформление новеллы, Для кодера)
+  // 3. Интерфейс и код (памятка для кодера)
   for (const tab of interfaceData.tabs) {
     const blocksText = (tab.blocks ?? [])
       .map((b) => {
@@ -188,7 +194,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
       searchText: normalizeText(
         `Интерфейс код ui ${tab.label} ${tab.heading} ${tab.lead} ${tab.summary ?? ''} ${blocksText}`,
       ),
-      featured: tab.id === 'watch' || tab.id === 'code',
+      featured: tab.id === 'code',
     });
   }
 
