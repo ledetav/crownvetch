@@ -197,7 +197,9 @@ export function BlogCharactersSection() {
                 <h3 id="blog-character-subtab-heading" className="blog-character-stub__heading">
                   {activeSubTab.heading}
                 </h3>
-                <p className="blog-character-stub__text">{activeSubTab.placeholder}</p>
+                {activeSubTab.placeholder && (
+                  <p className="blog-character-stub__text">{activeSubTab.placeholder}</p>
+                )}
               </article>
             )}
           </div>
