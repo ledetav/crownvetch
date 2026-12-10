@@ -250,7 +250,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
       subtitle: act.comingSoon ? 'Скоро' : act.summary,
       to: `/tz/blog/acts${act.anchor}`,
       searchText: normalizeText(`${act.label} ${act.heading} ${act.summary} ${descriptionText}`),
-      featured: act.id === 'act-1' || act.id === 'act-2',
+      featured: !act.comingSoon,
     });
 
     const scenes = extractScenesFromFlow(act.flow);

@@ -22,7 +22,7 @@
         {
           "id": "general-vyazel-sprites",
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
-          "title": "Спрайты Вязеля: обычный, вздыхающий, задумчивый, поймавший идею, расстроенный, с тёплой усмешкой, испуганный",
+          "title": "Спрайты Вязеля (Лин Вэй): обычный, вздыхающий, задумчивый, поймавший идею, расстроенный, с тёплой усмешкой, испуганный",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -92,7 +92,7 @@
         {
           "id": "header-vyazel-sprite",
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
-          "title": "Спрайт Вязеля",
+          "title": "Спрайт Вязеля (Лин Вэй)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -306,7 +306,7 @@
         {
           "id": "act1-scene9-2-hands-diary-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
-          "title": "Сцена 9.2: Фон с лапами Вязеля, держащими раскрытый дневник (чистые страницы под текст)",
+          "title": "Сцена 9.2: Фон с лапами Вязеля, держащими раскрытый дневник (чистые страницы под текст; + PNG-оверлей кружки и ноутбука для Акта I; база переиспользуется в Акте III)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -489,9 +489,90 @@
       "deadlineDate": "2026-12-20",
       "works": [
         {
+          "id": "act3-scene1-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-1",
+          "title": "Сцена 1: Реплики (Вязель, Лу Гуан, голос Сяоши)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene2-mansard-1859-bg",
+          "tzUrl": "/tz/blog/acts#act-3-scene-2",
+          "title": "Сцена 2: Фон мансарды 1859 (оплывшие свечи, чертежи, чужие лапы с крышкой на объективе камеры)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene2-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-2",
+          "title": "Сцена 2: Реплики (смена POV 1859 ↔ 2026: Сяоши, Вязель, Лу Гуан)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene3-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: Реплики (Вязель и Лу Гуан; фиксация канала через чтение дневника)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene3-luguang-hands-overlay",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: PNG-оверлей рук Лу Гуана (поверх переиспользованного фона дневника из Акта I)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene3-hold-read-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: Интерактив #1 (удержание «Удерживать, чтобы вчитаться» 0% → 100% с размытием страниц дневника)",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-mansard-general-bg",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Общий фон мансарды 1859 (камера, ртутная баня над спиртовкой, окно, стопка писем, дневник)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Реплики (правило 12 часов, осмотр мансарды, пары фактов для дедукции)",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-deduction-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Интерактив #2 (доска сопоставления фактов — 3 наблюдения ↔ 3 фрагмента дневника)",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
           "id": "general-act-3-code",
           "tzUrl": "/tz/blog/acts#act-3",
-          "title": "Код Акта III",
+          "title": "Код Акта III (включая плашку игрового времени)",
           "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
