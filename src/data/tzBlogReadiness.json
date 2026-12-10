@@ -306,7 +306,7 @@
         {
           "id": "act1-scene9-2-hands-diary-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
-          "title": "Сцена 9.2: Фон с лапами Вязеля, держащими раскрытый дневник (чистые страницы под текст)",
+          "title": "Сцена 9.2: Фон с лапами Вязеля, держащими раскрытый дневник (чистые страницы под текст; + PNG-оверлей кружки и ноутбука для Акта I; база переиспользуется в Акте III)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -525,6 +525,24 @@
           "resultUrl": ""
         },
         {
+          "id": "act3-scene3-luguang-hands-overlay",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: PNG-оверлей рук Лу Гуана (поверх переиспользованного фона дневника из Акта I)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene3-hold-read-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: Интерактив #1 (удержание «Удерживать, чтобы вчитаться» 0% → 100% с размытием страниц дневника)",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
           "id": "act3-scene4-mansard-general-bg",
           "tzUrl": "/tz/blog/acts#act-3-scene-4",
           "title": "Сцена 4: Общий фон мансарды 1859 (камера, ртутная баня над спиртовкой, окно, стопка писем, дневник)",
@@ -554,7 +572,7 @@
         {
           "id": "general-act-3-code",
           "tzUrl": "/tz/blog/acts#act-3",
-          "title": "Код Акта III",
+          "title": "Код Акта III (включая плашку игрового времени)",
           "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
