@@ -96,7 +96,13 @@
       "tabs": {
         "sprites": {
           "label": "Спрайты",
-          "heading": "Спрайты — Предок Вязеля (Лин Сюань)"
+          "heading": "Спрайты — Предок Вязеля (Лин Сюань)",
+          "sprites": [
+            {
+              "id": "ancestor-sprite-thoughtful",
+              "title": "Задумчивый"
+            }
+          ]
         },
         "design": {
           "label": "Дизайн и референсы",
