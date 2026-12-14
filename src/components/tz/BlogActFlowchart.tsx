@@ -341,9 +341,12 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                               </div>
                             )}
 
-                            {isPassThrough && (
+                            {/* Гибкая вертикальная линия вытягивает короткую колонку до общей планки слияния */}
+                            {!column.loopsBack && (
                               <div
-                                className="act-flow-branch__passthrough-line"
+                                className={`act-flow-branch__exit-line ${
+                                  isPassThrough ? 'act-flow-branch__exit-line--passthrough' : ''
+                                }`}
                                 aria-hidden="true"
                               />
                             )}
@@ -381,7 +384,7 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                 <div
                   className={`act-flow-connector ${
                     node.kind === 'action' ? 'act-flow-connector--amber' : ''
-                  }`}
+                  } ${node.kind === 'branch' ? 'act-flow-connector--from-branch' : ''}`}
                   aria-hidden="true"
                 >
                   <span className="act-flow-connector__line" />

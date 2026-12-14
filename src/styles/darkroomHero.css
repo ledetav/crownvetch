@@ -2587,6 +2587,11 @@
   border-top-color: var(--accent-amber);
 }
 
+/* Стрелка сразу под слиянием ветки примыкает к горизонтальной перемычке без зазора */
+.act-flow-connector--from-branch {
+  padding-top: 0;
+}
+
 /* Узел сцены: компактная кнопка по центру схемы + отдельный текстовый блок под ней */
 .act-scene-node {
   width: 100%;
@@ -3048,12 +3053,27 @@
   align-items: stretch;
 }
 
-.act-flow-branch__passthrough-line {
+/* Вертикальный хвост-удлинитель до нижней планки слияния: выровнен по оси ::after рельсов до субпикселя */
+.act-flow-branch__exit-line {
+  position: relative;
   flex: 1 1 auto;
-  align-self: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.act-flow-branch__exit-line::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
   width: 1px;
-  min-height: 16px;
+  transform: translateX(-50%);
   background: rgba(59, 199, 214, 0.55);
+}
+
+.act-flow-branch__exit-line--passthrough {
+  min-height: 16px;
 }
 
 /* Двухколоночная рабочая область: таблица работ слева, 2 блока (дедлайн + прогресс) справа */
@@ -4483,7 +4503,7 @@
   }
 
   .act-flow-branch__rails,
-  .act-flow-branch__passthrough-line,
+  .act-flow-branch__exit-line,
   .act-flow-branch__return-track,
   .act-flow-branch__return-exit::before,
   .act-flow-branch__return-exit::after {
