@@ -485,7 +485,7 @@ export function ActOnePage() {
   }, [stepId, currentStep.nextStepId, pickedBucket, pickedFlashlight, goToStep, resetActFlags]);
 
   const advanceLabel =
-    stepId === 'scene-3-1-07'
+    stepId === 'scene-3-1-10'
       ? 'Вернуться к выбору'
       : stepId === 'scene-4-pickup-dialogue' && pickedBucket && pickedFlashlight
         ? 'На чердак'
