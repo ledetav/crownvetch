@@ -99,12 +99,20 @@
           "heading": "Спрайты — Предок Вязеля (Лин Сюань)",
           "sprites": [
             {
+              "id": "ancestor-sprite-neutral",
+              "title": "Обычный"
+            },
+            {
               "id": "ancestor-sprite-thoughtful",
               "title": "Задумчивый"
             },
             {
               "id": "ancestor-sprite-displeased",
               "title": "Недовольный"
+            },
+            {
+              "id": "ancestor-sprite-inspired",
+              "title": "Воодушевлённый"
             }
           ]
         },
