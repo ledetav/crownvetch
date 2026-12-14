@@ -1734,8 +1734,9 @@
   color: var(--text-secondary);
 }
 
-.act-attic-bucket-enter {
-  animation: gameStepFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+.act-attic-bucket-enter,
+.act-desk-unwrapped-enter {
+  animation: gameStepFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1747,6 +1748,7 @@
   .game-hold-btn,
   .game-item-showcase,
   .act-attic-bucket-enter,
+  .act-desk-unwrapped-enter,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {

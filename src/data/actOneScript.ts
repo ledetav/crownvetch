@@ -2,7 +2,7 @@
  * Сценарные шаги прототипа Акта I для маршрута /act-1.
  * Вынесены в отдельный модуль по принципу SRP, чтобы страница ActOnePage
  * отвечала только за состояние прохождения и рендер, а ассеты фонов/оверлеев,
- * тексты, спрайты и последовательность реплик Сцен 3, 3.1, 4 и 5 хранились изолированно.
+ * тексты, спрайты и последовательность реплик Сцен 3–8 и переходов к Сценам 9–10 хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem, GameWatchState } from '../types/game';
 
@@ -90,7 +90,25 @@ export type ActOneStepId =
   | 'scene-6-3-09'
   | 'scene-6-3-10'
   | 'scene-6-3-place-bucket'
-  | 'scene-7';
+  | 'scene-7-01'
+  | 'scene-7-02'
+  | 'scene-7-03'
+  | 'scene-7-04'
+  | 'scene-7-05'
+  | 'scene-7-unwrap'
+  | 'scene-8-01'
+  | 'scene-8-02'
+  | 'scene-8-03'
+  | 'scene-8-04'
+  | 'scene-8-05'
+  | 'scene-8-06'
+  | 'scene-8-07'
+  | 'scene-8-08'
+  | 'scene-8-09'
+  | 'scene-8-hub'
+  | 'scene-9-1'
+  | 'scene-9-2'
+  | 'scene-10';
 
 /** Описание одного шага сценария прототипа Акта I */
 export interface ActOneStep {
@@ -199,15 +217,18 @@ export const ACT_THREE_TIME_PRESETS: ActThreeTimePreset[] = [
 ];
 
 /**
- * Определяет, относится ли шаг к гостиной Сцен 3, 3.1, 4 или 7 (где используется фон гостиной).
+ * Определяет, относится ли шаг к гостиной (Сцены 3, 3.1, 4, вступление Сцены 7 и Сцена 10).
  * @param stepId Текущий идентификатор шага Акта I.
- * @returns true для всех шагов в гостиной.
+ * @returns true для всех шагов на фоне гостиной.
  */
 export function isLivingRoomSceneStep(stepId: ActOneStepId): boolean {
   return (
     stepId.startsWith('scene-3') ||
     stepId.startsWith('scene-4') ||
-    stepId === 'scene-7'
+    stepId === 'scene-7-01' ||
+    stepId === 'scene-7-02' ||
+    stepId === 'scene-7-03' ||
+    stepId === 'scene-10'
   );
 }
 
@@ -218,6 +239,22 @@ export function isLivingRoomSceneStep(stepId: ActOneStepId): boolean {
  */
 export function isAtticSceneStep(stepId: ActOneStepId): boolean {
   return stepId.startsWith('scene-6-');
+}
+
+/**
+ * Определяет, относится ли шаг к столу (вид сверху вниз) в Сценах 7, 8 и временных переходах 9.1 / 9.2.
+ * @param stepId Текущий идентификатор шага Акта I.
+ * @returns true для шагов со столом и оверлеями свёртка.
+ */
+export function isDeskSceneStep(stepId: ActOneStepId): boolean {
+  return (
+    stepId === 'scene-7-04' ||
+    stepId === 'scene-7-05' ||
+    stepId === 'scene-7-unwrap' ||
+    stepId.startsWith('scene-8-') ||
+    stepId === 'scene-9-1' ||
+    stepId === 'scene-9-2'
+  );
 }
 
 /**
@@ -243,13 +280,17 @@ export function isAtticBundleShownStep(stepId: ActOneStepId): boolean {
 /**
  * Определяет, вытерта ли уже лужа на текущем шаге (скрывает PNG-оверлей лужи начиная со Сцены 4).
  * @param stepId Текущий идентификатор шага Акта I.
- * @returns true для шагов Сцены 4 и Сцены 7.
+ * @returns true для шагов Сцены 4, Сцены 7 и Сцены 10.
  */
 export function isPuddleWipedStep(stepId: ActOneStepId): boolean {
-  return stepId.startsWith('scene-4') || stepId === 'scene-7';
+  return (
+    stepId.startsWith('scene-4') ||
+    stepId.startsWith('scene-7') ||
+    stepId === 'scene-10'
+  );
 }
 
-/** Последовательные шаги Акта I: пролог → блоки 1–3 → Сцена 3 → Сцена 3.1 (сурок) → Сцена 4 (уборка и подбор предметов) → Сцена 5 */
+/** Последовательные шаги Акта I: пролог → блоки 1–3 → Сцена 3 → 3.1 → 4 → 5 → 6.1–6.3 → 7 → 8 → переходы к 9.1 / 9.2–9.3 / 10 */
 export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
   intro: {
     id: 'intro',
@@ -906,14 +947,154 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     sprites: [],
   },
 
-  /* ===================== СЦЕНА 7: ВОЗВРАЩЕНИЕ В ГОСТИНУЮ СО СВЁРТКОМ ===================== */
-  'scene-7': {
-    id: 'scene-7',
+  /* ===================== СЦЕНА 7: ВОЗВРАЩЕНИЕ В ГОСТИНУЮ И СВЁРТОК НА СТОЛЕ ===================== */
+  'scene-7-01': {
+    id: 'scene-7-01',
+    mode: 'visual_novel',
+    text: 'Спустился Лин Вэй обратно по коварной лестнице — на этот раз куда осторожнее, заранее высматривая в тусклом луче фонарика ту самую ржавую железяку, о которую чуть не запнулся на подъёме. Плотно прикрыл за собой чердачную дверцу и облегчённо вздохнул, стоило босым ступням снова коснуться сухого, теплого пола гостиной.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-7-02',
+  },
+  'scene-7-02': {
+    id: 'scene-7-02',
+    mode: 'visual_novel',
+    text: 'С потолка больше не капало, о недавнем потопе напоминало лишь тёмное мокрое пятно, глубоко впитавшееся в старые половицы. Где-то наверху, сквозь деревянные перекрытия, донёсся едва слышный, приглушённый звон — очередная капля угодила точно в эмалированное дно. До утра ведро всяко выдержит.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-7-03',
+  },
+  'scene-7-03': {
+    id: 'scene-7-03',
+    mode: 'visual_novel',
+    text: 'Лин Вэй устало положил фонарик на его место на полке. Зевнул он и присел к столу, отодвинул подальше к краю ноутбук и чашку, чтобы ненароком не залить находку, бережно опустил увесистый свёрток на освободившуюся столешницу.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-7-04',
+  },
+  'scene-7-04': {
+    id: 'scene-7-04',
+    mode: 'visual_novel',
+    text: 'Вблизи, под ровным, жёлтым светом из соседней комнаты, грубая льняная холстина выглядела ещё старше, чем в чердачном полумраке. Ткань потемнела, обветшала и истлела от времени да сырости, расползаясь по сгибам на отдельные сухие нити. Поперёк свёрток был туго, наспех перетянут ворсистой бечёвкой — на простой узел, без единой печати сургучной.',
+    sprites: [],
+    nextStepId: 'scene-7-05',
+  },
+  'scene-7-05': {
+    id: 'scene-7-05',
     mode: 'visual_novel',
     speaker: PROTAGONIST_TITLE,
     italic: true,
-    text: 'Так… Ведро поставил, до утра точно хватит. А теперь посмотрим, что скрывалось под половицей. Холстина по краям совсем потемнела, отсырела и буквально расползается в лапах от времени, но переплёт внутри, кажется, уцелел.',
+    text: 'И кому же это принадлежало, что следовало так старательно упрятать?..',
     sprites: [],
+    nextStepId: 'scene-7-unwrap',
+  },
+  'scene-7-unwrap': {
+    id: 'scene-7-unwrap',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+
+  /* ===================== СЦЕНА 8: РАЗВЁРНУТЫЙ СВЁРТОК И ВЫБОР ПРЕДМЕТА ===================== */
+  'scene-8-01': {
+    id: 'scene-8-01',
+    mode: 'visual_novel',
+    text: 'Исхудавшая, подъеденная жуками бечёвка подалась с тихим, сухим треском, стоило лишь чуть потянуть за намертво затянутый узел. Ветхая льняная ткань нехотя разошлась в стороны, разваливаясь на складки да осыпая столешницу мелкой, въедливой серой пылью. Поднялась в жёлтый свет лампы едкая взвесь — тут же неприятно защекотало в носу.',
+    sprites: [],
+    nextStepId: 'scene-8-02',
+  },
+  'scene-8-02': {
+    id: 'scene-8-02',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Апчхи!',
+    sprites: [],
+    nextStepId: 'scene-8-03',
+  },
+  'scene-8-03': {
+    id: 'scene-8-03',
+    mode: 'visual_novel',
+    text: 'Проморгался Лин Вэй, наспех вытер лапой под носом да смахнул со стола серую труху — с пола потом, конечно, прибирать тоже придется, но хотя бы нос щекотать не будет — и замер, уставившись на находку.',
+    sprites: [],
+    nextStepId: 'scene-8-04',
+  },
+  'scene-8-04': {
+    id: 'scene-8-04',
+    mode: 'visual_novel',
+    text: 'В грубую холстину оказалось упрятано настоящее сокровище по меркам самого кота, бережно хранившее в себе наследие совсем другого века.',
+    sprites: [],
+    nextStepId: 'scene-8-05',
+  },
+  'scene-8-05': {
+    id: 'scene-8-05',
+    mode: 'visual_novel',
+    text: 'В самом центре лежал пухлый дневник в потрёпанном, выцветшем кожаном переплёте с оббитыми углами и потрескавшимся корешком; из-под обложки неровно выглядывали плотные, пожелтевшие по краям листы-вставки, густо исписанные поблёкшими от времени строчками.',
+    sprites: [],
+    nextStepId: 'scene-8-06',
+  },
+  'scene-8-06': {
+    id: 'scene-8-06',
+    mode: 'visual_novel',
+    text: 'А рядом, выскользнув из-под передней обложки, поблёскивала небольшая металлическая пластинка в потемневшей от времени рамке — невероятно старый снимок, поверхность которого затянуло мутной, тускло-серебристой дымкой и паутинкой мелких царапин. Под светом лампы окислившийся металл едва-едва ловил холодный отблеск, но разобрать на нём хоть что-то навскидку не выходило.',
+    sprites: [],
+    nextStepId: 'scene-8-07',
+  },
+  'scene-8-07': {
+    id: 'scene-8-07',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Ничего себе..',
+    sprites: [],
+    nextStepId: 'scene-8-08',
+  },
+  'scene-8-08': {
+    id: 'scene-8-08',
+    mode: 'visual_novel',
+    text: 'Невольно Лин Вэй подался вперёд, забыв разом и про курсовую, тюкавшую по голове последние часы, и про ливень за окном, и про надоедливый звон капель по ведру где-то над головой. Взгляд его нетерпеливо метался от потрёпанного корешка к тусклому серебру пластинки.',
+    sprites: [],
+    nextStepId: 'scene-8-09',
+  },
+  'scene-8-09': {
+    id: 'scene-8-09',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'С чего же начать?',
+    sprites: [],
+    nextStepId: 'scene-8-hub',
+  },
+  'scene-8-hub': {
+    id: 'scene-8-hub',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+
+  /* ===================== ПЕРЕХОДЫ ИЗ ХАБА СЦЕНЫ 8: СЦЕНЫ 9.1, 9.2–9.3 И 10 ===================== */
+  'scene-9-1': {
+    id: 'scene-9-1',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: '[Сцена 9.1 · Осмотр металлической пластинки и обучение дедукции — в разработке. Нажмите «Далее», чтобы отложить снимок.]',
+    sprites: [],
+  },
+  'scene-9-2': {
+    id: 'scene-9-2',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: '[Сцены 9.2 и 9.3 · Чтение дневника 1859 года и осмотр бланка телеграммы — в разработке. Нажмите «Далее», чтобы отложить дневник.]',
+    sprites: [],
+  },
+  'scene-10': {
+    id: 'scene-10',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: '[Сцена 10 · Оба предмета осмотрены, Лин Вэй решает поискать фотоателье для реставрации дагеротипа — в разработке.]',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
   },
 };
 
@@ -978,7 +1159,30 @@ export function resolveInitialActOneStep(sceneParam: string | null): ActOneStepI
       return 'scene-6-3-place-bucket';
     case '7':
     case 'scene-7':
-      return 'scene-7';
+    case 'scene-7-01':
+      return 'scene-7-01';
+    case '7-desk':
+    case 'scene-7-04':
+      return 'scene-7-04';
+    case '7-unwrap':
+    case 'scene-7-unwrap':
+      return 'scene-7-unwrap';
+    case '8':
+    case 'scene-8':
+    case 'scene-8-01':
+      return 'scene-8-01';
+    case '8-hub':
+    case 'scene-8-hub':
+      return 'scene-8-hub';
+    case '9-1':
+    case 'scene-9-1':
+      return 'scene-9-1';
+    case '9-2':
+    case 'scene-9-2':
+      return 'scene-9-2';
+    case '10':
+    case 'scene-10':
+      return 'scene-10';
     default:
       return 'intro';
   }

@@ -9,7 +9,9 @@
  * - Сцену 5 (подъём по чердачной лестнице);
  * - Сцену 6.1 (чердак, удержание клавиши E или тапа по сундуку для сдвига сундука);
  * - Сцену 6.2 (подсвеченная приподнятая половица, клик достаёт свёрток и показывает предмет на экране);
- * - Сцену 6.3 (осмотр свёртка, удержание клавиши E или долгий тап на кнопку установки ведра) → Сцена 7.
+ * - Сцену 6.3 (осмотр свёртка, удержание клавиши E или долгий тап на кнопку установки ведра) → Сцена 7;
+ * - Сцену 7 (возвращение в гостиную, переход на стол со свёртком, удержание E / тапа для разворачивания холстины) → Сцена 8;
+ * - Сцену 8 (описание дневника и дагеротипа, хаб с кнопками под двумя предметами → Сцены 9.1 / 9.2–9.3 → Сцена 10).
  * Также предоставляет сворачиваемую панель «Стенд · Акт I» для быстрой проверки сцен,
  * фильтра эпохи 1859 и превью HUD-плашки времени Акта III.
  */
@@ -18,6 +20,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ActOneAtticBackdrop } from '../components/game/ActOneAtticBackdrop';
 import { ActOneAtticStairsBackdrop } from '../components/game/ActOneAtticStairsBackdrop';
 import { ActOneBundleShowcase } from '../components/game/ActOneBundleShowcase';
+import { ActOneDeskBackdrop } from '../components/game/ActOneDeskBackdrop';
 import { GameHoldAction } from '../components/game/GameHoldAction';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
@@ -30,6 +33,7 @@ import {
   ACT_THREE_TIME_PRESETS,
   isAtticBundleShownStep,
   isAtticSceneStep,
+  isDeskSceneStep,
   isLivingRoomSceneStep,
   isPuddleWipedStep,
   resolveInitialActOneStep,
@@ -65,6 +69,10 @@ export function ActOnePage() {
   const [chestMoveProgress, setChestMoveProgress] = useState(0);
   const [chestTransitionDone, setChestTransitionDone] = useState(false);
   const [bucketTransitionDone, setBucketTransitionDone] = useState(false);
+  const [unwrapProgress, setUnwrapProgress] = useState(0);
+  const [unwrapTransitionDone, setUnwrapTransitionDone] = useState(false);
+  const [seenPhoto, setSeenPhoto] = useState(false);
+  const [seenDiary, setSeenDiary] = useState(false);
   const transitionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
@@ -110,6 +118,7 @@ export function ActOnePage() {
   const currentStep = ACT_ONE_STEPS[stepId];
   const isLivingRoom = isLivingRoomSceneStep(stepId);
   const isAttic = isAtticSceneStep(stepId);
+  const isDesk = isDeskSceneStep(stepId);
   const isPuddleWiped = isPuddleWipedStep(stepId);
   const isPickupPhase = stepId === 'scene-4-pickup';
   const isScene3Sequence =
@@ -124,14 +133,21 @@ export function ActOnePage() {
   const isScene61Dialogue = stepId.startsWith('scene-6-1-') && stepId !== 'scene-6-1-move-chest';
   const isScene62Dialogue = stepId.startsWith('scene-6-2-') && stepId !== 'scene-6-2-take-bundle';
   const isScene63Dialogue = stepId.startsWith('scene-6-3-') && stepId !== 'scene-6-3-place-bucket';
+  const isScene7Dialogue = stepId.startsWith('scene-7-') && stepId !== 'scene-7-unwrap';
+  const isScene8Dialogue = stepId.startsWith('scene-8-') && stepId !== 'scene-8-hub';
 
-  // Производные состояния оверлеев чердака для Сцен 6.1–6.3
+  // Производные состояния оверлеев чердака (Сцены 6.1–6.3) и стола (Сцены 7–8)
   const isAtticChestMoved =
     stepId.startsWith('scene-6-2') ||
     stepId.startsWith('scene-6-3') ||
     (stepId === 'scene-6-1-move-chest' && chestTransitionDone);
   const isAtticBundleInCache = stepId.startsWith('scene-6-2');
   const isAtticBucketPlaced = stepId === 'scene-6-3-place-bucket' && bucketTransitionDone;
+  const isDeskBundleUnwrapped =
+    stepId.startsWith('scene-8-') ||
+    stepId === 'scene-9-1' ||
+    stepId === 'scene-9-2' ||
+    (stepId === 'scene-7-unwrap' && unwrapTransitionDone);
 
   // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
   const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
@@ -173,6 +189,8 @@ export function ActOnePage() {
       setChestMoveProgress(0);
       setChestTransitionDone(false);
       setBucketTransitionDone(false);
+      setUnwrapProgress(0);
+      setUnwrapTransitionDone(false);
 
       if (!nextStep.text.trim()) {
         return;
@@ -188,7 +206,7 @@ export function ActOnePage() {
     [appendLogEntry, clearTransitionTimer],
   );
 
-  /** Сбрасывает интерактивные флаги Акта I (сурок, ведро, фонарик) при новом проходе */
+  /** Сбрасывает интерактивные флаги Акта I (сурок, ведро, фонарик, осмотр находок) при новом проходе */
   const resetActFlags = useCallback(() => {
     clearTransitionTimer();
     setCheckedMarmot(false);
@@ -198,6 +216,10 @@ export function ActOnePage() {
     setChestMoveProgress(0);
     setChestTransitionDone(false);
     setBucketTransitionDone(false);
+    setUnwrapProgress(0);
+    setUnwrapTransitionDone(false);
+    setSeenPhoto(false);
+    setSeenDiary(false);
   }, [clearTransitionTimer]);
 
   /** Обрабатывает взятие ведра в Сцене 4: скрывает оверлей и показывает нужный вариант текста */
@@ -254,8 +276,19 @@ export function ActOnePage() {
     setBucketTransitionDone(true);
     transitionTimerRef.current = window.setTimeout(() => {
       transitionTimerRef.current = null;
-      goToStep('scene-7');
+      goToStep('scene-7-01');
     }, 760);
+  }, [clearTransitionTimer, goToStep]);
+
+  /** Разворачивает холстину свёртка на столе в Сцене 7 и после короткого отклика переходит к Сцене 8 */
+  const handleUnwrapBundleComplete = useCallback(() => {
+    clearTransitionTimer();
+    setUnwrapTransitionDone(true);
+    setUnwrapProgress(1);
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null;
+      goToStep('scene-8-01');
+    }, 560);
   }, [clearTransitionTimer, goToStep]);
 
   // Дублируем клик по приподнятой половице в Сцене 6.2 физическими клавишами E / Space (по ТЗ)
@@ -281,9 +314,9 @@ export function ActOnePage() {
     };
   }, [stepId, handleTakeBundle]);
 
-  // Фон: гостиная (Сцены 3–4, 7), SVG-заготовка лестницы (Сцена 5), SVG-чердак с оверлеями (Сцена 6), временный арт (блоки 1–3)
+  // Фон: гостиная (Сцены 3–4, вступление 7, 10), лестница (Сцена 5), чердак (Сцена 6), стол со свёртком (Сцены 7–8)
   const backgroundSrc =
-    stepId === 'scene-5' || isAttic
+    stepId === 'scene-5' || isAttic || isDesk
       ? undefined
       : resolveAssetUrl(isLivingRoom ? ACT_ONE_LIVING_ROOM_BG : ACT_ONE_INTRO_BG);
 
@@ -299,6 +332,14 @@ export function ActOnePage() {
         bundleInCache={isAtticBundleInCache}
         bucketPlaced={isAtticBucketPlaced}
       />
+    ) : isDesk ? (
+      <ActOneDeskBackdrop
+        unwrapped={isDeskBundleUnwrapped}
+        highlightBundle={stepId === 'scene-7-unwrap' && !unwrapTransitionDone}
+        unwrapProgress={stepId === 'scene-7-unwrap' ? unwrapProgress : 0}
+        highlightDiary={stepId === 'scene-8-hub' && !seenDiary}
+        highlightPhoto={stepId === 'scene-8-hub' && !seenPhoto}
+      />
     ) : undefined;
 
   // Мемоизируем массив PNG-оверлеев гостиной, чтобы ссылка оставалась стабильной во время диалогов
@@ -307,8 +348,9 @@ export function ActOnePage() {
       return [];
     }
 
-    // В Сцене 7 ведро уже на чердаке, а фонарик унесён с полки — скрываем все оверлеи гостиной
-    const isScene7 = stepId === 'scene-7';
+    // После возвращения с чердака ведро остаётся наверху; фонарик возвращается на полку в scene-7-03 и далее
+    const isAfterAtticReturn = stepId.startsWith('scene-7') || stepId === 'scene-10';
+    const isFlashlightReturnedToShelf = stepId === 'scene-7-03' || stepId === 'scene-10';
 
     return [
       {
@@ -321,20 +363,20 @@ export function ActOnePage() {
         id: 'overlay-flashlight',
         src: resolveAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight),
         alt: 'Фонарик на полке справа',
-        visible: !pickedFlashlight && !isScene7,
+        visible: isAfterAtticReturn ? isFlashlightReturnedToShelf : !pickedFlashlight,
         highlighted: isPickupPhase && !pickedFlashlight,
       },
       {
         id: 'overlay-bucket',
         src: resolveAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.bucket),
         alt: 'Ведро за клеткой сурка',
-        visible: !pickedBucket && !isScene7,
+        visible: !pickedBucket && !isAfterAtticReturn,
         highlighted: isPickupPhase && !pickedBucket,
       },
     ];
   }, [isLivingRoom, stepId, isPuddleWiped, pickedFlashlight, pickedBucket, isPickupPhase]);
 
-  // Два действия поверх гостиной при скрытом диалоговом окне: под клеткой с сурком (→ 3.1) и над столом (→ 4)
+  // Позиционируемые кнопки действий поверх сцены при скрытом диалоговом окне (Сцена 3 и хаб Сцены 8)
   const sceneActions: GameSceneAction[] =
     stepId === 'scene-3-actions'
       ? [
@@ -364,7 +406,38 @@ export function ActOnePage() {
             },
           },
         ]
-      : [];
+      : stepId === 'scene-8-hub'
+        ? [
+            ...(seenDiary
+              ? []
+              : [
+                  {
+                    id: 'action-inspect-diary',
+                    label: 'Осмотреть дневник',
+                    x: 38.5,
+                    y: 78,
+                    onSelect: () => {
+                      setSeenDiary(true);
+                      goToStep('scene-9-2');
+                    },
+                  },
+                ]),
+            ...(seenPhoto
+              ? []
+              : [
+                  {
+                    id: 'action-inspect-photo',
+                    label: 'Осмотреть фотографию',
+                    x: 63.5,
+                    y: 78,
+                    onSelect: () => {
+                      setSeenPhoto(true);
+                      goToStep('scene-9-1');
+                    },
+                  },
+                ]),
+          ]
+        : [];
 
   // Кликабельные зоны без рамок: ведро и фонарик (Сцена 4) и приподнятая половица на чердаке (Сцена 6.2)
   const hotspots = useMemo<GameHotspot[]>(() => {
@@ -420,7 +493,7 @@ export function ActOnePage() {
     handleTakeBundle,
   ]);
 
-  // Дополнительный интерактивный оверлей поверх сцены: удержание клавиши E / тапа (6.1, 6.3) или карточка свёртка (6.3)
+  // Дополнительный интерактивный оверлей поверх сцены: удержание E / тапа (6.1, 6.3, 7) или карточка свёртка (6.3)
   const stageOverlaySlot: ReactNode =
     stepId === 'scene-6-1-move-chest' ? (
       <GameHoldAction
@@ -452,6 +525,25 @@ export function ActOnePage() {
         disabled={bucketTransitionDone}
         onComplete={handlePlaceBucketComplete}
       />
+    ) : stepId === 'scene-7-unwrap' ? (
+      <GameHoldAction
+        key="hold-unwrap-bundle"
+        label="Развернуть свёрток"
+        hint="Удерживайте E или зажмите свёрток"
+        x={50}
+        y={84}
+        durationMs={1100}
+        disabled={unwrapTransitionDone}
+        targetZone={{
+          x: 33,
+          y: 26,
+          width: 34,
+          height: 45,
+          ariaLabel: 'Зажать и развернуть свёрток на столе',
+        }}
+        onProgressChange={setUnwrapProgress}
+        onComplete={handleUnwrapBundleComplete}
+      />
     ) : isAtticBundleShownStep(stepId) ? (
       <ActOneBundleShowcase />
     ) : undefined;
@@ -469,12 +561,23 @@ export function ActOnePage() {
       };
     }
 
+    if (stepId === 'scene-9-1' || stepId === 'scene-9-2') {
+      return () => {
+        // После осмотра обоих предметов (фотографии и дневника) переходим на Сцену 10; иначе возвращаемся к столу
+        if (seenPhoto && seenDiary) {
+          goToStep('scene-10');
+        } else {
+          goToStep('scene-8-hub');
+        }
+      };
+    }
+
     if (currentStep.nextStepId) {
       const nextId = currentStep.nextStepId;
       return () => goToStep(nextId);
     }
 
-    if (stepId === 'scene-7') {
+    if (stepId === 'scene-10') {
       return () => {
         resetActFlags();
         goToStep('intro');
@@ -482,16 +585,29 @@ export function ActOnePage() {
     }
 
     return undefined;
-  }, [stepId, currentStep.nextStepId, pickedBucket, pickedFlashlight, goToStep, resetActFlags]);
+  }, [
+    stepId,
+    currentStep.nextStepId,
+    pickedBucket,
+    pickedFlashlight,
+    seenPhoto,
+    seenDiary,
+    goToStep,
+    resetActFlags,
+  ]);
 
   const advanceLabel =
     stepId === 'scene-3-1-10'
       ? 'Вернуться к выбору'
       : stepId === 'scene-4-pickup-dialogue' && pickedBucket && pickedFlashlight
         ? 'На чердак'
-        : stepId === 'scene-7'
-          ? 'Сначала'
-          : 'Далее';
+        : stepId === 'scene-9-1' || stepId === 'scene-9-2'
+          ? seenPhoto && seenDiary
+            ? 'К Сцене 10'
+            : 'Вернуться к столу'
+          : stepId === 'scene-10'
+            ? 'Сначала'
+            : 'Далее';
 
   const activeText = stepId === 'scene-4-pickup-dialogue' ? pickupDialogueText : currentStep.text;
 
@@ -659,10 +775,43 @@ export function ActOnePage() {
               </button>
               <button
                 type="button"
-                className={`act-sandbox-btn ${stepId === 'scene-7' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-7')}
+                className={`act-sandbox-btn ${isScene7Dialogue ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('scene-7-01')}
               >
                 Сц. 7
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-7-unwrap' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => goToStep('scene-7-unwrap')}
+              >
+                7 · Свёрток
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isScene8Dialogue ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => {
+                  setSeenPhoto(false);
+                  setSeenDiary(false);
+                  goToStep('scene-8-01');
+                }}
+              >
+                Сц. 8
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-8-hub' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => {
+                  setSeenPhoto(false);
+                  setSeenDiary(false);
+                  goToStep('scene-8-hub');
+                }}
+              >
+                8 · Хаб
               </button>
             </div>
           </div>
@@ -721,7 +870,9 @@ export function ActOnePage() {
       ? 'Чердачная лестница'
       : isAttic
         ? 'Чердак дома Лин Вэя'
-        : 'Гостиная дома Лин Вэя';
+        : isDesk
+          ? 'Стол со свёртком в доме Лин Вэя'
+          : 'Гостиная дома Лин Вэя';
 
   return (
     <GameStage
