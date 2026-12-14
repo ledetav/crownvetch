@@ -1,9 +1,9 @@
 /**
  * Карточка отдельной сцены-разворота в сценарной схеме раздела «О блоге → Акты».
  * Отрисовывает компактную кнопку с названием «Сцена Номер», бейджем формата
- * («Текстовый блок» или «Визуальная новелла») и отметкой времени на часах,
- * а при раскрытии — панель со структурированными полями Катсцена/Фон,
- * Текстовый блок/Мысли, Спрайты и Часы.
+ * («Текстовый блок» или «Визуальная новелла»), необязательным бейджем интерактива
+ * и отметкой времени на часах, а при раскрытии — панель со структурированными полями
+ * Катсцена/Фон, Текстовый блок/Мысли, Интерактив, Спрайты и Часы.
  */
 import { Clock } from 'lucide-react';
 import type { BlogActScene, BlogActSceneMode } from '../../types/project';
@@ -69,6 +69,11 @@ export function BlogActSceneCard({
         <span className={`act-scene-card__mode act-scene-card__mode--${scene.mode}`}>
           {formatSceneModeLabel(scene.mode)}
         </span>
+        {scene.interactiveTag && (
+          <span className="act-scene-card__mode act-scene-card__mode--interactive">
+            + {scene.interactiveTag}
+          </span>
+        )}
         {scene.clock && (
           <span className="act-scene-card__clock" title="Время на часах">
             <Clock size={11} aria-hidden="true" />

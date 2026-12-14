@@ -2677,6 +2677,12 @@
   color: var(--accent-amber);
 }
 
+.act-scene-card__mode--interactive {
+  background: rgba(125, 206, 160, 0.1);
+  border-color: rgba(125, 206, 160, 0.44);
+  color: #9be0b8;
+}
+
 .act-scene-card__clock {
   display: inline-flex;
   align-items: center;
@@ -2762,6 +2768,12 @@
   border-left: 2px solid rgba(234, 226, 208, 0.44);
 }
 
+.act-scene-block--interactive {
+  background: rgba(125, 206, 160, 0.06);
+  border-color: rgba(125, 206, 160, 0.24);
+  border-left: 2px solid #7dcea0;
+}
+
 .act-scene-block--sprites {
   background: rgba(232, 190, 103, 0.06);
   border-color: rgba(232, 190, 103, 0.22);
@@ -2788,6 +2800,10 @@
 
 .act-scene-block--narrative .act-scene-block__label {
   color: rgba(234, 226, 208, 0.72);
+}
+
+.act-scene-block--interactive .act-scene-block__label {
+  color: #9be0b8;
 }
 
 .act-scene-block--sprites .act-scene-block__label {
