@@ -34,6 +34,7 @@ import type {
   GameSpriteItem,
 } from '../../types/game';
 import { GameDialogueBox } from './GameDialogueBox';
+import { parseInlineItalicSegments } from '../../utils/gameInlineText';
 
 /** Ссылки в заглушке поворота экрана на маршруте игры (ведут на вертикально-адаптивные разделы) */
 const GAME_ROTATE_LINKS: RotateDeviceLinkItem[] = [
@@ -522,16 +523,25 @@ export function GameStage({
                                 </div>
                               )}
                               <div className="game-log-item__paragraphs">
-                                {entryParagraphs.map((paragraph, paragraphIndex) => (
-                                  <p
-                                    key={paragraphIndex}
-                                    className={`game-log-item__text ${
-                                      entry.italic ? 'game-log-item__text--italic' : ''
-                                    }`}
-                                  >
-                                    {paragraph}
-                                  </p>
-                                ))}
+                                {entryParagraphs.map((paragraph, paragraphIndex) => {
+                                  const inlineSegments = parseInlineItalicSegments(paragraph);
+                                  return (
+                                    <p
+                                      key={paragraphIndex}
+                                      className={`game-log-item__text ${
+                                        entry.italic ? 'game-log-item__text--italic' : ''
+                                      }`}
+                                    >
+                                      {inlineSegments.map((segment, segmentIndex) =>
+                                        segment.italic ? (
+                                          <em key={segmentIndex}>{segment.text}</em>
+                                        ) : (
+                                          <span key={segmentIndex}>{segment.text}</span>
+                                        ),
+                                      )}
+                                    </p>
+                                  );
+                                })}
                               </div>
                             </article>
                           );

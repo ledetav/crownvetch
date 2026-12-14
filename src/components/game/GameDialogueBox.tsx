@@ -10,11 +10,15 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  sliceParagraphsByCount,
   splitTextParagraphs,
   useTypewriterText,
 } from '../../hooks/useTypewriterText';
 import type { GameChoice, GameSceneMode } from '../../types/game';
+import {
+  joinInlineSegmentsText,
+  parseInlineItalicSegments,
+  sliceParsedParagraphsByCount,
+} from '../../utils/gameInlineText';
 
 /** Задержка появления напоминалки «Нажмите Пробел» в первой полноэкранной сцене после завершения печати (мс) */
 const FULLSCREEN_PROMPT_DELAY_MS = 2600;
@@ -66,17 +70,24 @@ export function GameDialogueBox({
   const hasChoices = choices.length > 0;
   const canAdvance = Boolean(onAdvance) && !hasChoices;
 
-  // Разбиваем текст на абзацы один раз при смене реплики и запускаем потоковое появление с поддержкой паузы
-  const paragraphs = useMemo(() => splitTextParagraphs(text), [text]);
+  // Разбиваем текст на абзацы с поддержкой встроенного курсива (*фрагмент*) и запускаем потоковую печать
+  const parsedParagraphs = useMemo(
+    () => splitTextParagraphs(text).map(parseInlineItalicSegments),
+    [text],
+  );
+  const plainParagraphs = useMemo(
+    () => parsedParagraphs.map(joinInlineSegmentsText),
+    [parsedParagraphs],
+  );
   const charsPerSecond = mode === 'visual_novel' ? 52 : 74;
   const { visibleCount, isTyping, revealAll } = useTypewriterText(
-    paragraphs,
+    plainParagraphs,
     charsPerSecond,
     paused,
   );
-  const slices = useMemo(
-    () => sliceParagraphsByCount(paragraphs, visibleCount),
-    [paragraphs, visibleCount],
+  const streamedParagraphs = useMemo(
+    () => sliceParsedParagraphsByCount(parsedParagraphs, visibleCount),
+    [parsedParagraphs, visibleCount],
   );
 
   // В первой полноэкранной сцене напоминалка про Пробел появляется не сразу, а спустя пару секунд после печати
@@ -167,18 +178,26 @@ export function GameDialogueBox({
 
   /**
    * Рендерит абзацы со стабильной геометрией: скрытый хвост занимает финальное место через visibility: hidden,
-   * благодаря чему слова не прыгают со строки на строку в процессе стриминговой печати.
+   * а встроенные курсивные фрагменты (*...*) оборачиваются в <em> в обеих частях строки.
    * @param className CSS-класс тега абзаца для текущего режима.
    */
   const renderStreamedParagraphs = (className: string) =>
-    slices.map((slice, index) => (
-      <p key={index} className={className}>
-        <span>{slice.visible}</span>
-        {slice.hidden && (
-          <span className="game-typewriter-hidden" aria-hidden="true">
-            {slice.hidden}
-          </span>
-        )}
+    streamedParagraphs.map((segments, paragraphIndex) => (
+      <p key={paragraphIndex} className={className}>
+        {segments.map((segment, segmentIndex) => {
+          const hiddenClass = segment.visible ? undefined : 'game-typewriter-hidden';
+          const hiddenAria = segment.visible ? undefined : true;
+
+          return segment.italic ? (
+            <em key={segmentIndex} className={hiddenClass} aria-hidden={hiddenAria}>
+              {segment.text}
+            </em>
+          ) : (
+            <span key={segmentIndex} className={hiddenClass} aria-hidden={hiddenAria}>
+              {segment.text}
+            </span>
+          );
+        })}
       </p>
     ));
 
