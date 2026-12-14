@@ -24,10 +24,13 @@ function extractSceneNumber(title: string): string {
 /**
  * Возвращает строковую метку формата сцены в квадратных скобках для текстового экспорта.
  * @param mode Системный код формата сцены.
- * @returns Строка «[текстовый блок]» или «[визуальная новелла]».
+ * @param interactiveTag Необязательная дополнительная пометка интерактива (например, «Обучение дедукции»).
+ * @returns Строка вида «[текстовый блок]», «[визуальная новелла]» или «[визуальная новелла + обучение дедукции]».
  */
-function formatSceneModeTag(mode: BlogActSceneMode): string {
-  return mode === 'text_quest' ? '[текстовый блок]' : '[визуальная новелла]';
+function formatSceneModeTag(mode: BlogActSceneMode, interactiveTag?: string): string {
+  const baseLabel = mode === 'text_quest' ? 'текстовый блок' : 'визуальная новелла';
+  const cleanedTag = interactiveTag?.trim();
+  return cleanedTag ? `[${baseLabel} + ${cleanedTag.toLowerCase()}]` : `[${baseLabel}]`;
 }
 
 /**
@@ -117,7 +120,7 @@ function formatActionLine(action: BlogActActionBridge, nextTarget: string | null
  */
 function formatSceneEntry(scene: BlogActScene, actionLines: string[]): string {
   const sceneNumber = extractSceneNumber(scene.title);
-  const headerLine = `${sceneNumber}. ${formatSceneModeTag(scene.mode)}`;
+  const headerLine = `${sceneNumber}. ${formatSceneModeTag(scene.mode, scene.interactiveTag)}`;
 
   // Для текстовых блоков поле спрайтов не включаем (согласовано с BlogActSceneCard)
   const visibleBlocks =
