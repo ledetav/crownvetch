@@ -279,7 +279,7 @@
         {
           "id": "act1-scene9-1-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
-          "title": "Сцена 9.1: Мысли Вязеля",
+          "title": "Сцена 9.1: Мысли Вязеля (до и после дедукции) и тексты узлов обучения дедукции",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -290,6 +290,15 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
           "title": "Сцена 9.1: Фон с лапами Вязеля, держащими дагеротип",
           "tag": "art",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene9-1-deduction-code",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
+          "title": "Сцена 9.1: Интерактив (обучение механике дедукции для Акта III — осмысление и сопоставление узлов)",
+          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
