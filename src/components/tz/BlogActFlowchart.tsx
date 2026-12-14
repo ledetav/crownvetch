@@ -118,16 +118,6 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
     });
   };
 
-  /** Разворачивает все сцены текущего акта одновременно */
-  const handleExpandAll = () => {
-    setExpandedIds(new Set(allSceneIds));
-  };
-
-  /** Сворачивает все сцены текущего акта */
-  const handleCollapseAll = () => {
-    setExpandedIds(new Set());
-  };
-
   /** Копирует сценарий всех сцен акта в структурированном текстовом формате в буфер обмена */
   const handleCopyScenario = async () => {
     const formattedScenario = formatActFlowForClipboard(flow);
@@ -143,7 +133,6 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
 
   const expandedCount = expandedIds.size;
   const totalCount = allSceneIds.length;
-  const allExpanded = totalCount > 0 && expandedCount === totalCount;
 
   return (
     <div className="act-flowchart">
@@ -162,22 +151,6 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
             onClick={() => void handleCopyScenario()}
           >
             {isScenarioCopied ? 'Скопировано ✓' : 'Скопировать сценарий'}
-          </button>
-          <button
-            type="button"
-            className="act-flowchart__ctrl-btn"
-            disabled={allExpanded}
-            onClick={handleExpandAll}
-          >
-            Развернуть все
-          </button>
-          <button
-            type="button"
-            className="act-flowchart__ctrl-btn"
-            disabled={expandedCount === 0}
-            onClick={handleCollapseAll}
-          >
-            Свернуть все
           </button>
         </div>
       </div>
@@ -341,9 +314,12 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                               </div>
                             )}
 
-                            {isPassThrough && (
+                            {/* Гибкая вертикальная линия вытягивает короткую колонку до общей планки слияния */}
+                            {!column.loopsBack && (
                               <div
-                                className="act-flow-branch__passthrough-line"
+                                className={`act-flow-branch__exit-line ${
+                                  isPassThrough ? 'act-flow-branch__exit-line--passthrough' : ''
+                                }`}
                                 aria-hidden="true"
                               />
                             )}
@@ -381,7 +357,7 @@ export function BlogActFlowchart({ actId, flow, focusedSceneId = null }: BlogAct
                 <div
                   className={`act-flow-connector ${
                     node.kind === 'action' ? 'act-flow-connector--amber' : ''
-                  }`}
+                  } ${node.kind === 'branch' ? 'act-flow-connector--from-branch' : ''}`}
                   aria-hidden="true"
                 >
                   <span className="act-flow-connector__line" />
