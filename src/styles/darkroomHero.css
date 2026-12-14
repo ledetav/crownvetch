@@ -2048,6 +2048,12 @@
   gap: 14px;
 }
 
+/* Компактная строка кнопки копирования описания без лишней рамки счётчика частей */
+.blog-act-description__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .blog-act-description {
   margin: 0;
   padding: 0;
