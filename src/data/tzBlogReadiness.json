@@ -259,9 +259,18 @@
           "resultUrl": ""
         },
         {
-          "id": "act1-scene7-table-bundle-bg",
+          "id": "act1-scene7-8-table-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-7",
-          "title": "Сцена 7: Фон стола со свёртком (вид сверху вниз)",
+          "title": "Сцены 7–8: Фон стола (вид сверху вниз)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene7-8-table-bundle-overlays",
+          "tzUrl": "/tz/blog/acts#act-1-scene-8",
+          "title": "Сцены 7–8: PNG-оверлеи свёртка на столе (свёрнутый свёрток и развёрнутый свёрток с дневником и дагеротипом)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -272,15 +281,6 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-8",
           "title": "Сцена 8: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
-          "id": "act1-scene8-table-diary-photo-bg",
-          "tzUrl": "/tz/blog/acts#act-1-scene-8",
-          "title": "Сцена 8: Фон стола с дневником и дагеротипом на ткани (вид сверху вниз)",
-          "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
