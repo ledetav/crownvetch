@@ -1,7 +1,7 @@
 /**
- * Универсальный контрол удержания действия (клавиша E или длительное зажатие указателя/тапа)
+ * Универсальный контрол удержания действия (клавиши E / Пробел или длительное зажатие указателя/тапа)
  * для физических действий Акта I (сдвиг тяжёлого сундука в Сцене 6.1, установка ведра в Сцене 6.3).
- * Поддерживает работу по физической клавише KeyE независимо от раскладки (RU/EN) и сенсорное удержание.
+ * Поддерживает работу по физическим клавишам KeyE / Space независимо от раскладки (RU/EN) и сенсорное удержание.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -141,14 +141,19 @@ export function GameHoldAction({
     ensureLoop();
   }, [ensureLoop]);
 
-  // Физическое удержание клавиши KeyE (работает одинаково в RU и EN раскладках)
+  // Физическое удержание клавиш KeyE / Space (работает одинаково в RU и EN раскладках)
   useEffect(() => {
     if (disabled) {
       return undefined;
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'KeyE' || event.metaKey || event.ctrlKey || event.altKey) {
+      if (
+        (event.code !== 'KeyE' && event.code !== 'Space') ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
         return;
       }
       const target = event.target as HTMLElement | null;
@@ -167,7 +172,7 @@ export function GameHoldAction({
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.code !== 'KeyE') {
+      if (event.code !== 'KeyE' && event.code !== 'Space') {
         return;
       }
       event.preventDefault();
