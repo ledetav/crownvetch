@@ -101,6 +101,10 @@
             {
               "id": "ancestor-sprite-thoughtful",
               "title": "Задумчивый"
+            },
+            {
+              "id": "ancestor-sprite-displeased",
+              "title": "Недовольный"
             }
           ]
         },
