@@ -322,6 +322,15 @@
           "resultUrl": ""
         },
         {
+          "id": "act1-scene9-2-diary-code",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
+          "title": "Сцена 9.2: Интерактив — читалка дневника",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
           "id": "act1-scene9-3-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-3",
           "title": "Сцена 9.3: Мысли Вязеля",
@@ -371,6 +380,15 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Фон экрана ноутбука",
           "tag": "art",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene11-browser-code",
+          "tzUrl": "/tz/blog/acts#act-1-scene-11",
+          "title": "Сцена 11: Интерактив — отзывы в браузере",
+          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -599,7 +617,7 @@
         {
           "id": "act3-scene5-2-workbench-bg",
           "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
-          "title": "Сцены 5.2–5.5: Фон верстака 1859 (+ оверлеи хлама и тёплой лампы)",
+          "title": "Сцены 5.2–5.5: Фон верстака 1859 (+ PNG-оверлей хлама)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -633,9 +651,18 @@
           "resultUrl": ""
         },
         {
-          "id": "act3-scene5-3-calibration-code",
+          "id": "act3-scene5-3-lamp-code",
           "tzUrl": "/tz/blog/acts#act-3-scene-5-3",
-          "title": "Сцена 5.3: Интерактив — лампа и нониус",
+          "title": "Сцена 5.3: Интерактив — разжечь лампу",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-3-vernier-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-3",
+          "title": "Сцена 5.3: Интерактив — настройка нониуса",
           "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
