@@ -315,7 +315,7 @@
         {
           "id": "act1-scene9-2-hands-diary-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
-          "title": "Сцена 9.2: Фон лап с дневником (+ PNG-оверлей кружки и ноутбука)",
+          "title": "Сцены 9.2–9.3: Фон лап с дневником (+ PNG-оверлеи стола гостиной и испорченного бланка телеграммы)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -335,15 +335,6 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-3",
           "title": "Сцена 9.3: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
-          "id": "act1-scene9-3-hands-telegram-bg",
-          "tzUrl": "/tz/blog/acts#act-1-scene-9-3",
-          "title": "Сцена 9.3: Фон лап с телеграммой",
-          "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
