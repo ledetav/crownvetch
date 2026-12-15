@@ -113,6 +113,14 @@
             {
               "id": "ancestor-sprite-inspired",
               "title": "Воодушевлённый"
+            },
+            {
+              "id": "ancestor-sprite-scared",
+              "title": "Испуганный"
+            },
+            {
+              "id": "ancestor-sprite-upset",
+              "title": "Расстроенный"
             }
           ]
         },

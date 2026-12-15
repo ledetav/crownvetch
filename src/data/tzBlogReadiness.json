@@ -49,7 +49,7 @@
         {
           "id": "general-ancestor-sprites",
           "tzUrl": "/tz/blog/characters#ancestor-sprites",
-          "title": "Спрайты предка Вязеля (Лин Сюань): обычный, задумчивый, недовольный, воодушевлённый (дополняется)",
+          "title": "Спрайты предка Вязеля (Лин Сюань): обычный, задумчивый, недовольный, воодушевлённый, испуганный, расстроенный",
           "tag": "art",
           "status": "planned",
           "assignee": "Глумливая Сойка",
@@ -518,7 +518,7 @@
         {
           "id": "act3-scene2-mansard-1859-bg",
           "tzUrl": "/tz/blog/acts#act-3-scene-2",
-          "title": "Сцена 2: Катсцена мансарды 1859",
+          "title": "Сцена 2: Катсцена 6 (мансарда 1859)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -563,7 +563,7 @@
         {
           "id": "act3-scene4-mansard-general-bg",
           "tzUrl": "/tz/blog/acts#act-3-scene-4",
-          "title": "Сцена 4: Общий фон мансарды 1859",
+          "title": "Сцена 4: Фон мансарды-мастерской (1859)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -608,7 +608,7 @@
         {
           "id": "act3-scene5-2-workbench-bg",
           "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
-          "title": "Сцены 5.2–5.5: Фон верстака 1859 (+ PNG-оверлей хлама)",
+          "title": "Сцены 5.2–5.5: Фон верстака в мансарде (1859) (+ PNG-оверлей захламлённого верстака)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -626,7 +626,7 @@
         {
           "id": "act3-scene5-2-clear-table-code",
           "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
-          "title": "Сцена 5.2: Интерактив — расчистка верстака",
+          "title": "Сцена 5.2: Действие — расчистить центр верстака",
           "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -637,15 +637,6 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-5-3",
           "title": "Сцена 5.3: Реплики",
           "tag": "dialogue",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
-          "id": "act3-scene5-3-lamp-code",
-          "tzUrl": "/tz/blog/acts#act-3-scene-5-3",
-          "title": "Сцена 5.3: Интерактив — разжечь лампу",
-          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -698,7 +689,7 @@
         {
           "id": "general-act-3-code",
           "tzUrl": "/tz/blog/acts#act-3",
-          "title": "Код Акта III (+ плашка времени)",
+          "title": "Код Акта III (+ 12-часовой таймер)",
           "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
