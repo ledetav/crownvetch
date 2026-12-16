@@ -15,7 +15,7 @@
           "tzUrl": "",
           "title": "Формирование ТЗ",
           "tag": "other",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо и Соболишка",
           "resultUrl": ""
         },
@@ -200,7 +200,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-5",
           "title": "Сцена 5: Фон лестницы на чердак",
           "tag": "art",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Глумливая Сойка",
           "resultUrl": ""
         },
@@ -245,7 +245,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-7",
           "title": "Сцена 7: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -263,7 +263,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-8",
           "title": "Сцена 8: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -405,7 +405,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-1",
           "title": "Сцена 1: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "done",
           "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
@@ -423,7 +423,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-2",
           "title": "Сцена 2: PNG-оверлей утреннего света для гостиной",
           "tag": "art",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Глумливая Сойка",
           "resultUrl": ""
         },
@@ -450,7 +450,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-3",
           "title": "Сцена 3: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "done",
           "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
@@ -521,7 +521,7 @@
           "title": "Сцена 2: Катсцена 6 (мансарда 1859)",
           "tag": "art",
           "status": "planned",
-          "assignee": "",
+          "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
         {
@@ -737,7 +737,7 @@
           "title": "Сцена 9: Катсцена 7 (лапы Лин Сюаня с телеграммой)",
           "tag": "art",
           "status": "planned",
-          "assignee": "",
+          "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
         {
@@ -773,7 +773,7 @@
           "title": "Сцена 11: Текстовый блок",
           "tag": "text",
           "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
+          "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
         {
@@ -782,7 +782,7 @@
           "title": "Сцена 12: Катсцена 8 (Лин Сюань у предрассветного окна)",
           "tag": "art",
           "status": "planned",
-          "assignee": "",
+          "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
         {
@@ -800,7 +800,7 @@
           "title": "Код Акта III (+ 12-часовой таймер)",
           "tag": "code",
           "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
+          "assignee": "Яд Ягоды",
           "resultUrl": ""
         }
       ]
@@ -843,7 +843,7 @@
           "title": "Сцена 3: Текстовый блок",
           "tag": "text",
           "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
+          "assignee": "Яд Ягоды",
           "resultUrl": ""
         },
         {
