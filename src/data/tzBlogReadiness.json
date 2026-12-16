@@ -295,6 +295,15 @@
           "resultUrl": ""
         },
         {
+          "id": "act1-scene9-2-thoughts",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
+          "title": "Сцена 9.2: Мысли Вязеля",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
           "id": "act1-scene9-2-diary-text",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцена 9.2: Текст дневника (форзац + 4 разворота)",
