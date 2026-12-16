@@ -11,7 +11,8 @@
  * - Сцену 6.2 (подсвеченная приподнятая половица, клик достаёт свёрток и показывает предмет на экране);
  * - Сцену 6.3 (осмотр свёртка, удержание клавиши E или долгий тап на кнопку установки ведра) → Сцена 7;
  * - Сцену 7 (возвращение в гостиную, переход на стол со свёртком, удержание E / тапа для разворачивания холстины) → Сцена 8;
- * - Сцену 8 (описание дневника и дагеротипа, хаб с кнопками под двумя предметами → Сцены 9.1 / 9.2–9.3 → Сцена 10).
+ * - Сцену 8 (описание дневника и дагеротипа, хаб с кнопками под двумя предметами → Сцены 9.1 / 9.2–9.3 → Сцена 10);
+ * - Сцену 9.1 (крупный план пластинки дагеротипа в лапах, наклон на свет, догадка и возврат пластинки на стол).
  * Также предоставляет сворачиваемую панель «Стенд · Акт I» для быстрой проверки сцен,
  * фильтра эпохи 1859 и превью HUD-плашки времени Акта III.
  */
@@ -21,6 +22,7 @@ import { ActOneAtticBackdrop } from '../components/game/ActOneAtticBackdrop';
 import { ActOneAtticStairsBackdrop } from '../components/game/ActOneAtticStairsBackdrop';
 import { ActOneBundleShowcase } from '../components/game/ActOneBundleShowcase';
 import { ActOneDeskBackdrop } from '../components/game/ActOneDeskBackdrop';
+import { ActOneHandsPhotoBackdrop } from '../components/game/ActOneHandsPhotoBackdrop';
 import { GameHoldAction } from '../components/game/GameHoldAction';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
@@ -34,6 +36,7 @@ import {
   isAtticBundleShownStep,
   isAtticSceneStep,
   isDeskSceneStep,
+  isHandsPhotoSceneStep,
   isLivingRoomSceneStep,
   isPuddleWipedStep,
   resolveInitialActOneStep,
@@ -71,8 +74,8 @@ export function ActOnePage() {
   const [bucketTransitionDone, setBucketTransitionDone] = useState(false);
   const [unwrapProgress, setUnwrapProgress] = useState(0);
   const [unwrapTransitionDone, setUnwrapTransitionDone] = useState(false);
-  const [seenPhoto, setSeenPhoto] = useState(false);
-  const [seenDiary, setSeenDiary] = useState(false);
+  const [seenPhoto, setSeenPhoto] = useState(() => initialStepId.startsWith('scene-9-1-'));
+  const [seenDiary, setSeenDiary] = useState(() => initialStepId === 'scene-9-2');
   const transitionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
@@ -119,6 +122,7 @@ export function ActOnePage() {
   const isLivingRoom = isLivingRoomSceneStep(stepId);
   const isAttic = isAtticSceneStep(stepId);
   const isDesk = isDeskSceneStep(stepId);
+  const isHandsPhoto = isHandsPhotoSceneStep(stepId);
   const isPuddleWiped = isPuddleWipedStep(stepId);
   const isPickupPhase = stepId === 'scene-4-pickup';
   const isScene3Sequence =
@@ -135,8 +139,9 @@ export function ActOnePage() {
   const isScene63Dialogue = stepId.startsWith('scene-6-3-') && stepId !== 'scene-6-3-place-bucket';
   const isScene7Dialogue = stepId.startsWith('scene-7-') && stepId !== 'scene-7-unwrap';
   const isScene8Dialogue = stepId.startsWith('scene-8-') && stepId !== 'scene-8-hub';
+  const isScene91Sequence = stepId.startsWith('scene-9-1-');
 
-  // Производные состояния оверлеев чердака (Сцены 6.1–6.3) и стола (Сцены 7–8)
+  // Производные состояния оверлеев чердака (Сцены 6.1–6.3), стола (Сцены 7–8) и пластинки дагеротипа (Сцена 9.1)
   const isAtticChestMoved =
     stepId.startsWith('scene-6-2') ||
     stepId.startsWith('scene-6-3') ||
@@ -145,9 +150,17 @@ export function ActOnePage() {
   const isAtticBucketPlaced = stepId === 'scene-6-3-place-bucket' && bucketTransitionDone;
   const isDeskBundleUnwrapped =
     stepId.startsWith('scene-8-') ||
-    stepId === 'scene-9-1' ||
+    stepId === 'scene-9-1-10' ||
     stepId === 'scene-9-2' ||
     (stepId === 'scene-7-unwrap' && unwrapTransitionDone);
+  const isPhotoTilted =
+    isHandsPhoto && stepId !== 'scene-9-1-01' && stepId !== 'scene-9-1-02';
+  const isPhotoSilhouetteRevealed =
+    isHandsPhoto &&
+    stepId !== 'scene-9-1-01' &&
+    stepId !== 'scene-9-1-02' &&
+    stepId !== 'scene-9-1-03';
+  const isPhotoTightGrip = stepId === 'scene-9-1-08' || stepId === 'scene-9-1-09';
 
   // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
   const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
@@ -314,9 +327,9 @@ export function ActOnePage() {
     };
   }, [stepId, handleTakeBundle]);
 
-  // Фон: гостиная (Сцены 3–4, вступление 7, 10), лестница (Сцена 5), чердак (Сцена 6), стол со свёртком (Сцены 7–8)
+  // Фон: гостиная (Сцены 3–4, вступление 7, 10), лестница (Сцена 5), чердак (Сцена 6), стол (Сцены 7–8), пластинка в лапах (Сцена 9.1)
   const backgroundSrc =
-    stepId === 'scene-5' || isAttic || isDesk
+    stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto
       ? undefined
       : resolveAssetUrl(isLivingRoom ? ACT_ONE_LIVING_ROOM_BG : ACT_ONE_INTRO_BG);
 
@@ -331,6 +344,12 @@ export function ActOnePage() {
         highlightPlank={stepId === 'scene-6-2-take-bundle'}
         bundleInCache={isAtticBundleInCache}
         bucketPlaced={isAtticBucketPlaced}
+      />
+    ) : isHandsPhoto ? (
+      <ActOneHandsPhotoBackdrop
+        plateTilted={isPhotoTilted}
+        silhouetteRevealed={isPhotoSilhouetteRevealed}
+        tightGrip={isPhotoTightGrip}
       />
     ) : isDesk ? (
       <ActOneDeskBackdrop
@@ -432,7 +451,7 @@ export function ActOnePage() {
                     y: 78,
                     onSelect: () => {
                       setSeenPhoto(true);
-                      goToStep('scene-9-1');
+                      goToStep('scene-9-1-01');
                     },
                   },
                 ]),
@@ -561,7 +580,7 @@ export function ActOnePage() {
       };
     }
 
-    if (stepId === 'scene-9-1' || stepId === 'scene-9-2') {
+    if (stepId === 'scene-9-1-10' || stepId === 'scene-9-2') {
       return () => {
         // После осмотра обоих предметов (фотографии и дневника) переходим на Сцену 10; иначе возвращаемся к столу
         if (seenPhoto && seenDiary) {
@@ -601,7 +620,7 @@ export function ActOnePage() {
       ? 'Вернуться к выбору'
       : stepId === 'scene-4-pickup-dialogue' && pickedBucket && pickedFlashlight
         ? 'На чердак'
-        : stepId === 'scene-9-1' || stepId === 'scene-9-2'
+        : stepId === 'scene-9-1-10' || stepId === 'scene-9-2'
           ? seenPhoto && seenDiary
             ? 'К Сцене 10'
             : 'Вернуться к столу'
@@ -813,6 +832,16 @@ export function ActOnePage() {
               >
                 8 · Хаб
               </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isScene91Sequence ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => {
+                  setSeenPhoto(true);
+                  goToStep('scene-9-1-01');
+                }}
+              >
+                Сц. 9.1
+              </button>
             </div>
           </div>
 
@@ -870,9 +899,11 @@ export function ActOnePage() {
       ? 'Чердачная лестница'
       : isAttic
         ? 'Чердак дома Лин Вэя'
-        : isDesk
-          ? 'Стол со свёртком в доме Лин Вэя'
-          : 'Гостиная дома Лин Вэя';
+        : isHandsPhoto
+          ? 'Пластинка дагеротипа в лапах Лин Вэя'
+          : isDesk
+            ? 'Стол со свёртком в доме Лин Вэя'
+            : 'Гостиная дома Лин Вэя';
 
   return (
     <GameStage

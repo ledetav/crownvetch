@@ -1739,6 +1739,16 @@
   animation: gameStepFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.act-hands-photo__plate-group {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.act-hands-photo__silhouette,
+.act-hands-photo__veil,
+.act-hands-photo__sheen {
+  transition: opacity 0.65s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
   .game-step-enter,
@@ -1766,7 +1776,11 @@
   .game-fullscreen-block__footer,
   .game-quest-block__footer,
   .game-dialogue-panel__footer,
-  .game-choices {
+  .game-choices,
+  .act-hands-photo__plate-group,
+  .act-hands-photo__silhouette,
+  .act-hands-photo__veil,
+  .act-hands-photo__sheen {
     transition: none;
   }
 }
