@@ -66,7 +66,7 @@
         },
         {
           "id": "general-restored-photo-item",
-          "tzUrl": "",
+          "tzUrl": "/tz/blog/acts#act-4-scene-4",
           "title": "Предмет: отреставрированное фото с листом бумаги",
           "tag": "art",
           "status": "planned",
@@ -846,6 +846,51 @@
       "label": "Акт IV",
       "deadlineDate": "2026-12-26",
       "works": [
+        {
+          "id": "act4-scene1-dialogue",
+          "tzUrl": "/tz/blog/acts#act-4-scene-1",
+          "title": "Сцена 1: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene2-thoughts",
+          "tzUrl": "/tz/blog/acts#act-4-scene-2",
+          "title": "Сцена 2: Мысли Вязеля",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene3-cutscene",
+          "tzUrl": "/tz/blog/acts#act-4-scene-3",
+          "title": "Сцена 3: Катсцена 9 (пригорок и Ноябрьские Ориониды)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene3-text",
+          "tzUrl": "/tz/blog/acts#act-4-scene-3",
+          "title": "Сцена 3: Текстовый блок",
+          "tag": "text",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene4-postscript-text",
+          "tzUrl": "/tz/blog/acts#act-4-scene-4",
+          "title": "Сцена 4: Текст записки (постскриптум)",
+          "tag": "text",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
         {
           "id": "general-act-4-code",
           "tzUrl": "/tz/blog/acts#act-4",
