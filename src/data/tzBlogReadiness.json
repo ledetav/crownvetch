@@ -22,7 +22,7 @@
         {
           "id": "general-vyazel-sprites",
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
-          "title": "Спрайты Вязеля: обычный, вздыхающий, задумчивый, поймавший идею, расстроенный, с тёплой усмешкой, испуганный",
+          "title": "Спрайты Вязеля (Лин Вэй): обычный, вздыхающий, задумчивый, поймавший идею, расстроенный, с тёплой усмешкой, испуганный",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -49,7 +49,7 @@
         {
           "id": "general-ancestor-sprites",
           "tzUrl": "/tz/blog/characters#ancestor-sprites",
-          "title": "Спрайты предка Вязеля (Лин Сюань) (СКОРО)",
+          "title": "Спрайты предка Вязеля (Лин Сюань): обычный, задумчивый, недовольный, воодушевлённый, испуганный, расстроенный",
           "tag": "art",
           "status": "planned",
           "assignee": "Глумливая Сойка",
@@ -66,7 +66,7 @@
         },
         {
           "id": "general-restored-photo-item",
-          "tzUrl": "",
+          "tzUrl": "/tz/blog/acts#act-4-scene-4",
           "title": "Предмет: отреставрированное фото с листом бумаги",
           "tag": "art",
           "status": "planned",
@@ -92,7 +92,7 @@
         {
           "id": "header-vyazel-sprite",
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
-          "title": "Спрайт Вязеля",
+          "title": "Спрайт Вязеля (Лин Вэй)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -135,7 +135,7 @@
         {
           "id": "act1-scene1-cutscene",
           "tzUrl": "/tz/blog/acts#act-1-scene-1",
-          "title": "Сцены 1–2: Катсцена с Вязелем на диване (вариант А + вариант Б с каплей для Сцены 2)",
+          "title": "Сцены 1–2: Катсцена с Вязелем на диване (+ вариант с каплей)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -234,7 +234,7 @@
         {
           "id": "act1-scene6-attic-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-6-1",
-          "title": "Сцены 6.1–6.3: Фон чердака (+ PNG-оверлеи сундука, отодвинутого сундука, приподнятой половицы и поставленного ведра)",
+          "title": "Сцены 6.1–6.3: Фон чердака (+ PNG-оверлеи сундука, половицы и ведра)",
           "tag": "art",
           "status": "in_progress",
           "assignee": "Глумливая Сойка",
@@ -252,7 +252,7 @@
         {
           "id": "act1-scene7-table-bundle-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-7",
-          "title": "Сцена 7: Фон стола со свёртком (вид сверху вниз)",
+          "title": "Сцена 7: Фон стола со свёртком",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -270,7 +270,7 @@
         {
           "id": "act1-scene8-table-diary-photo-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-8",
-          "title": "Сцена 8: Фон стола с дневником и дагеротипом на ткани (вид сверху вниз)",
+          "title": "Сцена 8: Фон стола с дневником и дагеротипом",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -279,7 +279,7 @@
         {
           "id": "act1-scene9-1-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
-          "title": "Сцена 9.1: Мысли Вязеля",
+          "title": "Сцена 9.1: Мысли Вязеля и реплики дедукции",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -288,8 +288,17 @@
         {
           "id": "act1-scene9-1-hands-photo-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
-          "title": "Сцена 9.1: Фон с лапами Вязеля, держащими дагеротип",
+          "title": "Сцена 9.1: Фон лап с дагеротипом",
           "tag": "art",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene9-1-deduction-code",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
+          "title": "Сцена 9.1: Интерактив — обучение дедукции",
+          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -297,7 +306,7 @@
         {
           "id": "act1-scene9-2-diary-text",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
-          "title": "Сцена 9.2: Текст дневника (4 разворота, 24–25 ноября 1859 г.)",
+          "title": "Сцена 9.2: Текст дневника (форзац + 4 разворота)",
           "tag": "text",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -306,8 +315,17 @@
         {
           "id": "act1-scene9-2-hands-diary-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
-          "title": "Сцена 9.2: Фон с лапами Вязеля, держащими раскрытый дневник (чистые страницы под текст)",
+          "title": "Сцены 9.2–9.3: Фон лап с дневником (+ PNG-оверлеи стола гостиной и испорченного бланка телеграммы)",
           "tag": "art",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene9-2-diary-code",
+          "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
+          "title": "Сцена 9.2: Интерактив — читалка дневника",
+          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -315,17 +333,8 @@
         {
           "id": "act1-scene9-3-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-3",
-          "title": "Сцена 9.3: Мысли Вязеля (телеграмма)",
+          "title": "Сцена 9.3: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
-          "id": "act1-scene9-3-hands-telegram-bg",
-          "tzUrl": "/tz/blog/acts#act-1-scene-9-3",
-          "title": "Сцена 9.3: Фон с лапами Вязеля, держащими испорченный бланк телеграммы",
-          "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -360,8 +369,17 @@
         {
           "id": "act1-scene11-laptop-bg",
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
-          "title": "Сцена 11: Фон экрана ноутбука (вкладки курсовой и чистая вкладка поиска фотоателье)",
+          "title": "Сцена 11: Фон экрана ноутбука",
           "tag": "art",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene11-browser-code",
+          "tzUrl": "/tz/blog/acts#act-1-scene-11",
+          "title": "Сцена 11: Интерактив — отзывы в браузере",
+          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -394,7 +412,7 @@
         {
           "id": "act2-scene1-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-1",
-          "title": "Сцена 1: Катсцена в спальне Вязеля (под одеялом в луче солнца)",
+          "title": "Сцена 1: Катсцена 3 (спальня Вязеля)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -403,7 +421,7 @@
         {
           "id": "act2-scene2-house-day-bg",
           "tzUrl": "/tz/blog/acts#act-2-scene-2",
-          "title": "Сцена 2: PNG-оверлей утреннего света для фона гостиной дома Вязеля",
+          "title": "Сцена 2: PNG-оверлей утреннего света для гостиной",
           "tag": "art",
           "status": "in_progress",
           "assignee": "Глумливая Сойка",
@@ -412,7 +430,7 @@
         {
           "id": "act2-scene2-thoughts",
           "tzUrl": "/tz/blog/acts#act-2-scene-2",
-          "title": "Сцена 2: Мысли и реплика Вязеля (обращение к сурку)",
+          "title": "Сцена 2: Мысли и реплика Вязеля",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -421,7 +439,7 @@
         {
           "id": "act2-scene3-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-3",
-          "title": "Сцена 3: Катсцена пути Вязеля в фотоателье (улочка после дождя)",
+          "title": "Сцена 3: Катсцена 4 (путь в фотоателье)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -439,7 +457,7 @@
         {
           "id": "act2-scene4-atelier-bg",
           "tzUrl": "/tz/blog/acts#act-2-scene-4",
-          "title": "Сцена 4: Фон интерьера первого этажа фотоателье «Время»",
+          "title": "Сцена 4: Фон фотоателье «Время» (+ PNG-оверлей утреннего света ателье)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -448,7 +466,7 @@
         {
           "id": "act2-scene4-trialogue",
           "tzUrl": "/tz/blog/acts#act-2-scene-4",
-          "title": "Сцена 4: Триалог (Чэн Сяоши, Лу Гуан, Вязель) и мысли Вязеля",
+          "title": "Сцена 4: Триалог и мысли Вязеля",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -457,7 +475,7 @@
         {
           "id": "act2-scene5-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-5",
-          "title": "Сцена 5: Катсцена передачи дагеротипа и хлопка ладонями над стойкой (+ кадр белой вспышки)",
+          "title": "Сцена 5: Катсцена 5 (передача дагеротипа + вспышка)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -489,9 +507,297 @@
       "deadlineDate": "2026-12-20",
       "works": [
         {
+          "id": "act3-scene1-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-1",
+          "title": "Сцена 1: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene2-mansard-1859-bg",
+          "tzUrl": "/tz/blog/acts#act-3-scene-2",
+          "title": "Сцена 2: Катсцена 6 (мансарда 1859)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene2-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-2",
+          "title": "Сцена 2: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene3-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene3-luguang-hands-overlay",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: PNG-оверлей рук Лу Гуана (для фона дневника)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene3-hold-read-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-3",
+          "title": "Сцена 3: Интерактив — долгое нажатие (вчитаться)",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-mansard-general-bg",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцены 4–11: Фон мансарды-мастерской (1859) (+ PNG-оверлей распахнутой створки окна)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Реплики и узлы дедукции",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene4-deduction-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-4",
+          "title": "Сцена 4: Интерактив — Фонтейнская дедукция",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-1-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-1",
+          "title": "Сцена 5.1: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-2-workbench-bg",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
+          "title": "Сцены 5.2–10: Фон верстака в мансарде (1859) (+ PNG-оверлеи хлама, раскрытого дневника, разлитых и размазанных чернил)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-2-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
+          "title": "Сцена 5.2: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-3-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-3",
+          "title": "Сцена 5.3: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-3-vernier-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-3",
+          "title": "Сцена 5.3: Интерактив — настройка нониуса",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-4-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-4",
+          "title": "Сцена 5.4: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-4-puzzle-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-4",
+          "title": "Сцена 5.4: Интерактив — пятнашки 3×3",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-5-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-5",
+          "title": "Сцена 5.5: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene5-5-screw-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-5-5",
+          "title": "Сцена 5.5: Интерактив — закручивание винта",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene6-atelier-night-overlay",
+          "tzUrl": "/tz/blog/acts#act-3-scene-6",
+          "title": "Сцены 6–10: PNG-оверлей вечернего/ночного света фотоателье",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene6-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-6",
+          "title": "Сцена 6: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene6-qte-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-6",
+          "title": "Сцена 6: Интерактив — QTE (поймать окуляр)",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene7-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-7",
+          "title": "Сцена 7: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene8-1-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-8-1",
+          "title": "Сцена 8.1: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene8-1-qte-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-8-1",
+          "title": "Сцена 8.1: Интерактив — QTE (перехватить кассету)",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene8-2-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-8-2",
+          "title": "Сцена 8.2: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene9-cutscene",
+          "tzUrl": "/tz/blog/acts#act-3-scene-9",
+          "title": "Сцена 9: Катсцена 7 (лапы Лин Сюаня с телеграммой)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene9-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-9",
+          "title": "Сцена 9: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene10-dialogue",
+          "tzUrl": "/tz/blog/acts#act-3-scene-10",
+          "title": "Сцена 10: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene10-ink-code",
+          "tzUrl": "/tz/blog/acts#act-3-scene-10",
+          "title": "Сцена 10: Интерактив — чернильная черта",
+          "tag": "code",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene11-text",
+          "tzUrl": "/tz/blog/acts#act-3-scene-11",
+          "title": "Сцена 11: Текстовый блок",
+          "tag": "text",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene12-cutscene",
+          "tzUrl": "/tz/blog/acts#act-3-scene-12",
+          "title": "Сцена 12: Катсцена 8 (Лин Сюань у предрассветного окна)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act3-scene12-text",
+          "tzUrl": "/tz/blog/acts#act-3-scene-12",
+          "title": "Сцена 12: Текстовый блок",
+          "tag": "text",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
           "id": "general-act-3-code",
           "tzUrl": "/tz/blog/acts#act-3",
-          "title": "Код Акта III",
+          "title": "Код Акта III (+ 12-часовой таймер)",
           "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -504,6 +810,51 @@
       "label": "Акт IV",
       "deadlineDate": "2026-12-26",
       "works": [
+        {
+          "id": "act4-scene1-dialogue",
+          "tzUrl": "/tz/blog/acts#act-4-scene-1",
+          "title": "Сцена 1: Реплики",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene2-thoughts",
+          "tzUrl": "/tz/blog/acts#act-4-scene-2",
+          "title": "Сцена 2: Мысли Вязеля",
+          "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene3-cutscene",
+          "tzUrl": "/tz/blog/acts#act-4-scene-3",
+          "title": "Сцена 3: Катсцена 9 (пригорок и Ноябрьские Ориониды)",
+          "tag": "art",
+          "status": "planned",
+          "assignee": "",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene3-text",
+          "tzUrl": "/tz/blog/acts#act-4-scene-3",
+          "title": "Сцена 3: Текстовый блок",
+          "tag": "text",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act4-scene4-postscript-text",
+          "tzUrl": "/tz/blog/acts#act-4-scene-4",
+          "title": "Сцена 4: Текст записки (постскриптум)",
+          "tag": "text",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
         {
           "id": "general-act-4-code",
           "tzUrl": "/tz/blog/acts#act-4",
