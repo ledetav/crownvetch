@@ -281,7 +281,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
           "title": "Сцена 9.1: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -299,7 +299,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцена 9.2: Текст дневника (форзац + 4 разворота)",
           "tag": "text",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -317,7 +317,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцена 9.2: Интерактив — читалка дневника",
           "tag": "code",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -326,7 +326,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-3",
           "title": "Сцена 9.3: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -335,7 +335,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-10",
           "title": "Сцена 10: Мысли Вязеля и реплики дедукции",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -353,7 +353,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Отзывы на 4 фотоателье",
           "tag": "text",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -362,7 +362,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
