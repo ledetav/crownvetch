@@ -597,15 +597,6 @@
           "resultUrl": ""
         },
         {
-          "id": "act3-scene5-1-inspect-code",
-          "tzUrl": "/tz/blog/acts#act-3-scene-5-1",
-          "title": "Сцена 5.1: Действие — осмотреть верстак",
-          "tag": "code",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
           "id": "act3-scene5-2-workbench-bg",
           "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
           "title": "Сцены 5.2–10: Фон верстака в мансарде (1859) (+ PNG-оверлеи хлама, раскрытого дневника, разлитых и размазанных чернил)",
@@ -619,15 +610,6 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
           "title": "Сцена 5.2: Реплики",
           "tag": "dialogue",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
-          "id": "act3-scene5-2-clear-table-code",
-          "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
-          "title": "Сцена 5.2: Действие — расчистить центр верстака",
-          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -723,15 +705,6 @@
           "resultUrl": ""
         },
         {
-          "id": "act3-scene7-write-code",
-          "tzUrl": "/tz/blog/acts#act-3-scene-7",
-          "title": "Сцена 7: Действие — положить дневник и записать",
-          "tag": "code",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
           "id": "act3-scene8-1-dialogue",
           "tzUrl": "/tz/blog/acts#act-3-scene-8-1",
           "title": "Сцена 8.1: Реплики",
@@ -754,15 +727,6 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-8-2",
           "title": "Сцена 8.2: Реплики",
           "tag": "dialogue",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
-          "id": "act3-scene8-2-grab-code",
-          "tzUrl": "/tz/blog/acts#act-3-scene-8-2",
-          "title": "Сцена 8.2: Действие — выхватить бумаги из-под чернил",
-          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
