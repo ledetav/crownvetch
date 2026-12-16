@@ -412,7 +412,7 @@
         {
           "id": "act2-scene1-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-1",
-          "title": "Сцена 1: Катсцена в спальне Вязеля",
+          "title": "Сцена 1: Катсцена 3 (спальня Вязеля)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -439,7 +439,7 @@
         {
           "id": "act2-scene3-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-3",
-          "title": "Сцена 3: Катсцена пути в фотоателье",
+          "title": "Сцена 3: Катсцена 4 (путь в фотоателье)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -457,7 +457,7 @@
         {
           "id": "act2-scene4-atelier-bg",
           "tzUrl": "/tz/blog/acts#act-2-scene-4",
-          "title": "Сцена 4: Фон фотоателье «Время»",
+          "title": "Сцена 4: Фон фотоателье «Время» (+ PNG-оверлей утреннего света ателье)",
           "tag": "art",
           "status": "planned",
           "assignee": "",
@@ -475,7 +475,7 @@
         {
           "id": "act2-scene5-cutscene",
           "tzUrl": "/tz/blog/acts#act-2-scene-5",
-          "title": "Сцена 5: Катсцена передачи дагеротипа (+ вспышка)",
+          "title": "Сцена 5: Катсцена 5 (передача дагеротипа + вспышка)",
           "tag": "art",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
