@@ -279,7 +279,7 @@
         {
           "id": "act1-scene9-1-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
-          "title": "Сцена 9.1: Мысли Вязеля и реплики дедукции",
+          "title": "Сцена 9.1: Мысли Вязеля",
           "tag": "dialogue",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
@@ -290,15 +290,6 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
           "title": "Сцена 9.1: Фон лап с дагеротипом",
           "tag": "art",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
-          "resultUrl": ""
-        },
-        {
-          "id": "act1-scene9-1-deduction-code",
-          "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
-          "title": "Сцена 9.1: Интерактив — обучение дедукции",
-          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
@@ -342,8 +333,17 @@
         {
           "id": "act1-scene10-thoughts",
           "tzUrl": "/tz/blog/acts#act-1-scene-10",
-          "title": "Сцена 10: Мысли Вязеля",
+          "title": "Сцена 10: Мысли Вязеля и реплики дедукции",
           "tag": "dialogue",
+          "status": "planned",
+          "assignee": "Кифри, Серебряное Древо",
+          "resultUrl": ""
+        },
+        {
+          "id": "act1-scene10-deduction-code",
+          "tzUrl": "/tz/blog/acts#act-1-scene-10",
+          "title": "Сцена 10: Интерактив — обучение дедукции",
+          "tag": "code",
           "status": "planned",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
