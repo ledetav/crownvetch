@@ -1749,6 +1749,250 @@
   transition: opacity 0.65s ease;
 }
 
+/* ==========================================================================
+   Сцены 9.2–9.3: форзац, интерактивная читалка дневника (4 разворота) и телеграмма
+   ========================================================================== */
+.act-diary-endpaper-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 10px;
+  font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  line-height: 1.55;
+  color: #362518;
+  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.45);
+}
+
+@keyframes diaryCornerPulse {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.act-diary-peeking-corner--highlighted {
+  animation: diaryCornerPulse 1.8s ease-in-out infinite;
+}
+
+.act-diary-telegram-enter {
+  animation: gameStepFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.act-diary-reader {
+  position: absolute;
+  inset: 0;
+  z-index: 52;
+  pointer-events: none;
+}
+
+/* Две текстовые колонки, строго выровненные по координатам левой и правой страниц SVG-дневника */
+.act-diary-reader__spread {
+  position: absolute;
+  top: 64px;
+  left: 198px;
+  width: 884px;
+  height: 544px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  pointer-events: auto;
+  animation: gameStepFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.act-diary-reader__page-slot {
+  height: 100%;
+  padding: 24px 28px 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(77, 56, 36, 0.42) transparent;
+}
+
+.act-diary-reader__page-slot--left {
+  padding-right: 34px;
+}
+
+.act-diary-reader__page-slot--right {
+  padding-left: 34px;
+}
+
+.act-diary-page {
+  color: #2f2014;
+  user-select: text;
+}
+
+.act-diary-page--handwritten {
+  font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
+  font-size: 15.2px;
+  line-height: 1.46;
+}
+
+.act-diary-page--printed {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.42;
+}
+
+.act-diary-page--shaky {
+  letter-spacing: 0.015em;
+  color: #26180f;
+}
+
+.act-diary-page__date {
+  margin: 0 0 11px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(90, 64, 40, 0.34);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: #3f2818;
+}
+
+.act-diary-page__paragraph {
+  margin: 0 0 10px;
+  text-indent: 16px;
+}
+
+.act-diary-page__paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.act-diary-page__interrupted {
+  margin: 8px 0 0;
+  text-indent: 16px;
+  font-style: italic;
+  font-weight: 600;
+  color: #26160d;
+}
+
+.act-diary-inkblot {
+  margin-top: 2px;
+  width: 280px;
+  max-width: 100%;
+}
+
+.act-diary-inkblot__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Нижняя панель навигации по разворотам дневника (ниже обложки книги, без перекрытия текста) */
+.act-diary-reader__controls {
+  position: absolute;
+  left: 166px;
+  width: 948px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 14px;
+  pointer-events: auto;
+  background: rgba(11, 17, 21, 0.92);
+  border: 1px solid rgba(232, 190, 103, 0.44);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+}
+
+.act-diary-reader__center-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.act-diary-reader__counter {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.act-diary-font-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  background: rgba(18, 28, 34, 0.9);
+  border: 1px solid rgba(59, 199, 214, 0.45);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--glitch-cyan);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.act-diary-font-toggle:hover,
+.act-diary-font-toggle:focus-visible {
+  outline: none;
+  background: rgba(59, 199, 214, 0.14);
+  border-color: var(--glitch-cyan);
+}
+
+.act-diary-font-toggle--printed {
+  border-color: rgba(232, 190, 103, 0.62);
+  color: var(--accent-amber);
+  background: rgba(232, 190, 103, 0.12);
+}
+
+.act-diary-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 132px;
+  min-height: 36px;
+  padding: 6px 16px;
+  background: rgba(18, 26, 31, 0.92);
+  border: 1px solid rgba(234, 226, 208, 0.34);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.act-diary-nav-btn:hover:not(:disabled),
+.act-diary-nav-btn:focus-visible:not(:disabled) {
+  outline: none;
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  background: rgba(232, 190, 103, 0.12);
+}
+
+.act-diary-nav-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.act-diary-nav-btn--finish {
+  min-width: 186px;
+  border-color: rgba(232, 190, 103, 0.78);
+  background: rgba(232, 190, 103, 0.18);
+  color: #f7e7c2;
+}
+
+.act-diary-nav-btn--finish:hover,
+.act-diary-nav-btn--finish:focus-visible {
+  background: rgba(232, 190, 103, 0.3);
+  border-color: var(--accent-amber);
+  color: #ffffff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
   .game-step-enter,
@@ -1759,6 +2003,9 @@
   .game-item-showcase,
   .act-attic-bucket-enter,
   .act-desk-unwrapped-enter,
+  .act-diary-peeking-corner--highlighted,
+  .act-diary-telegram-enter,
+  .act-diary-reader__spread,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
@@ -1780,7 +2027,9 @@
   .act-hands-photo__plate-group,
   .act-hands-photo__silhouette,
   .act-hands-photo__veil,
-  .act-hands-photo__sheen {
+  .act-hands-photo__sheen,
+  .act-diary-font-toggle,
+  .act-diary-nav-btn {
     transition: none;
   }
 }

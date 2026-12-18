@@ -12,7 +12,9 @@
  * - Сцену 6.3 (осмотр свёртка, удержание клавиши E или долгий тап на кнопку установки ведра) → Сцена 7;
  * - Сцену 7 (возвращение в гостиную, переход на стол со свёртком, удержание E / тапа для разворачивания холстины) → Сцена 8;
  * - Сцену 8 (описание дневника и дагеротипа, хаб с кнопками под двумя предметами → Сцены 9.1 / 9.2–9.3 → Сцена 10);
- * - Сцену 9.1 (крупный план пластинки дагеротипа в лапах, наклон на свет, догадка и возврат пластинки на стол).
+ * - Сцену 9.1 (крупный план пластинки дагеротипа в лапах, наклон на свет, догадка и возврат пластинки на стол);
+ * - Сцену 9.2 (форзац дневника Лин Сюаня, интерактивная читалка на 4 разворота с бурой кляксой и действие «Вытащить»);
+ * - Сцену 9.3 (оверлей испорченного бланка телеграммы поверх дневника и возврат к выбору / Сцене 10).
  * Также предоставляет сворачиваемую панель «Стенд · Акт I» для быстрой проверки сцен,
  * фильтра эпохи 1859 и превью HUD-плашки времени Акта III.
  */
@@ -22,6 +24,11 @@ import { ActOneAtticBackdrop } from '../components/game/ActOneAtticBackdrop';
 import { ActOneAtticStairsBackdrop } from '../components/game/ActOneAtticStairsBackdrop';
 import { ActOneBundleShowcase } from '../components/game/ActOneBundleShowcase';
 import { ActOneDeskBackdrop } from '../components/game/ActOneDeskBackdrop';
+import {
+  ActOneDiaryBackdrop,
+  type ActOneDiaryBackdropMode,
+} from '../components/game/ActOneDiaryBackdrop';
+import { ActOneDiaryReader } from '../components/game/ActOneDiaryReader';
 import { ActOneHandsPhotoBackdrop } from '../components/game/ActOneHandsPhotoBackdrop';
 import { GameHoldAction } from '../components/game/GameHoldAction';
 import { GameStage } from '../components/game/GameStage';
@@ -36,6 +43,7 @@ import {
   isAtticBundleShownStep,
   isAtticSceneStep,
   isDeskSceneStep,
+  isDiarySceneStep,
   isHandsPhotoSceneStep,
   isLivingRoomSceneStep,
   isPuddleWipedStep,
@@ -75,7 +83,9 @@ export function ActOnePage() {
   const [unwrapProgress, setUnwrapProgress] = useState(0);
   const [unwrapTransitionDone, setUnwrapTransitionDone] = useState(false);
   const [seenPhoto, setSeenPhoto] = useState(() => initialStepId.startsWith('scene-9-1-'));
-  const [seenDiary, setSeenDiary] = useState(() => initialStepId === 'scene-9-2');
+  const [seenDiary, setSeenDiary] = useState(
+    () => initialStepId.startsWith('scene-9-2-') || initialStepId.startsWith('scene-9-3-'),
+  );
   const transitionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
@@ -123,6 +133,7 @@ export function ActOnePage() {
   const isAttic = isAtticSceneStep(stepId);
   const isDesk = isDeskSceneStep(stepId);
   const isHandsPhoto = isHandsPhotoSceneStep(stepId);
+  const isDiary = isDiarySceneStep(stepId);
   const isPuddleWiped = isPuddleWipedStep(stepId);
   const isPickupPhase = stepId === 'scene-4-pickup';
   const isScene3Sequence =
@@ -140,8 +151,10 @@ export function ActOnePage() {
   const isScene7Dialogue = stepId.startsWith('scene-7-') && stepId !== 'scene-7-unwrap';
   const isScene8Dialogue = stepId.startsWith('scene-8-') && stepId !== 'scene-8-hub';
   const isScene91Sequence = stepId.startsWith('scene-9-1-');
+  const isScene92Sequence = stepId.startsWith('scene-9-2-') && stepId !== 'scene-9-2-read';
+  const isScene93Sequence = stepId.startsWith('scene-9-3-');
 
-  // Производные состояния оверлеев чердака (Сцены 6.1–6.3), стола (Сцены 7–8) и пластинки дагеротипа (Сцена 9.1)
+  // Производные состояния оверлеев чердака (Сцены 6.1–6.3), стола (Сцены 7–8), пластинки (9.1) и дневника (9.2–9.3)
   const isAtticChestMoved =
     stepId.startsWith('scene-6-2') ||
     stepId.startsWith('scene-6-3') ||
@@ -151,7 +164,7 @@ export function ActOnePage() {
   const isDeskBundleUnwrapped =
     stepId.startsWith('scene-8-') ||
     stepId === 'scene-9-1-10' ||
-    stepId === 'scene-9-2' ||
+    stepId === 'scene-9-3-06' ||
     (stepId === 'scene-7-unwrap' && unwrapTransitionDone);
   const isPhotoTilted =
     isHandsPhoto && stepId !== 'scene-9-1-01' && stepId !== 'scene-9-1-02';
@@ -161,6 +174,19 @@ export function ActOnePage() {
     stepId !== 'scene-9-1-02' &&
     stepId !== 'scene-9-1-03';
   const isPhotoTightGrip = stepId === 'scene-9-1-08' || stepId === 'scene-9-1-09';
+
+  const diaryBackdropMode: ActOneDiaryBackdropMode =
+    stepId.startsWith('scene-9-3-')
+      ? 'telegram'
+      : stepId === 'scene-9-2-read'
+        ? 'reading'
+        : stepId === 'scene-9-2-01' || stepId === 'scene-9-2-02' || stepId === 'scene-9-2-03'
+          ? 'endpaper'
+          : stepId === 'scene-9-2-04' || stepId === 'scene-9-2-05'
+            ? 'preview'
+            : 'closing';
+  const showDiaryPeekingCorner = stepId === 'scene-9-2-10' || stepId === 'scene-9-2-extract';
+  const highlightDiaryPeekingCorner = stepId === 'scene-9-2-extract';
 
   // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
   const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
@@ -304,9 +330,14 @@ export function ActOnePage() {
     }, 560);
   }, [clearTransitionTimer, goToStep]);
 
-  // Дублируем клик по приподнятой половице в Сцене 6.2 физическими клавишами E / Space (по ТЗ)
+  /** Вытаскивает застрявший бланк телеграммы из корешка дневника в Сцене 9.2 и переходит к Сцене 9.3 */
+  const handleExtractTelegram = useCallback(() => {
+    goToStep('scene-9-3-01');
+  }, [goToStep]);
+
+  // Дублируем клик по приподнятой половице (Сцена 6.2) и уголку телеграммы (Сцена 9.2) физическими клавишами E / Space
   useEffect(() => {
-    if (stepId !== 'scene-6-2-take-bundle') {
+    if (stepId !== 'scene-6-2-take-bundle' && stepId !== 'scene-9-2-extract') {
       return undefined;
     }
 
@@ -318,18 +349,22 @@ export function ActOnePage() {
         return;
       }
       event.preventDefault();
-      handleTakeBundle();
+      if (stepId === 'scene-6-2-take-bundle') {
+        handleTakeBundle();
+      } else {
+        handleExtractTelegram();
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [stepId, handleTakeBundle]);
+  }, [stepId, handleTakeBundle, handleExtractTelegram]);
 
-  // Фон: гостиная (Сцены 3–4, вступление 7, 10), лестница (Сцена 5), чердак (Сцена 6), стол (Сцены 7–8), пластинка в лапах (Сцена 9.1)
+  // Фон: гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3)
   const backgroundSrc =
-    stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto
+    stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto || isDiary
       ? undefined
       : resolveAssetUrl(isLivingRoom ? ACT_ONE_LIVING_ROOM_BG : ACT_ONE_INTRO_BG);
 
@@ -350,6 +385,12 @@ export function ActOnePage() {
         plateTilted={isPhotoTilted}
         silhouetteRevealed={isPhotoSilhouetteRevealed}
         tightGrip={isPhotoTightGrip}
+      />
+    ) : isDiary ? (
+      <ActOneDiaryBackdrop
+        mode={diaryBackdropMode}
+        showPeekingCorner={showDiaryPeekingCorner}
+        highlightPeekingCorner={highlightDiaryPeekingCorner}
       />
     ) : isDesk ? (
       <ActOneDeskBackdrop
@@ -437,7 +478,7 @@ export function ActOnePage() {
                     y: 78,
                     onSelect: () => {
                       setSeenDiary(true);
-                      goToStep('scene-9-2');
+                      goToStep('scene-9-2-01');
                     },
                   },
                 ]),
@@ -456,9 +497,19 @@ export function ActOnePage() {
                   },
                 ]),
           ]
-        : [];
+        : stepId === 'scene-9-2-extract'
+          ? [
+              {
+                id: 'action-extract-telegram',
+                label: 'Вытащить',
+                x: 52,
+                y: 66,
+                onSelect: handleExtractTelegram,
+              },
+            ]
+          : [];
 
-  // Кликабельные зоны без рамок: ведро и фонарик (Сцена 4) и приподнятая половица на чердаке (Сцена 6.2)
+  // Кликабельные зоны без рамок: ведро и фонарик (Сцена 4), половица на чердаке (Сцена 6.2) и уголок телеграммы (Сцена 9.2)
   const hotspots = useMemo<GameHotspot[]>(() => {
     if (isPickupPhase) {
       const activeHotspots: GameHotspot[] = [];
@@ -501,6 +552,20 @@ export function ActOnePage() {
       ];
     }
 
+    if (stepId === 'scene-9-2-extract') {
+      return [
+        {
+          id: 'hotspot-peeking-telegram',
+          label: 'Вытащить застрявший листок',
+          x: 47.5,
+          y: 39.5,
+          width: 9.5,
+          height: 18.0,
+          onClick: handleExtractTelegram,
+        },
+      ];
+    }
+
     return [];
   }, [
     isPickupPhase,
@@ -510,9 +575,10 @@ export function ActOnePage() {
     handlePickFlashlight,
     stepId,
     handleTakeBundle,
+    handleExtractTelegram,
   ]);
 
-  // Дополнительный интерактивный оверлей поверх сцены: удержание E / тапа (6.1, 6.3, 7) или карточка свёртка (6.3)
+  // Дополнительный интерактивный оверлей поверх сцены: удержание (6.1, 6.3, 7), карточка свёртка (6.3) и читалка дневника (9.2)
   const stageOverlaySlot: ReactNode =
     stepId === 'scene-6-1-move-chest' ? (
       <GameHoldAction
@@ -563,6 +629,8 @@ export function ActOnePage() {
         onProgressChange={setUnwrapProgress}
         onComplete={handleUnwrapBundleComplete}
       />
+    ) : stepId === 'scene-9-2-read' ? (
+      <ActOneDiaryReader onFinishReading={() => goToStep('scene-9-2-06')} />
     ) : isAtticBundleShownStep(stepId) ? (
       <ActOneBundleShowcase />
     ) : undefined;
@@ -580,7 +648,7 @@ export function ActOnePage() {
       };
     }
 
-    if (stepId === 'scene-9-1-10' || stepId === 'scene-9-2') {
+    if (stepId === 'scene-9-1-10' || stepId === 'scene-9-3-06') {
       return () => {
         // После осмотра обоих предметов (фотографии и дневника) переходим на Сцену 10; иначе возвращаемся к столу
         if (seenPhoto && seenDiary) {
@@ -620,7 +688,7 @@ export function ActOnePage() {
       ? 'Вернуться к выбору'
       : stepId === 'scene-4-pickup-dialogue' && pickedBucket && pickedFlashlight
         ? 'На чердак'
-        : stepId === 'scene-9-1-10' || stepId === 'scene-9-2'
+        : stepId === 'scene-9-1-10' || stepId === 'scene-9-3-06'
           ? seenPhoto && seenDiary
             ? 'К Сцене 10'
             : 'Вернуться к столу'
@@ -842,6 +910,38 @@ export function ActOnePage() {
               >
                 Сц. 9.1
               </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isScene92Sequence ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => {
+                  setSeenDiary(true);
+                  goToStep('scene-9-2-01');
+                }}
+              >
+                Сц. 9.2
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-9-2-read' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => {
+                  setSeenDiary(true);
+                  goToStep('scene-9-2-read');
+                }}
+              >
+                9.2 · Чтение
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isScene93Sequence ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => {
+                  setSeenDiary(true);
+                  goToStep('scene-9-3-01');
+                }}
+              >
+                Сц. 9.3
+              </button>
             </div>
           </div>
 
@@ -901,9 +1001,13 @@ export function ActOnePage() {
         ? 'Чердак дома Лин Вэя'
         : isHandsPhoto
           ? 'Пластинка дагеротипа в лапах Лин Вэя'
-          : isDesk
-            ? 'Стол со свёртком в доме Лин Вэя'
-            : 'Гостиная дома Лин Вэя';
+          : isDiary
+            ? stepId.startsWith('scene-9-3-')
+              ? 'Испорченный бланк телеграммы поверх раскрытого дневника'
+              : 'Раскрытый дневник Лин Сюаня в лапах Лин Вэя'
+            : isDesk
+              ? 'Стол со свёртком в доме Лин Вэя'
+              : 'Гостиная дома Лин Вэя';
 
   return (
     <GameStage
