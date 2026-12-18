@@ -14,7 +14,9 @@
  * - Сцену 8 (описание дневника и дагеротипа, хаб с кнопками под двумя предметами → Сцены 9.1 / 9.2–9.3 → Сцена 10);
  * - Сцену 9.1 (крупный план пластинки дагеротипа в лапах, наклон на свет, догадка и возврат пластинки на стол);
  * - Сцену 9.2 (форзац дневника Лин Сюаня, интерактивная читалка на 4 разворота с бурой кляксой и действие «Вытащить»);
- * - Сцену 9.3 (оверлей испорченного бланка телеграммы поверх дневника и возврат к выбору / Сцене 10).
+ * - Сцену 9.3 (оверлей испорченного бланка телеграммы поверх дневника и возврат к выбору / Сцене 10);
+ * - Сцену 10 (размышления в гостиной, затемнённый интерактивный экран дедукции с узлами и сопоставлением,
+ *   подача вывода «Отреставрировать портрет предка» и возврат к ноутбуку).
  * Также предоставляет сворачиваемую панель «Стенд · Акт I» для быстрой проверки сцен,
  * фильтра эпохи 1859 и превью HUD-плашки времени Акта III.
  */
@@ -23,6 +25,10 @@ import { useSearchParams } from 'react-router-dom';
 import { ActOneAtticBackdrop } from '../components/game/ActOneAtticBackdrop';
 import { ActOneAtticStairsBackdrop } from '../components/game/ActOneAtticStairsBackdrop';
 import { ActOneBundleShowcase } from '../components/game/ActOneBundleShowcase';
+import {
+  ActOneDeductionBoard,
+  type DeductionHighlightedPair,
+} from '../components/game/ActOneDeductionBoard';
 import { ActOneDeskBackdrop } from '../components/game/ActOneDeskBackdrop';
 import {
   ActOneDiaryBackdrop,
@@ -33,6 +39,15 @@ import { ActOneHandsPhotoBackdrop } from '../components/game/ActOneHandsPhotoBac
 import { GameHoldAction } from '../components/game/GameHoldAction';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
+import {
+  DEDUCTION_COMPREHENSION_STEPS,
+  DEDUCTION_INITIAL_NODE_IDS,
+  resolveDeductionPair,
+  type DeductionInsightNodeId,
+  type DeductionNodeId,
+  type DeductionSourceNodeId,
+  type DeductionSpriteMood,
+} from '../data/actOneDeduction';
 import {
   ACT_ONE_INTRO_BG,
   ACT_ONE_LIVING_ROOM_BG,
@@ -86,6 +101,26 @@ export function ActOnePage() {
   const [seenDiary, setSeenDiary] = useState(
     () => initialStepId.startsWith('scene-9-2-') || initialStepId.startsWith('scene-9-3-'),
   );
+  // Состояние интерактива дедукции в Сцене 10 (узлы, выбранная пара, эмоция и очередь реплик)
+  const [deductionUnlockedIds, setDeductionUnlockedIds] = useState<DeductionNodeId[]>(() => [
+    ...DEDUCTION_INITIAL_NODE_IDS,
+  ]);
+  const [deductionComprehendedIds, setDeductionComprehendedIds] = useState<
+    DeductionSourceNodeId[]
+  >([]);
+  const [deductionSelectedInsight, setDeductionSelectedInsight] =
+    useState<DeductionInsightNodeId | null>(null);
+  const [deductionHighlightedPair, setDeductionHighlightedPair] =
+    useState<DeductionHighlightedPair | null>(null);
+  const [deductionConclusionUnlocked, setDeductionConclusionUnlocked] = useState(false);
+  const [deductionSpriteMood, setDeductionSpriteMood] =
+    useState<DeductionSpriteMood>('thoughtful');
+  const [deductionDialogueQueue, setDeductionDialogueQueue] = useState<
+    Array<{
+      text: string;
+      unlocksNodeId?: DeductionNodeId;
+    }>
+  >([]);
   const transitionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
@@ -153,6 +188,9 @@ export function ActOnePage() {
   const isScene91Sequence = stepId.startsWith('scene-9-1-');
   const isScene92Sequence = stepId.startsWith('scene-9-2-') && stepId !== 'scene-9-2-read';
   const isScene93Sequence = stepId.startsWith('scene-9-3-');
+  const isScene10Dialogue = stepId.startsWith('scene-10-') && stepId !== 'scene-10-deduction';
+  const isDeductionStep = stepId === 'scene-10-deduction';
+  const activeDeductionDialogue = isDeductionStep ? deductionDialogueQueue[0] ?? null : null;
 
   // Производные состояния оверлеев чердака (Сцены 6.1–6.3), стола (Сцены 7–8), пластинки (9.1) и дневника (9.2–9.3)
   const isAtticChestMoved =
@@ -216,6 +254,17 @@ export function ActOnePage() {
     ]);
   }, []);
 
+  /** Сбрасывает интерактив дедукции Сцены 10 к двум стартовым узлам */
+  const resetDeductionState = useCallback(() => {
+    setDeductionUnlockedIds([...DEDUCTION_INITIAL_NODE_IDS]);
+    setDeductionComprehendedIds([]);
+    setDeductionSelectedInsight(null);
+    setDeductionHighlightedPair(null);
+    setDeductionConclusionUnlocked(false);
+    setDeductionSpriteMood('thoughtful');
+    setDeductionDialogueQueue([]);
+  }, []);
+
   /**
    * Переходит к указанному шагу прототипа и фиксирует новую непустую реплику в журнале «Лог».
    * @param nextId Идентификатор целевого шага сценария.
@@ -231,6 +280,11 @@ export function ActOnePage() {
       setUnwrapProgress(0);
       setUnwrapTransitionDone(false);
 
+      // При каждом входе в дедукцию Сцены 10 начинаем с чистого графа из двух стартовых узлов
+      if (nextId === 'scene-10-deduction') {
+        resetDeductionState();
+      }
+
       if (!nextStep.text.trim()) {
         return;
       }
@@ -242,10 +296,10 @@ export function ActOnePage() {
         text: nextStep.text,
       });
     },
-    [appendLogEntry, clearTransitionTimer],
+    [appendLogEntry, clearTransitionTimer, resetDeductionState],
   );
 
-  /** Сбрасывает интерактивные флаги Акта I (сурок, ведро, фонарик, осмотр находок) при новом проходе */
+  /** Сбрасывает интерактивные флаги Акта I (сурок, ведро, фонарик, осмотр находок, дедукцию) при новом проходе */
   const resetActFlags = useCallback(() => {
     clearTransitionTimer();
     setCheckedMarmot(false);
@@ -259,7 +313,8 @@ export function ActOnePage() {
     setUnwrapTransitionDone(false);
     setSeenPhoto(false);
     setSeenDiary(false);
-  }, [clearTransitionTimer]);
+    resetDeductionState();
+  }, [clearTransitionTimer, resetDeductionState]);
 
   /** Обрабатывает взятие ведра в Сцене 4: скрывает оверлей и показывает нужный вариант текста */
   const handlePickBucket = useCallback(() => {
@@ -335,6 +390,140 @@ export function ActOnePage() {
     goToStep('scene-9-3-01');
   }, [goToStep]);
 
+  /**
+   * Добавляет узел дедукции на экран, если он ещё не открыт.
+   * @param nodeId Идентификатор открываемого узла.
+   */
+  const unlockDeductionNode = useCallback((nodeId: DeductionNodeId) => {
+    setDeductionUnlockedIds((prev) => (prev.includes(nodeId) ? prev : [...prev, nodeId]));
+  }, []);
+
+  /**
+   * Осмысливает стартовый узел в дедукции Сцены 10: запускает цепочку мыслей и сразу открывает первый узел-мысль.
+   * @param sourceId Идентификатор стартового узла факта.
+   */
+  const handleComprehendSource = useCallback(
+    (sourceId: DeductionSourceNodeId) => {
+      if (deductionComprehendedIds.includes(sourceId) || deductionDialogueQueue.length > 0) {
+        return;
+      }
+
+      const steps = DEDUCTION_COMPREHENSION_STEPS[sourceId];
+      if (steps.length === 0) {
+        return;
+      }
+
+      setDeductionComprehendedIds((prev) => (prev.includes(sourceId) ? prev : [...prev, sourceId]));
+      setDeductionSelectedInsight(null);
+      setDeductionHighlightedPair(null);
+
+      // Первый узел-мысль появляется на экране одновременно с началом первой реплики осмысления
+      const firstStep = steps[0];
+      unlockDeductionNode(firstStep.unlocksNodeId);
+      setDeductionDialogueQueue(
+        steps.map((step) => ({
+          text: step.text,
+          unlocksNodeId: step.unlocksNodeId,
+        })),
+      );
+      appendLogEntry({
+        mode: 'visual_novel',
+        speaker: 'Лин Вэй',
+        italic: true,
+        text: firstStep.text,
+      });
+    },
+    [deductionComprehendedIds, deductionDialogueQueue.length, unlockDeductionNode, appendLogEntry],
+  );
+
+  /**
+   * Обрабатывает выбор узла-мысли в дедукции Сцены 10 и проверяет сопоставление при выборе пары.
+   * @param insightId Идентификатор выбранного узла-мысли.
+   */
+  const handleSelectInsight = useCallback(
+    (insightId: DeductionInsightNodeId) => {
+      if (deductionConclusionUnlocked || deductionDialogueQueue.length > 0) {
+        return;
+      }
+
+      // Повторный клик по выбранному узлу снимает выделение
+      if (deductionSelectedInsight === insightId) {
+        setDeductionSelectedInsight(null);
+        return;
+      }
+
+      // Первый узел в паре
+      if (!deductionSelectedInsight) {
+        setDeductionSelectedInsight(insightId);
+        setDeductionHighlightedPair(null);
+        return;
+      }
+
+      // Второй узел в паре — проверяем логическую связку
+      const resolution = resolveDeductionPair(deductionSelectedInsight, insightId);
+      setDeductionSelectedInsight(null);
+      setDeductionSpriteMood(resolution.spriteMood);
+      setDeductionHighlightedPair({
+        firstId: deductionSelectedInsight,
+        secondId: insightId,
+        status: resolution.isCorrect ? 'matched' : 'error',
+      });
+
+      if (resolution.isCorrect && resolution.unlocksConclusionId) {
+        unlockDeductionNode(resolution.unlocksConclusionId);
+        setDeductionConclusionUnlocked(true);
+      }
+
+      setDeductionDialogueQueue([{ text: resolution.text }]);
+      appendLogEntry({
+        mode: 'visual_novel',
+        speaker: 'Лин Вэй',
+        italic: true,
+        text: resolution.text,
+      });
+    },
+    [
+      deductionConclusionUnlocked,
+      deductionDialogueQueue.length,
+      deductionSelectedInsight,
+      unlockDeductionNode,
+      appendLogEntry,
+    ],
+  );
+
+  /** Продвигает очередь мыслей внутри дедукции Сцены 10 и открывает следующий узел при его наличии */
+  const handleAdvanceDeductionDialogue = useCallback(() => {
+    const remaining = deductionDialogueQueue.slice(1);
+    setDeductionDialogueQueue(remaining);
+
+    if (remaining.length > 0) {
+      const nextEntry = remaining[0];
+      if (nextEntry.unlocksNodeId) {
+        unlockDeductionNode(nextEntry.unlocksNodeId);
+      }
+      appendLogEntry({
+        mode: 'visual_novel',
+        speaker: 'Лин Вэй',
+        italic: true,
+        text: nextEntry.text,
+      });
+      return;
+    }
+
+    // Когда ошибочная реакция прочитана, убираем красную подсветку неудачной пары
+    setDeductionHighlightedPair((currentPair) =>
+      currentPair?.status === 'error' ? null : currentPair,
+    );
+  }, [deductionDialogueQueue, unlockDeductionNode, appendLogEntry]);
+
+  /** Подаёт итоговый вывод «Отреставрировать портрет предка», закрывает дедукцию и возвращает фон гостиной */
+  const handleSubmitDeductionConclusion = useCallback(() => {
+    if (!deductionConclusionUnlocked || deductionDialogueQueue.length > 0) {
+      return;
+    }
+    goToStep('scene-10-07');
+  }, [deductionConclusionUnlocked, deductionDialogueQueue.length, goToStep]);
+
   // Дублируем клик по приподнятой половице (Сцена 6.2) и уголку телеграммы (Сцена 9.2) физическими клавишами E / Space
   useEffect(() => {
     if (stepId !== 'scene-6-2-take-bundle' && stepId !== 'scene-9-2-extract') {
@@ -409,8 +598,10 @@ export function ActOnePage() {
     }
 
     // После возвращения с чердака ведро остаётся наверху; фонарик возвращается на полку в scene-7-03 и далее
-    const isAfterAtticReturn = stepId.startsWith('scene-7') || stepId === 'scene-10';
-    const isFlashlightReturnedToShelf = stepId === 'scene-7-03' || stepId === 'scene-10';
+    const isAfterAtticReturn =
+      stepId.startsWith('scene-7') || stepId.startsWith('scene-10') || stepId === 'scene-11';
+    const isFlashlightReturnedToShelf =
+      stepId === 'scene-7-03' || stepId.startsWith('scene-10') || stepId === 'scene-11';
 
     return [
       {
@@ -631,12 +822,29 @@ export function ActOnePage() {
       />
     ) : stepId === 'scene-9-2-read' ? (
       <ActOneDiaryReader onFinishReading={() => goToStep('scene-9-2-06')} />
+    ) : isDeductionStep ? (
+      <ActOneDeductionBoard
+        unlockedNodeIds={deductionUnlockedIds}
+        comprehendedIds={deductionComprehendedIds}
+        selectedInsightId={deductionSelectedInsight}
+        highlightedPair={deductionHighlightedPair}
+        conclusionUnlocked={deductionConclusionUnlocked}
+        spriteMood={deductionSpriteMood}
+        dialogueActive={activeDeductionDialogue !== null}
+        onComprehendSource={handleComprehendSource}
+        onSelectInsight={handleSelectInsight}
+        onSubmitConclusion={handleSubmitDeductionConclusion}
+      />
     ) : isAtticBundleShownStep(stepId) ? (
       <ActOneBundleShowcase />
     ) : undefined;
 
   // Последовательная цепочка переходов по нажатию Пробела / клику / стрелке
   const handleAdvance = useMemo(() => {
+    if (isDeductionStep && activeDeductionDialogue) {
+      return handleAdvanceDeductionDialogue;
+    }
+
     if (stepId === 'scene-4-pickup-dialogue') {
       return () => {
         // После взятия обоих предметов автоматически переходим к Сцене 5; иначе возвращаемся к выбору оставшегося
@@ -652,7 +860,7 @@ export function ActOnePage() {
       return () => {
         // После осмотра обоих предметов (фотографии и дневника) переходим на Сцену 10; иначе возвращаемся к столу
         if (seenPhoto && seenDiary) {
-          goToStep('scene-10');
+          goToStep('scene-10-01');
         } else {
           goToStep('scene-8-hub');
         }
@@ -664,7 +872,7 @@ export function ActOnePage() {
       return () => goToStep(nextId);
     }
 
-    if (stepId === 'scene-10') {
+    if (stepId === 'scene-11') {
       return () => {
         resetActFlags();
         goToStep('intro');
@@ -673,6 +881,9 @@ export function ActOnePage() {
 
     return undefined;
   }, [
+    isDeductionStep,
+    activeDeductionDialogue,
+    handleAdvanceDeductionDialogue,
     stepId,
     currentStep.nextStepId,
     pickedBucket,
@@ -684,19 +895,37 @@ export function ActOnePage() {
   ]);
 
   const advanceLabel =
-    stepId === 'scene-3-1-10'
-      ? 'Вернуться к выбору'
-      : stepId === 'scene-4-pickup-dialogue' && pickedBucket && pickedFlashlight
-        ? 'На чердак'
-        : stepId === 'scene-9-1-10' || stepId === 'scene-9-3-06'
-          ? seenPhoto && seenDiary
-            ? 'К Сцене 10'
-            : 'Вернуться к столу'
-          : stepId === 'scene-10'
-            ? 'Сначала'
-            : 'Далее';
+    isDeductionStep && activeDeductionDialogue
+      ? deductionDialogueQueue.length > 1
+        ? 'Далее'
+        : 'К узлам'
+      : stepId === 'scene-3-1-10'
+        ? 'Вернуться к выбору'
+        : stepId === 'scene-4-pickup-dialogue' && pickedBucket && pickedFlashlight
+          ? 'На чердак'
+          : stepId === 'scene-9-1-10' || stepId === 'scene-9-3-06'
+            ? seenPhoto && seenDiary
+              ? 'К Сцене 10'
+              : 'Вернуться к столу'
+            : stepId === 'scene-10-06'
+              ? 'Подумать'
+              : stepId === 'scene-11'
+                ? 'Сначала'
+                : 'Далее';
 
-  const activeText = stepId === 'scene-4-pickup-dialogue' ? pickupDialogueText : currentStep.text;
+  const activeText =
+    isDeductionStep && activeDeductionDialogue
+      ? activeDeductionDialogue.text
+      : stepId === 'scene-4-pickup-dialogue'
+        ? pickupDialogueText
+        : currentStep.text;
+  const activeSpeaker =
+    isDeductionStep && activeDeductionDialogue ? 'Лин Вэй' : currentStep.speaker;
+  const activeItalic =
+    isDeductionStep && activeDeductionDialogue ? true : currentStep.italic;
+  const activeHideDialogue = isDeductionStep
+    ? activeDeductionDialogue === null
+    : currentStep.hideDialogue;
 
   // Сворачиваемый стенд для быстрой проверки шагов Акта I, плашки Акта III и фильтра 1859
   const sandboxSlot = (
@@ -942,6 +1171,28 @@ export function ActOnePage() {
               >
                 Сц. 9.3
               </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isScene10Dialogue ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => {
+                  setSeenPhoto(true);
+                  setSeenDiary(true);
+                  goToStep('scene-10-01');
+                }}
+              >
+                Сц. 10
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isDeductionStep ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => {
+                  setSeenPhoto(true);
+                  setSeenDiary(true);
+                  goToStep('scene-10-deduction');
+                }}
+              >
+                10 · Дедукция
+              </button>
             </div>
           </div>
 
@@ -1019,9 +1270,9 @@ export function ActOnePage() {
       overlays={overlays}
       hotspots={hotspots}
       sprites={currentStep.sprites}
-      speaker={currentStep.speaker}
-      italic={currentStep.italic}
-      hideDialogue={currentStep.hideDialogue}
+      speaker={activeSpeaker}
+      italic={activeItalic}
+      hideDialogue={activeHideDialogue}
       text={activeText}
       sceneActions={sceneActions}
       advanceLabel={advanceLabel}

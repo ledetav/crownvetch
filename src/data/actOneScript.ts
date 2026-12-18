@@ -2,7 +2,7 @@
  * Сценарные шаги прототипа Акта I для маршрута /act-1.
  * Вынесены в отдельный модуль по принципу SRP, чтобы страница ActOnePage
  * отвечала только за состояние прохождения и рендер, а ассеты фонов/оверлеев,
- * тексты, спрайты и последовательность реплик Сцен 3–9.3 и перехода к Сцене 10 хранились изолированно.
+ * тексты, спрайты и последовательность реплик Сцен 3–10 и перехода к Сцене 11 хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem, GameWatchState } from '../types/game';
 
@@ -134,7 +134,19 @@ export type ActOneStepId =
   | 'scene-9-3-04'
   | 'scene-9-3-05'
   | 'scene-9-3-06'
-  | 'scene-10';
+  | 'scene-10-01'
+  | 'scene-10-02'
+  | 'scene-10-03'
+  | 'scene-10-04'
+  | 'scene-10-05'
+  | 'scene-10-06'
+  | 'scene-10-deduction'
+  | 'scene-10-07'
+  | 'scene-10-08'
+  | 'scene-10-09'
+  | 'scene-10-10'
+  | 'scene-10-11'
+  | 'scene-11';
 
 /** Описание одного шага сценария прототипа Акта I */
 export interface ActOneStep {
@@ -254,7 +266,8 @@ export function isLivingRoomSceneStep(stepId: ActOneStepId): boolean {
     stepId === 'scene-7-01' ||
     stepId === 'scene-7-02' ||
     stepId === 'scene-7-03' ||
-    stepId === 'scene-10'
+    stepId.startsWith('scene-10') ||
+    stepId === 'scene-11'
   );
 }
 
@@ -332,7 +345,8 @@ export function isPuddleWipedStep(stepId: ActOneStepId): boolean {
   return (
     stepId.startsWith('scene-4') ||
     stepId.startsWith('scene-7') ||
-    stepId === 'scene-10'
+    stepId.startsWith('scene-10') ||
+    stepId === 'scene-11'
   );
 }
 
@@ -1339,13 +1353,111 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     sprites: [],
   },
 
-  /* ===================== ПЕРЕХОД К СЦЕНЕ 10 ===================== */
-  'scene-10': {
-    id: 'scene-10',
+  /* ===================== СЦЕНА 10: ОСМЫСЛЕНИЕ И ДЕДУКЦИЯ ===================== */
+  'scene-10-01': {
+    id: 'scene-10-01',
+    mode: 'visual_novel',
+    text: 'Откинулся Лин Вэй на спинку дивана, сцепив пальцы на коленях, и уставился на разложенную перед ним старую холстину. В полумраке гостиной тускло поблёскивало окислившееся серебро, рядом темнел потёртый кожаный переплёт. Взгляд медленно переходил от одного к другому, анализируя ситуацию.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-10-02',
+  },
+  'scene-10-02': {
+    id: 'scene-10-02',
     mode: 'visual_novel',
     speaker: PROTAGONIST_TITLE,
     italic: true,
-    text: '[Сцена 10 · Оба предмета осмотрены, Лин Вэй решает поискать фотоателье для реставрации дагеротипа — в разработке.]',
+    text: 'Лин Сюань.. Дневник принадлежал исследователю и астроному. Он собирал какой-то оптический прибор, горел своей мечтой, ночами напролёт сидел над вычислениями — и в самый последний миг взял да всё перечеркнул.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-10-03',
+  },
+  'scene-10-03': {
+    id: 'scene-10-03',
+    mode: 'visual_novel',
+    text: 'Сдвинул кот брови, слишком уж знакомой, почти родной отзывалась в нём эта упрямая ночная возня с цифрами.',
+    sprites: protagonistSprite('upset', 'расстроенный · слой спрайта'),
+    nextStepId: 'scene-10-04',
+  },
+  'scene-10-04': {
+    id: 'scene-10-04',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Но почему? Да, расчёты у него не везде выходили идеальными, только для девятнадцатого века погрешность в пару угловых секунд — сущий пустяк. Как можно было вот так просто сдаться, стоя в одном-единственном шаге от цели? И что же такое нацарапали на этой проклятой, залитой чернилами телеграмме?..',
+    sprites: protagonistSprite('upset', 'расстроенный · слой спрайта'),
+    nextStepId: 'scene-10-05',
+  },
+  'scene-10-05': {
+    id: 'scene-10-05',
+    mode: 'visual_novel',
+    text: 'Выпрямился Лин Вэй, провёл ладонью по усталой морде, прогоняя липкую полуночную дрёму. Взгляд его снова перебежал от мутной пластинки к потрёпанному корешку — и вдруг зацепился за что-то неуловимое, ускользающее.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-10-06',
+  },
+  'scene-10-06': {
+    id: 'scene-10-06',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Надо подумать.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-10-deduction',
+  },
+  'scene-10-deduction': {
+    id: 'scene-10-deduction',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+  'scene-10-07': {
+    id: 'scene-10-07',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Точно! Если Лин Сюань — мой неизвестный предок, то единственный способ в этом убедиться — вытянуть детали с дагеротипа.',
+    sprites: protagonistSprite('idea', 'поймавший идею · слой спрайта'),
+    nextStepId: 'scene-10-08',
+  },
+  'scene-10-08': {
+    id: 'scene-10-08',
+    mode: 'visual_novel',
+    text: 'Бросил кот быстрый, нетерпеливый взгляд на потемневший квадратик серебра на столе. Под мутно-сизой плёнкой окисла всё ещё прятался призрачный силуэт — и теперь этот стылый кусочек металла казался уже не просто диковинной железкой с чердака, а настоящим ключом к давней семейной загадке.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-10-09',
+  },
+  'scene-10-09': {
+    id: 'scene-10-09',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Разглядеть бы наконец и этот странный прибор, и самого Лин Сюаня.. А заодно сверить его морду с теми безымянными, выцветшими карточками из старого семейного альбома.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-10-10',
+  },
+  'scene-10-10': {
+    id: 'scene-10-10',
+    mode: 'visual_novel',
+    text: 'Не мешкая более, потянулся Лин Вэй к отодвинутому на край журнального столика ноутбуку да подтянул его обратно к себе. Синеватый свет экрана вновь лёг на морду, выхватывая позабытые графики звёздной эволюции — только сейчас до них не было совершенно никакого дела.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-10-11',
+  },
+  'scene-10-11': {
+    id: 'scene-10-11',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Надо глянуть в сети, кто вообще в городе берётся за такую реставрацию..',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-11',
+  },
+
+  /* ===================== ПЕРЕХОД К СЦЕНЕ 11 ===================== */
+  'scene-11': {
+    id: 'scene-11',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: '[Сцена 11 · Поиск фотоателье в браузере ноутбука — в разработке.]',
     sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
   },
 };
@@ -1446,7 +1558,17 @@ export function resolveInitialActOneStep(sceneParam: string | null): ActOneStepI
       return 'scene-9-3-01';
     case '10':
     case 'scene-10':
-      return 'scene-10';
+    case 'scene-10-01':
+      return 'scene-10-01';
+    case '10-deduction':
+    case 'scene-10-deduction':
+      return 'scene-10-deduction';
+    case '10-end':
+    case 'scene-10-07':
+      return 'scene-10-07';
+    case '11':
+    case 'scene-11':
+      return 'scene-11';
     default:
       return 'intro';
   }
