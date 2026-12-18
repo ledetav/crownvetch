@@ -1,7 +1,7 @@
 /**
  * Интерактивный экран дедукции («чертоги разума») для Сцены 10 Акта I.
  * Затемняет фон гостиной, переносит в центр спрайт Лин Вэя (задумчивый → поймавший идею)
- * и отображает мягкие размытые облачка-узлы под текстом со сплошными нитями связей.
+ * и отображает мягкие размытые облачка-узлы под текстом без соединительных линий.
  * Осмысленные и неподходящие узлы, с которыми больше нельзя составить новую связку,
  * становятся некликабельными и теряют прозрачность.
  */
@@ -52,26 +52,7 @@ export interface ActOneDeductionBoardProps {
 }
 
 /**
- * Вычисляет плавную квадратичную кривую Безье между двумя узлами на холсте 1280×720.
- * @param fromId Исходный узел.
- * @param toId Целевой узел.
- * @param lift Вертикальный прогиб дуги (отрицательное значение выгибает вверх).
- * @returns Строка атрибута d для SVG-пути.
- */
-function buildCurvedLinkPath(
-  fromId: DeductionNodeId,
-  toId: DeductionNodeId,
-  lift = -26,
-): string {
-  const from = ACT_ONE_DEDUCTION_NODES[fromId];
-  const to = ACT_ONE_DEDUCTION_NODES[toId];
-  const midX = (from.x + to.x) / 2;
-  const midY = (from.y + to.y) / 2 + lift;
-  return `M ${from.x} ${from.y} Q ${midX} ${midY} ${to.x} ${to.y}`;
-}
-
-/**
- * Рендерит затемнённый экран дедукции со спрайтом Лин Вэя, размытыми облачками узлов и сплошными линиями связей.
+ * Рендерит затемнённый экран дедукции со спрайтом Лин Вэя и размытыми облачками узлов.
  * @param props Текущее состояние графа дедукции и обработчики взаимодействия.
  * @returns JSX-разметка интерактива Сцены 10.
  */
@@ -164,7 +145,7 @@ export function ActOneDeductionBoard({
       className={`act-deduction-board ${dialogueActive ? 'act-deduction-board--dialogue-open' : ''}`}
       aria-label="Экран дедукции Лин Вэя"
     >
-      {/* Атмосферное свечение и сплошные SVG-нити связей между облачками (без пунктира) */}
+      {/* Атмосферное мягкое свечение по центру за спрайтом Лин Вэя */}
       <svg
         className="act-deduction-board__svg"
         viewBox="0 0 1280 720"
@@ -180,51 +161,6 @@ export function ActOneDeductionBoard({
         </defs>
 
         <rect width="1280" height="720" fill="url(#deductionCenterGlow)" />
-
-        {/* Сплошные тонкие нити происхождения: стартовый факт → выведенная мысль */}
-        {unlockedNodeIds.map((nodeId) => {
-          const node = ACT_ONE_DEDUCTION_NODES[nodeId];
-          if (node.kind !== 'insight') {
-            return null;
-          }
-          return node.parentIds.map((parentId) => (
-            <path
-              key={`${parentId}-${nodeId}`}
-              d={buildCurvedLinkPath(parentId, nodeId, -18)}
-              className="act-deduction-link act-deduction-link--derived"
-            />
-          ));
-        })}
-
-        {/* Сплошная нить проверяемой или ошибочной пары между двумя узлами-мыслями */}
-        {highlightedPair && (
-          <path
-            d={buildCurvedLinkPath(
-              highlightedPair.firstId,
-              highlightedPair.secondId,
-              highlightedPair.status === 'matched' ? -72 : 34,
-            )}
-            className={`act-deduction-link ${
-              highlightedPair.status === 'matched'
-                ? 'act-deduction-link--matched'
-                : 'act-deduction-link--error'
-            }`}
-          />
-        )}
-
-        {/* Сплошные золотые лучи, сводящие верную пару к облачку итогового вывода */}
-        {conclusionUnlocked && (
-          <>
-            <path
-              d={buildCurvedLinkPath('common-surname', 'restore-portrait', -48)}
-              className="act-deduction-link act-deduction-link--conclusion"
-            />
-            <path
-              d={buildCurvedLinkPath('chance-to-see-face', 'restore-portrait', -48)}
-              className="act-deduction-link act-deduction-link--conclusion"
-            />
-          </>
-        )}
       </svg>
 
       {/* Компактная подсказка текущего шага в правом верхнем углу */}

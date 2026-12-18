@@ -2017,36 +2017,6 @@
   pointer-events: none;
 }
 
-.act-deduction-link {
-  fill: none;
-  stroke-linecap: round;
-  transition: stroke 0.24s ease, opacity 0.24s ease;
-}
-
-.act-deduction-link--derived {
-  stroke: rgba(120, 200, 216, 0.28);
-  stroke-width: 1.4;
-}
-
-.act-deduction-link--error {
-  stroke: rgba(232, 108, 104, 0.78);
-  stroke-width: 2;
-  filter: drop-shadow(0 0 8px rgba(232, 108, 104, 0.42));
-}
-
-.act-deduction-link--matched {
-  stroke: rgba(232, 190, 103, 0.62);
-  stroke-width: 1.9;
-  filter: drop-shadow(0 0 10px rgba(232, 190, 103, 0.34));
-}
-
-.act-deduction-link--conclusion {
-  stroke: rgba(246, 209, 126, 0.88);
-  stroke-width: 2.3;
-  filter: drop-shadow(0 0 12px rgba(232, 190, 103, 0.52));
-  animation: gameStepFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .act-deduction-hint {
   position: absolute;
   top: 20px;
@@ -2380,7 +2350,6 @@
   .act-diary-telegram-enter,
   .act-diary-reader__spread,
   .act-deduction-board,
-  .act-deduction-link--conclusion,
   .act-deduction-cloud,
   .act-deduction-cloud--conclusion::before,
   .game-watch__colon,
@@ -2407,7 +2376,6 @@
   .act-hands-photo__sheen,
   .act-diary-font-toggle,
   .act-diary-nav-btn,
-  .act-deduction-link,
   .act-deduction-sprite__placeholder,
   .act-deduction-cloud,
   .act-deduction-cloud::before {
