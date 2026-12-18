@@ -1,11 +1,14 @@
 /**
  * Интерактивный экран дедукции («чертоги разума») для Сцены 10 Акта I.
  * Затемняет фон гостиной, переносит в центр спрайт Лин Вэя (задумчивый → поймавший идею)
- * и отображает облачка узлов фактов, мыслей и итогового вывода с SVG-нитями связей.
+ * и отображает мягкие размытые облачка-узлы под текстом со сплошными нитями связей.
+ * Осмысленные и неподходящие узлы, с которыми больше нельзя составить новую связку,
+ * становятся некликабельными и теряют прозрачность.
  */
 import { useEffect } from 'react';
 import {
   ACT_ONE_DEDUCTION_NODES,
+  getDeductionPairKey,
   type DeductionInsightNodeId,
   type DeductionNodeId,
   type DeductionSourceNodeId,
@@ -28,6 +31,8 @@ export interface ActOneDeductionBoardProps {
   unlockedNodeIds: DeductionNodeId[];
   /** Стартовые узлы, которые игрок уже осмыслил */
   comprehendedIds: DeductionSourceNodeId[];
+  /** Ключи уже проверенных ошибочных пар, чтобы исключать повторный выбор тупиковых связок */
+  testedWrongPairs: string[];
   /** Текущий первый выбранный узел-мысль для сопоставления */
   selectedInsightId: DeductionInsightNodeId | null;
   /** Пара узлов с временной или закреплённой подсветкой связки */
@@ -66,13 +71,14 @@ function buildCurvedLinkPath(
 }
 
 /**
- * Рендерит затемнённый экран дедукции со спрайтом Лин Вэя, облачками узлов и линиями связей.
+ * Рендерит затемнённый экран дедукции со спрайтом Лин Вэя, размытыми облачками узлов и сплошными линиями связей.
  * @param props Текущее состояние графа дедукции и обработчики взаимодействия.
  * @returns JSX-разметка интерактива Сцены 10.
  */
 export function ActOneDeductionBoard({
   unlockedNodeIds,
   comprehendedIds,
+  testedWrongPairs,
   selectedInsightId,
   highlightedPair,
   conclusionUnlocked,
@@ -84,9 +90,38 @@ export function ActOneDeductionBoard({
 }: ActOneDeductionBoardProps) {
   const unlockedSet = new Set<DeductionNodeId>(unlockedNodeIds);
   const comprehendedSet = new Set<DeductionSourceNodeId>(comprehendedIds);
-  const unlockedInsightCount = unlockedNodeIds.filter(
-    (id) => ACT_ONE_DEDUCTION_NODES[id].kind === 'insight',
-  ).length;
+  const testedWrongSet = new Set<string>(testedWrongPairs);
+
+  const unlockedInsightIds = unlockedNodeIds.filter(
+    (id): id is DeductionInsightNodeId => ACT_ONE_DEDUCTION_NODES[id].kind === 'insight',
+  );
+
+  /**
+   * Проверяет, остались ли у узла-мысли доступные непроверенные партнёры среди открытых узлов.
+   * Если все пары с этим узлом уже оказались ошибочными (или пара с выбранным узлом уже не подошла),
+   * узел считается неподходящим и делается некликабельным с пониженной прозрачностью.
+   */
+  const isInsightUnavailable = (nodeId: DeductionInsightNodeId): boolean => {
+    if (conclusionUnlocked) {
+      return true;
+    }
+
+    // Если уже выбран другой узел, проверяем, не проваливалась ли их пара ранее
+    if (selectedInsightId && selectedInsightId !== nodeId) {
+      return testedWrongSet.has(getDeductionPairKey(selectedInsightId, nodeId));
+    }
+
+    // Если ни один узел не выбран (или выбран сам nodeId), проверяем, есть ли хотя бы один непроверенный открытый партнёр
+    const otherUnlocked = unlockedInsightIds.filter((otherId) => otherId !== nodeId);
+    if (otherUnlocked.length === 0) {
+      return false;
+    }
+
+    const hasUntestedPartner = otherUnlocked.some(
+      (otherId) => !testedWrongSet.has(getDeductionPairKey(nodeId, otherId)),
+    );
+    return !hasUntestedPartner;
+  };
 
   // Разрешаем подать готовый вывод клавишей Enter / Space, когда реплика озарения уже прочитана
   useEffect(() => {
@@ -112,12 +147,13 @@ export function ActOneDeductionBoard({
   }, [conclusionUnlocked, dialogueActive, onSubmitConclusion]);
 
   // Контекстная подсказка в правом верхнем углу экрана дедукции
+  const hasAnyAvailableInsightPair = unlockedInsightIds.some((id) => !isInsightUnavailable(id));
   const hintText = conclusionUnlocked
-    ? 'Вывод готов — нажмите на облачко вывода, чтобы продолжить'
+    ? 'Нажмите на вывод, чтобы продолжить'
     : selectedInsightId
-      ? 'Выберите второй узел-мысль для сопоставления (или нажмите снова для отмены)'
-      : unlockedInsightCount >= 2
-        ? 'Сопоставьте два узла-мысли или осмыслите оставшийся факт'
+      ? 'Выберите второй узел для сопоставления'
+      : hasAnyAvailableInsightPair && unlockedInsightIds.length >= 2
+        ? 'Сопоставьте два узла или осмыслите оставшийся факт'
         : 'Нажмите на стартовый узел, чтобы осмыслить находку';
 
   const spriteMoodLabel =
@@ -128,7 +164,7 @@ export function ActOneDeductionBoard({
       className={`act-deduction-board ${dialogueActive ? 'act-deduction-board--dialogue-open' : ''}`}
       aria-label="Экран дедукции Лин Вэя"
     >
-      {/* Атмосферная астрономическая сетка и SVG-нити связей между облачками */}
+      {/* Атмосферное свечение и сплошные SVG-нити связей между облачками (без пунктира) */}
       <svg
         className="act-deduction-board__svg"
         viewBox="0 0 1280 720"
@@ -145,15 +181,7 @@ export function ActOneDeductionBoard({
 
         <rect width="1280" height="720" fill="url(#deductionCenterGlow)" />
 
-        {/* Тонкие астрономические орбиты вокруг силуэта Лин Вэя */}
-        <g className="act-deduction-board__astrolabe">
-          <circle cx="640" cy="370" r="196" fill="none" stroke="rgba(234, 226, 208, 0.08)" strokeDasharray="4 8" />
-          <circle cx="640" cy="370" r="326" fill="none" stroke="rgba(59, 199, 214, 0.07)" strokeDasharray="2 10" />
-          <line x1="210" y1="370" x2="1070" y2="370" stroke="rgba(234, 226, 208, 0.045)" />
-          <line x1="640" y1="60" x2="640" y2="540" stroke="rgba(234, 226, 208, 0.045)" />
-        </g>
-
-        {/* Нити происхождения: стартовый факт → выведенная мысль */}
+        {/* Сплошные тонкие нити происхождения: стартовый факт → выведенная мысль */}
         {unlockedNodeIds.map((nodeId) => {
           const node = ACT_ONE_DEDUCTION_NODES[nodeId];
           if (node.kind !== 'insight') {
@@ -168,7 +196,7 @@ export function ActOneDeductionBoard({
           ));
         })}
 
-        {/* Нить проверяемой или ошибочной пары между двумя узлами-мыслями */}
+        {/* Сплошная нить проверяемой или ошибочной пары между двумя узлами-мыслями */}
         {highlightedPair && (
           <path
             d={buildCurvedLinkPath(
@@ -184,7 +212,7 @@ export function ActOneDeductionBoard({
           />
         )}
 
-        {/* Золотые лучи, сводящие верную пару к облачку итогового вывода */}
+        {/* Сплошные золотые лучи, сводящие верную пару к облачку итогового вывода */}
         {conclusionUnlocked && (
           <>
             <path
@@ -219,7 +247,7 @@ export function ActOneDeductionBoard({
         </div>
       </div>
 
-      {/* Облачка узлов фактов, мыслей и итогового вывода */}
+      {/* Размытые облачка узлов фактов, мыслей и итогового вывода без статусных подписей */}
       <div className="act-deduction-nodes" role="group" aria-label="Узлы размышлений">
         {unlockedNodeIds.map((nodeId) => {
           const node = ACT_ONE_DEDUCTION_NODES[nodeId];
@@ -232,31 +260,21 @@ export function ActOneDeductionBoard({
             isInsight &&
             highlightedPair !== null &&
             (highlightedPair.firstId === node.id || highlightedPair.secondId === node.id);
+          const isErrorNode =
+            isInsight && isInHighlightedPair && highlightedPair?.status === 'error';
           const isMatchedNode =
             isInsight &&
             (conclusionUnlocked ||
               (isInHighlightedPair && highlightedPair?.status === 'matched')) &&
             (node.id === 'common-surname' || node.id === 'chance-to-see-face');
-          const isErrorNode =
-            isInsight && isInHighlightedPair && highlightedPair?.status === 'error';
 
-          // После открытия вывода узлы-мысли фиксируются, а кликабельным остаётся только вывод
-          const isDisabled =
-            dialogueActive ||
-            isComprehended ||
-            (isInsight && conclusionUnlocked);
+          // Неподходящий или исчерпанный узел-мысль (исключая момент показа самой ошибочной реакции)
+          const isUnavailableInsight =
+            isInsight && !isErrorNode && isInsightUnavailable(node.id as DeductionInsightNodeId);
 
-          const statusTag = isConclusion
-            ? 'Подать вывод →'
-            : isComprehended
-              ? 'Осмыслено'
-              : isSelected
-                ? 'Выбрано · 1/2'
-                : isMatchedNode
-                  ? 'Связано'
-                  : isSource
-                    ? 'Осмыслить'
-                    : node.kicker;
+          // Осмысленные узлы и неподходящие узлы становятся некликабельными и полупрозрачными
+          const isDimmed = isComprehended || (isUnavailableInsight && !isMatchedNode);
+          const isDisabled = dialogueActive || isComprehended || isUnavailableInsight;
 
           const handleClick = () => {
             if (isDisabled) {
@@ -277,7 +295,7 @@ export function ActOneDeductionBoard({
               type="button"
               disabled={isDisabled}
               className={`act-deduction-cloud act-deduction-cloud--${node.kind} ${
-                isComprehended ? 'act-deduction-cloud--comprehended' : ''
+                isDimmed ? 'act-deduction-cloud--dimmed' : ''
               } ${isSelected ? 'act-deduction-cloud--selected' : ''} ${
                 isMatchedNode ? 'act-deduction-cloud--matched' : ''
               } ${isErrorNode ? 'act-deduction-cloud--error' : ''}`}
@@ -288,8 +306,6 @@ export function ActOneDeductionBoard({
               aria-pressed={isInsight ? isSelected : undefined}
               onClick={handleClick}
             >
-              <span className="act-deduction-cloud__pin" aria-hidden="true" />
-              <span className="act-deduction-cloud__kicker">{statusTag}</span>
               <span className="act-deduction-cloud__title">{node.title}</span>
             </button>
           );

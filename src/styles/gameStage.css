@@ -2024,29 +2024,26 @@
 }
 
 .act-deduction-link--derived {
-  stroke: rgba(120, 200, 216, 0.36);
-  stroke-width: 1.8;
-  stroke-dasharray: 5 6;
+  stroke: rgba(120, 200, 216, 0.28);
+  stroke-width: 1.4;
 }
 
 .act-deduction-link--error {
-  stroke: rgba(232, 108, 104, 0.85);
-  stroke-width: 2.4;
-  stroke-dasharray: 6 6;
-  filter: drop-shadow(0 0 8px rgba(232, 108, 104, 0.45));
+  stroke: rgba(232, 108, 104, 0.78);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 8px rgba(232, 108, 104, 0.42));
 }
 
 .act-deduction-link--matched {
-  stroke: rgba(232, 190, 103, 0.72);
-  stroke-width: 2.2;
-  stroke-dasharray: 4 5;
-  filter: drop-shadow(0 0 10px rgba(232, 190, 103, 0.38));
+  stroke: rgba(232, 190, 103, 0.62);
+  stroke-width: 1.9;
+  filter: drop-shadow(0 0 10px rgba(232, 190, 103, 0.34));
 }
 
 .act-deduction-link--conclusion {
-  stroke: rgba(246, 209, 126, 0.92);
-  stroke-width: 2.6;
-  filter: drop-shadow(0 0 12px rgba(232, 190, 103, 0.55));
+  stroke: rgba(246, 209, 126, 0.88);
+  stroke-width: 2.3;
+  filter: drop-shadow(0 0 12px rgba(232, 190, 103, 0.52));
   animation: gameStepFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -2124,7 +2121,7 @@
   pointer-events: none;
 }
 
-/* Облачко-узел размышлений на экране дедукции */
+/* Мягкое размытое облачко-ореол под текстом узла (без жёстких рамок и пунктира) */
 @keyframes deductionCloudAppear {
   from {
     opacity: 0;
@@ -2139,212 +2136,230 @@
 @keyframes deductionConclusionPulse {
   0%,
   100% {
-    box-shadow:
-      0 14px 32px rgba(0, 0, 0, 0.72),
-      0 0 22px rgba(232, 190, 103, 0.34);
+    opacity: 0.78;
+    transform: scale(1);
   }
   50% {
-    box-shadow:
-      0 18px 40px rgba(0, 0, 0, 0.78),
-      0 0 36px rgba(246, 209, 126, 0.62);
+    opacity: 1;
+    transform: scale(1.07);
   }
 }
 
 .act-deduction-cloud {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 266px;
+  isolation: isolate;
+  width: 276px;
   min-height: 76px;
-  padding: 12px 18px 13px;
-  border-radius: 26px;
+  padding: 18px 24px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   text-align: center;
   pointer-events: auto;
   cursor: pointer;
-  background: radial-gradient(
-    ellipse at 50% 24%,
-    rgba(24, 37, 45, 0.94) 0%,
-    rgba(12, 20, 26, 0.94) 100%
-  );
-  border: 1px solid rgba(234, 226, 208, 0.34);
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.66),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: transparent;
+  border: none;
+  box-shadow: none;
   color: var(--text-primary);
   animation: deductionCloudAppear 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    background-color 0.18s ease,
-    box-shadow 0.18s ease,
-    opacity 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.26s ease, filter 0.22s ease;
+}
+
+/* Основное размытое облако-подложка за текстом */
+.act-deduction-cloud::before {
+  content: '';
+  position: absolute;
+  inset: -4px -10px;
+  z-index: -1;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(24, 42, 52, 0.88) 0%,
+    rgba(16, 30, 38, 0.62) 48%,
+    rgba(8, 16, 22, 0) 76%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.22s ease, background 0.22s ease, filter 0.22s ease;
 }
 
 .act-deduction-cloud:hover:not(:disabled),
 .act-deduction-cloud:focus-visible:not(:disabled) {
   outline: none;
-  transform: translate(-50%, -53%) scale(1.025);
-  border-color: var(--accent-amber);
-  box-shadow:
-    0 16px 34px rgba(0, 0, 0, 0.74),
-    0 0 24px rgba(232, 190, 103, 0.3);
+  transform: translate(-50%, -52%) scale(1.04);
+}
+
+.act-deduction-cloud:hover:not(:disabled)::before,
+.act-deduction-cloud:focus-visible:not(:disabled)::before {
+  transform: scale(1.08);
+  filter: blur(16px);
 }
 
 .act-deduction-cloud:disabled {
   cursor: default;
-}
-
-.act-deduction-cloud__pin {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(234, 226, 208, 0.52);
-  box-shadow: 0 0 8px rgba(234, 226, 208, 0.45);
-}
-
-.act-deduction-cloud__kicker {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  pointer-events: none;
 }
 
 .act-deduction-cloud__title {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-condensed);
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 600;
   line-height: 1.18;
   letter-spacing: 0.04em;
-  color: #f4ecdc;
+  color: #f6efe0;
+  text-shadow:
+    0 2px 14px rgba(4, 8, 12, 0.96),
+    0 0 24px rgba(4, 8, 12, 0.85);
 }
 
-/* Стартовый узел факта: янтарный акцент до осмысления, приглушается после осмысления */
+/* Стартовый узел факта: мягкое янтарное облако */
 .act-deduction-cloud--source {
-  width: 248px;
-  border-color: rgba(232, 190, 103, 0.68);
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.68),
-    0 0 18px rgba(232, 190, 103, 0.16);
+  width: 262px;
 }
 
-.act-deduction-cloud--source .act-deduction-cloud__pin {
-  background: var(--accent-amber);
-  box-shadow: 0 0 10px rgba(232, 190, 103, 0.75);
+.act-deduction-cloud--source::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(232, 190, 103, 0.36) 0%,
+    rgba(136, 98, 38, 0.28) 44%,
+    rgba(10, 16, 22, 0) 76%
+  );
 }
 
-.act-deduction-cloud--source .act-deduction-cloud__kicker {
-  color: var(--accent-amber);
+.act-deduction-cloud--source:hover:not(:disabled)::before,
+.act-deduction-cloud--source:focus-visible:not(:disabled)::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(246, 209, 126, 0.5) 0%,
+    rgba(168, 122, 48, 0.34) 46%,
+    rgba(10, 16, 22, 0) 78%
+  );
 }
 
-.act-deduction-cloud--comprehended {
-  opacity: 0.56;
-  border-style: dashed;
-  border-color: rgba(234, 226, 208, 0.24);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
-}
-
-.act-deduction-cloud--comprehended .act-deduction-cloud__pin {
-  background: rgba(120, 200, 216, 0.45);
-  box-shadow: none;
-}
-
-.act-deduction-cloud--comprehended .act-deduction-cloud__kicker {
-  color: var(--text-muted);
-}
-
-/* Выведенный узел-мысль: холодный астрономический циан для сопоставления */
+/* Выведенный узел-мысль: мягкое лунно-циановое облако */
 .act-deduction-cloud--insight {
-  width: 268px;
-  border-color: rgba(59, 199, 214, 0.56);
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.68),
-    0 0 18px rgba(59, 199, 214, 0.14);
+  width: 284px;
 }
 
-.act-deduction-cloud--insight .act-deduction-cloud__pin {
-  background: var(--glitch-cyan);
-  box-shadow: 0 0 10px rgba(59, 199, 214, 0.72);
+.act-deduction-cloud--insight::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(59, 199, 214, 0.32) 0%,
+    rgba(24, 88, 108, 0.28) 46%,
+    rgba(10, 16, 22, 0) 76%
+  );
 }
 
-.act-deduction-cloud--insight .act-deduction-cloud__kicker {
-  color: var(--glitch-cyan);
+.act-deduction-cloud--insight:hover:not(:disabled)::before,
+.act-deduction-cloud--insight:focus-visible:not(:disabled)::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(110, 226, 238, 0.46) 0%,
+    rgba(36, 124, 148, 0.34) 48%,
+    rgba(10, 16, 22, 0) 78%
+  );
 }
 
+/* Выбранный первый узел для сопоставления: яркое свечение облака без текстовых ярлыков */
 .act-deduction-cloud--selected {
-  transform: translate(-50%, -53%) scale(1.03);
-  border-color: #7ee9f5;
-  background: radial-gradient(
-    ellipse at 50% 24%,
-    rgba(25, 58, 69, 0.96) 0%,
-    rgba(13, 30, 38, 0.96) 100%
-  );
-  box-shadow:
-    0 16px 34px rgba(0, 0, 0, 0.76),
-    0 0 28px rgba(59, 199, 214, 0.46);
+  transform: translate(-50%, -52%) scale(1.05);
 }
 
+.act-deduction-cloud--selected::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(126, 233, 245, 0.58) 0%,
+    rgba(44, 148, 174, 0.4) 48%,
+    rgba(10, 16, 22, 0) 78%
+  );
+  filter: blur(16px);
+}
+
+.act-deduction-cloud--selected .act-deduction-cloud__title {
+  color: #ffffff;
+  text-shadow:
+    0 0 16px rgba(126, 233, 245, 0.55),
+    0 2px 14px rgba(4, 8, 12, 0.96);
+}
+
+/* Узлы, образовавшие верную связку */
 .act-deduction-cloud--matched {
-  border-color: rgba(246, 209, 126, 0.85);
-  box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.72),
-    0 0 22px rgba(232, 190, 103, 0.34);
+  opacity: 0.72;
 }
 
-.act-deduction-cloud--matched .act-deduction-cloud__pin {
-  background: var(--accent-amber);
-  box-shadow: 0 0 10px rgba(232, 190, 103, 0.85);
-}
-
-.act-deduction-cloud--matched .act-deduction-cloud__kicker {
-  color: var(--accent-amber);
-}
-
-.act-deduction-cloud--error {
-  border-color: rgba(232, 108, 104, 0.88);
-  box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.72),
-    0 0 24px rgba(232, 108, 104, 0.38);
-}
-
-.act-deduction-cloud--error .act-deduction-cloud__kicker {
-  color: #f08a86;
-}
-
-/* Финальный узел-вывод над головой Лин Вэя */
-.act-deduction-cloud--conclusion {
-  width: 344px;
-  min-height: 86px;
-  padding: 14px 24px 15px;
-  border-radius: 30px;
+.act-deduction-cloud--matched::before {
   background: radial-gradient(
-    ellipse at 50% 20%,
-    rgba(64, 48, 22, 0.96) 0%,
-    rgba(24, 19, 13, 0.96) 100%
+    ellipse at center,
+    rgba(232, 190, 103, 0.42) 0%,
+    rgba(148, 108, 42, 0.26) 46%,
+    rgba(10, 16, 22, 0) 76%
   );
-  border: 1.5px solid rgba(246, 209, 126, 0.92);
-  animation:
-    deductionCloudAppear 0.42s cubic-bezier(0.22, 1, 0.36, 1) both,
-    deductionConclusionPulse 2.2s ease-in-out 0.42s infinite;
 }
 
-.act-deduction-cloud--conclusion .act-deduction-cloud__pin {
-  background: #fde29d;
-  box-shadow: 0 0 12px rgba(253, 226, 157, 0.92);
+/* Временная тёпло-алая подсветка ошибочной пары на время реплики */
+.act-deduction-cloud--error::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(232, 108, 104, 0.46) 0%,
+    rgba(142, 46, 46, 0.32) 48%,
+    rgba(10, 16, 22, 0) 76%
+  );
 }
 
-.act-deduction-cloud--conclusion .act-deduction-cloud__kicker {
-  color: #f8d481;
-  font-weight: 700;
+/* Осмысленные стартовые узлы и неподходящие/исчерпанные узлы: некликабельны и приглушены */
+.act-deduction-cloud--dimmed {
+  opacity: 0.34;
+  cursor: default;
+  pointer-events: none;
+}
+
+.act-deduction-cloud--dimmed::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(120, 138, 148, 0.22) 0%,
+    rgba(32, 44, 52, 0.16) 48%,
+    rgba(10, 16, 22, 0) 76%
+  );
+}
+
+/* Финальный узел-вывод над головой Лин Вэя: тёплое золотистое облако озарения */
+.act-deduction-cloud--conclusion {
+  width: 368px;
+  min-height: 92px;
+  padding: 20px 28px;
+}
+
+.act-deduction-cloud--conclusion::before {
+  inset: -8px -16px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(250, 214, 126, 0.56) 0%,
+    rgba(206, 148, 52, 0.36) 46%,
+    rgba(16, 18, 22, 0) 78%
+  );
+  filter: blur(18px);
+  animation: deductionConclusionPulse 2.4s ease-in-out infinite;
+}
+
+.act-deduction-cloud--conclusion:hover:not(:disabled)::before,
+.act-deduction-cloud--conclusion:focus-visible:not(:disabled)::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 226, 146, 0.72) 0%,
+    rgba(224, 166, 64, 0.44) 48%,
+    rgba(16, 18, 22, 0) 80%
+  );
 }
 
 .act-deduction-cloud--conclusion .act-deduction-cloud__title {
-  font-size: 21px;
-  color: #fff6e1;
+  font-size: 23px;
+  color: #fff8e6;
+  text-shadow:
+    0 0 18px rgba(248, 212, 128, 0.52),
+    0 2px 14px rgba(4, 8, 12, 0.96);
 }
 
 .act-deduction-board--dialogue-open .act-deduction-cloud {
@@ -2367,7 +2382,7 @@
   .act-deduction-board,
   .act-deduction-link--conclusion,
   .act-deduction-cloud,
-  .act-deduction-cloud--conclusion,
+  .act-deduction-cloud--conclusion::before,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
@@ -2394,7 +2409,8 @@
   .act-diary-nav-btn,
   .act-deduction-link,
   .act-deduction-sprite__placeholder,
-  .act-deduction-cloud {
+  .act-deduction-cloud,
+  .act-deduction-cloud::before {
     transition: none;
   }
 }

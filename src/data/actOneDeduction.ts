@@ -159,6 +159,19 @@ export const DEDUCTION_COMPREHENSION_STEPS: Record<
 };
 
 /**
+ * Формирует каноничный ключ пары из двух узлов-мыслей независимо от порядка выбора.
+ * @param firstId Первый узел-мысль.
+ * @param secondId Второй узел-мысль.
+ * @returns Отсортированный строковый ключ пары.
+ */
+export function getDeductionPairKey(
+  firstId: DeductionInsightNodeId,
+  secondId: DeductionInsightNodeId,
+): string {
+  return [firstId, secondId].sort().join('+');
+}
+
+/**
  * Проверяет логическую связку между двумя выбранными узлами-мыслями в Сцене 10.
  * @param firstId Первый выбранный узел-мысль.
  * @param secondId Второй выбранный узел-мысль.
@@ -168,7 +181,7 @@ export function resolveDeductionPair(
   firstId: DeductionInsightNodeId,
   secondId: DeductionInsightNodeId,
 ): DeductionPairResolution {
-  const pairKey = [firstId, secondId].sort().join('+');
+  const pairKey = getDeductionPairKey(firstId, secondId);
 
   // Верная связка: Общая фамилия и дом + Шанс увидеть лицо → Отреставрировать портрет предка
   if (pairKey === 'chance-to-see-face+common-surname') {

@@ -42,6 +42,7 @@ import { GameWatchWidget } from '../components/game/GameWatchWidget';
 import {
   DEDUCTION_COMPREHENSION_STEPS,
   DEDUCTION_INITIAL_NODE_IDS,
+  getDeductionPairKey,
   resolveDeductionPair,
   type DeductionInsightNodeId,
   type DeductionNodeId,
@@ -108,6 +109,7 @@ export function ActOnePage() {
   const [deductionComprehendedIds, setDeductionComprehendedIds] = useState<
     DeductionSourceNodeId[]
   >([]);
+  const [deductionTestedWrongPairs, setDeductionTestedWrongPairs] = useState<string[]>([]);
   const [deductionSelectedInsight, setDeductionSelectedInsight] =
     useState<DeductionInsightNodeId | null>(null);
   const [deductionHighlightedPair, setDeductionHighlightedPair] =
@@ -258,6 +260,7 @@ export function ActOnePage() {
   const resetDeductionState = useCallback(() => {
     setDeductionUnlockedIds([...DEDUCTION_INITIAL_NODE_IDS]);
     setDeductionComprehendedIds([]);
+    setDeductionTestedWrongPairs([]);
     setDeductionSelectedInsight(null);
     setDeductionHighlightedPair(null);
     setDeductionConclusionUnlocked(false);
@@ -460,6 +463,11 @@ export function ActOnePage() {
       }
 
       // Второй узел в паре — проверяем логическую связку
+      const pairKey = getDeductionPairKey(deductionSelectedInsight, insightId);
+      if (deductionTestedWrongPairs.includes(pairKey)) {
+        return;
+      }
+
       const resolution = resolveDeductionPair(deductionSelectedInsight, insightId);
       setDeductionSelectedInsight(null);
       setDeductionSpriteMood(resolution.spriteMood);
@@ -472,6 +480,8 @@ export function ActOnePage() {
       if (resolution.isCorrect && resolution.unlocksConclusionId) {
         unlockDeductionNode(resolution.unlocksConclusionId);
         setDeductionConclusionUnlocked(true);
+      } else {
+        setDeductionTestedWrongPairs((prev) => (prev.includes(pairKey) ? prev : [...prev, pairKey]));
       }
 
       setDeductionDialogueQueue([{ text: resolution.text }]);
@@ -486,6 +496,7 @@ export function ActOnePage() {
       deductionConclusionUnlocked,
       deductionDialogueQueue.length,
       deductionSelectedInsight,
+      deductionTestedWrongPairs,
       unlockDeductionNode,
       appendLogEntry,
     ],
@@ -826,6 +837,7 @@ export function ActOnePage() {
       <ActOneDeductionBoard
         unlockedNodeIds={deductionUnlockedIds}
         comprehendedIds={deductionComprehendedIds}
+        testedWrongPairs={deductionTestedWrongPairs}
         selectedInsightId={deductionSelectedInsight}
         highlightedPair={deductionHighlightedPair}
         conclusionUnlocked={deductionConclusionUnlocked}
