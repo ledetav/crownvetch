@@ -12,6 +12,8 @@ import {
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_STEPS,
 } from './actOneScript';
+import { ACT_TWO_STEPS } from './actTwoScript';
+import type { GameSpriteItem } from '../types/game';
 
 /** Порядковый номер акта игры */
 export type GameActId = 1 | 2 | 3 | 4;
@@ -30,13 +32,14 @@ export interface GameActAssetManifest {
 }
 
 /**
- * Собирает уникальные непустые пути реальных спрайтов, подключённых в шагах Акта I.
+ * Собирает уникальные непустые пути реальных спрайтов, подключённых в шагах сценария акта.
  * Позволяет автоматически подхватывать новые спрайты в предзагрузку сразу после их добавления в сценарий.
- * @returns Уникальный список путей спрайтов Акта I.
+ * @param steps Карта шагов сценария акта с массивом спрайтов.
+ * @returns Уникальный список путей спрайтов указанного акта.
  */
-function collectActOneSpritePaths(): string[] {
+function collectScriptSpritePaths(steps: Record<string, { sprites: GameSpriteItem[] }>): string[] {
   const uniquePaths = new Set<string>();
-  Object.values(ACT_ONE_STEPS).forEach((step) => {
+  Object.values(steps).forEach((step) => {
     step.sprites.forEach((sprite) => {
       if (sprite.src && sprite.src.trim()) {
         uniquePaths.add(sprite.src.trim());
@@ -50,7 +53,7 @@ function collectActOneSpritePaths(): string[] {
 export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> = {
   1: {
     backgrounds: [ACT_ONE_INTRO_BG, ACT_ONE_LIVING_ROOM_BG],
-    sprites: collectActOneSpritePaths(),
+    sprites: collectScriptSpritePaths(ACT_ONE_STEPS),
     items: [
       ACT_ONE_LIVING_ROOM_OVERLAYS.puddle,
       ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight,
@@ -62,7 +65,7 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
   // ассеты, присутствующие сразу в нескольких актах, автоматически сохраняются в памяти без повторной загрузки.
   2: {
     backgrounds: [],
-    sprites: [],
+    sprites: collectScriptSpritePaths(ACT_TWO_STEPS),
     items: [],
   },
   3: {

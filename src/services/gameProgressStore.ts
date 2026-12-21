@@ -5,6 +5,7 @@
  * страницы игрок возвращался ровно на ту точку, где остановился.
  */
 import { ACT_ONE_STEPS, type ActOneStepId } from '../data/actOneScript';
+import { ACT_TWO_STEPS, type ActTwoStepId } from '../data/actTwoScript';
 import type { GameActId } from '../data/gameActAssets';
 import type { GameLogEntry } from '../types/game';
 
@@ -34,6 +35,14 @@ export interface SavedActOneProgress {
   logEntries: GameLogEntry[];
 }
 
+/** Сохранённое состояние прохождения Акта II */
+export interface SavedActTwoProgress {
+  /** Точный идентификатор фразы/шага Акта II (якорь точки остановки) */
+  stepId: ActTwoStepId;
+  /** История пройденных реплик Акта II для системного окна «Лог» */
+  logEntries: GameLogEntry[];
+}
+
 /** Полный снимок автосохранения игры в localStorage */
 export interface SavedGameProgress {
   /** Версия формата сохранения */
@@ -44,6 +53,8 @@ export interface SavedGameProgress {
   updatedAt: number;
   /** Снимок состояния Акта I (если игрок уже начинал Акт I) */
   actOne?: SavedActOneProgress;
+  /** Снимок состояния Акта II (если игрок уже начинал Акт II) */
+  actTwo?: SavedActTwoProgress;
 }
 
 /**
@@ -53,6 +64,15 @@ export interface SavedGameProgress {
  */
 function isValidActOneStepId(value: unknown): value is ActOneStepId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACT_ONE_STEPS, value);
+}
+
+/**
+ * Проверяет, является ли переданная строка валидным идентификатором шага Акта II.
+ * @param value Проверяемое значение.
+ * @returns true, если шаг существует в ACT_TWO_STEPS.
+ */
+function isValidActTwoStepId(value: unknown): value is ActTwoStepId {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACT_TWO_STEPS, value);
 }
 
 /**
@@ -136,11 +156,20 @@ export function loadGameProgress(): SavedGameProgress | null {
       };
     }
 
+    let actTwo: SavedActTwoProgress | undefined;
+    if (parsed.actTwo && typeof parsed.actTwo === 'object' && isValidActTwoStepId(parsed.actTwo.stepId)) {
+      actTwo = {
+        stepId: parsed.actTwo.stepId,
+        logEntries: sanitizeLogEntries(parsed.actTwo.logEntries),
+      };
+    }
+
     return {
       version: 1,
       actId,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
       actOne,
+      actTwo,
     };
   } catch {
     return null;
@@ -160,10 +189,12 @@ function writeGameProgress(snapshot: SavedGameProgress): void {
 }
 
 /**
- * Сохраняет текущую точку остановки Акта I (точную фразу, флаги и историю лога).
+ * Сохраняет текущую точку остановки Акта I (точную фразу, флаги и историю лога),
+ * не затирая ранее сохранённую точку Акта II.
  * @param actOneState Актуальное состояние прохождения Акта I.
  */
 export function saveActOneProgress(actOneState: SavedActOneProgress): void {
+  const previous = loadGameProgress();
   writeGameProgress({
     version: 1,
     actId: 1,
@@ -172,12 +203,32 @@ export function saveActOneProgress(actOneState: SavedActOneProgress): void {
       ...actOneState,
       logEntries: actOneState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
     },
+    actTwo: previous?.actTwo,
   });
 }
 
 /**
- * Фиксирует номер активного акта (например, при переходе с Акта I на Акт II),
- * сохраняя при этом последний снимок Акта I.
+ * Сохраняет текущую точку остановки Акта II (точную фразу и историю лога),
+ * не затирая ранее сохранённую точку Акта I.
+ * @param actTwoState Актуальное состояние прохождения Акта II.
+ */
+export function saveActTwoProgress(actTwoState: SavedActTwoProgress): void {
+  const previous = loadGameProgress();
+  writeGameProgress({
+    version: 1,
+    actId: 2,
+    updatedAt: Date.now(),
+    actOne: previous?.actOne,
+    actTwo: {
+      ...actTwoState,
+      logEntries: actTwoState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
+    },
+  });
+}
+
+/**
+ * Фиксирует номер активного акта (например, при переходе между актами),
+ * сохраняя при этом последние снимки всех начатых актов.
  * @param actId Номер текущего акта.
  */
 export function saveCurrentActProgress(actId: GameActId): void {
@@ -187,5 +238,6 @@ export function saveCurrentActProgress(actId: GameActId): void {
     actId,
     updatedAt: Date.now(),
     actOne: previous?.actOne,
+    actTwo: previous?.actTwo,
   });
 }
