@@ -2337,7 +2337,7 @@
 }
 
 /* ==========================================================================
-   Сцена 11: экран ноутбука Лин Вэя (поиск фотоателье, карта и отзывы)
+   Сцена 11: экран ноутбука Лин Вэя (пустой экран до «ФотоМига» и отзывы)
    ========================================================================== */
 .act-laptop-backdrop {
   position: relative;
@@ -2345,7 +2345,7 @@
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 24%, rgba(44, 96, 118, 0.24) 0%, rgba(10, 17, 22, 0.96) 64%, #05090c 100%);
+    radial-gradient(circle at 50% 24%, rgba(36, 76, 94, 0.2) 0%, rgba(10, 17, 22, 0.96) 64%, #05090c 100%);
 }
 
 .act-laptop-bezel {
@@ -2365,329 +2365,52 @@
   height: 8px;
   border-radius: 50%;
   background: #1a2730;
-  border: 1px solid rgba(120, 200, 216, 0.28);
-  box-shadow: 0 0 8px rgba(59, 199, 214, 0.24);
+  border: 1px solid rgba(120, 200, 216, 0.22);
 }
 
-/* Окно браузера строго выше нижнего диалогового окна (y: 56..526) */
+/* Экран ноутбука строго выше нижнего диалогового окна (y: 56..528) */
 .act-laptop-screen {
   position: absolute;
   top: 56px;
-  left: 56px;
-  right: 56px;
+  left: 72px;
+  right: 72px;
   height: 472px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: #0b1318;
-  border: 1px solid rgba(120, 200, 216, 0.34);
-  box-shadow:
-    0 24px 56px rgba(0, 0, 0, 0.78),
-    0 0 36px rgba(59, 199, 214, 0.14);
+  border: 1px solid rgba(234, 226, 208, 0.16);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.78);
 }
 
-.act-laptop-tabs {
-  height: 36px;
-  padding: 0 12px 0 8px;
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  background: #080f13;
-  border-bottom: 1px solid rgba(234, 226, 208, 0.12);
-  flex-shrink: 0;
-}
-
-.act-laptop-tab {
-  height: 29px;
-  padding: 0 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.02em;
-  border: 1px solid rgba(234, 226, 208, 0.12);
-  border-bottom: none;
-}
-
-.act-laptop-tab--background {
-  background: rgba(15, 24, 30, 0.65);
-  color: rgba(234, 226, 208, 0.45);
-}
-
-.act-laptop-tab--active {
-  background: #111d24;
-  border-color: rgba(59, 199, 214, 0.42);
-  color: #e6f6f9;
-}
-
-.act-laptop-tab__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.act-laptop-tab__dot--muted {
-  background: rgba(234, 226, 208, 0.35);
-}
-
-.act-laptop-tab__dot--cyan {
-  background: var(--glitch-cyan);
-  box-shadow: 0 0 8px rgba(59, 199, 214, 0.72);
-}
-
-.act-laptop-clock {
-  margin-left: auto;
-  align-self: center;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 3px 10px;
-  border: 1px solid transparent;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.act-laptop-clock__time {
-  font-size: 13px;
-  font-weight: 700;
-  color: #cbe9ef;
-}
-
-.act-laptop-clock__date {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.act-laptop-clock--highlighted {
-  background: rgba(232, 190, 103, 0.18);
-  border-color: rgba(232, 190, 103, 0.78);
-  box-shadow: 0 0 18px rgba(232, 190, 103, 0.34);
-}
-
-.act-laptop-clock--highlighted .act-laptop-clock__time {
-  color: #ffe29e;
-}
-
-.act-laptop-addressbar {
-  height: 30px;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #111d24;
-  border-bottom: 1px solid rgba(234, 226, 208, 0.1);
-  flex-shrink: 0;
-}
-
-.act-laptop-addressbar__pill {
-  padding: 2px 7px;
-  background: rgba(59, 199, 214, 0.14);
-  border: 1px solid rgba(59, 199, 214, 0.38);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: var(--glitch-cyan);
-}
-
-.act-laptop-addressbar__query {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.act-laptop-workspace {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 248px 1fr;
-}
-
-.act-laptop-sidebar {
-  padding: 12px 12px 12px 14px;
-  background: #0d161c;
-  border-right: 1px solid rgba(234, 226, 208, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.act-laptop-sidebar__heading {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.act-laptop-studio-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.act-laptop-studio-item {
-  padding: 9px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: rgba(16, 27, 34, 0.72);
-  border: 1px solid rgba(234, 226, 208, 0.12);
-  transition: opacity 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
-}
-
-.act-laptop-studio-item--active {
-  background: rgba(24, 42, 52, 0.94);
-  border-color: rgba(59, 199, 214, 0.68);
-}
-
-.act-laptop-studio-item--chosen {
-  background: rgba(46, 36, 18, 0.88);
-  border-color: rgba(232, 190, 103, 0.82);
-  box-shadow: 0 0 18px rgba(232, 190, 103, 0.18);
-}
-
-.act-laptop-studio-item--rejected {
-  opacity: 0.42;
-}
-
-.act-laptop-studio-item--rejected .act-laptop-studio-item__name {
-  text-decoration: line-through;
-}
-
-.act-laptop-studio-item__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.act-laptop-studio-item__name {
-  font-family: var(--font-condensed);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: #f2ead9;
-}
-
-.act-laptop-studio-item__rating {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--accent-amber);
-  flex-shrink: 0;
-}
-
-.act-laptop-studio-item__loc {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.3;
-  color: var(--text-secondary);
-}
-
-.act-laptop-main {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  background: #0c151b;
-}
-
-.act-laptop-map-view {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.act-laptop-map-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.act-laptop-map-caption {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
-  padding: 5px 11px;
-  background: rgba(8, 15, 19, 0.88);
-  border: 1px solid rgba(232, 190, 103, 0.34);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-secondary);
+.act-laptop-screen--empty {
+  background: linear-gradient(180deg, #0d171d 0%, #091015 100%);
 }
 
 .act-laptop-studio-detail {
   height: 100%;
-  padding: 12px 16px 14px;
+  padding: 18px 24px 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   animation: gameStepFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .act-laptop-detail-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(234, 226, 208, 0.12);
   flex-shrink: 0;
-}
-
-.act-laptop-detail-header__left {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  min-width: 0;
 }
 
 .act-laptop-detail-header__title {
   margin: 0;
   font-family: var(--font-condensed);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #f6efe0;
-}
-
-.act-laptop-detail-header__meta {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--accent-amber);
-}
-
-.act-laptop-badge {
-  padding: 4px 10px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  border: 1px solid rgba(234, 226, 208, 0.24);
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
-
-.act-laptop-badge--warning {
-  background: rgba(232, 190, 103, 0.12);
-  border-color: rgba(232, 190, 103, 0.45);
-  color: #edd08c;
-}
-
-.act-laptop-badge--closed {
-  background: rgba(226, 102, 98, 0.16);
-  border-color: rgba(226, 102, 98, 0.62);
-  color: #f29a96;
-}
-
-.act-laptop-badge--match {
-  background: rgba(59, 199, 214, 0.14);
-  border-color: rgba(59, 199, 214, 0.56);
-  color: #a8eef6;
+  color: #f4ecdc;
 }
 
 .act-laptop-reviews-grid {
@@ -2696,49 +2419,36 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 
 .act-laptop-review-card {
-  padding: 10px 12px;
+  padding: 13px 15px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  background: rgba(16, 27, 34, 0.84);
-  border: 1px solid rgba(234, 226, 208, 0.14);
+  gap: 7px;
+  background: rgba(16, 27, 34, 0.82);
+  border: 1px solid rgba(234, 226, 208, 0.13);
   overflow: hidden;
-  transition: border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
-}
-
-.act-laptop-review-card--focused {
-  background: rgba(54, 34, 16, 0.92);
-  border-color: rgba(246, 209, 126, 0.92);
-  box-shadow:
-    0 0 24px rgba(232, 190, 103, 0.32),
-    inset 0 0 18px rgba(232, 190, 103, 0.12);
 }
 
 .act-laptop-review-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .act-laptop-review-card__author {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #e6dfd0;
 }
 
-.act-laptop-review-card--focused .act-laptop-review-card__author {
-  color: #ffe29e;
-}
-
 .act-laptop-review-card__stars {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
   letter-spacing: 0.04em;
   color: var(--accent-amber);
   flex-shrink: 0;
@@ -2747,8 +2457,8 @@
 .act-laptop-review-card__text {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11.4px;
-  line-height: 1.4;
+  font-size: 12.4px;
+  line-height: 1.44;
   color: #d7d0c0;
 }
 
@@ -2814,9 +2524,6 @@
   .act-deduction-sprite__placeholder,
   .act-deduction-cloud,
   .act-deduction-cloud::before,
-  .act-laptop-clock,
-  .act-laptop-studio-item,
-  .act-laptop-review-card,
   .act-laptop-lid-curtain {
     transition: none;
   }

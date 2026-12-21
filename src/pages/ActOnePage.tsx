@@ -235,7 +235,7 @@ export function ActOnePage() {
   const showDiaryPeekingCorner = stepId === 'scene-9-2-10' || stepId === 'scene-9-2-extract';
   const highlightDiaryPeekingCorner = stepId === 'scene-9-2-extract';
 
-  // Производное состояние браузера ноутбука в Сцене 11: какая карточка ателье и какой отзыв открыты
+  // Производное состояние экрана ноутбука в Сцене 11: до «ФотоМига» экран пустой, далее выводятся отзывы
   const laptopActiveStudioId: LaptopStudioId | null =
     stepId === 'scene-11-02'
       ? 'photomig'
@@ -253,24 +253,6 @@ export function ActOnePage() {
               stepId === 'scene-11-close'
             ? 'time-studio'
             : null;
-  const laptopRejectedStudioIds: LaptopStudioId[] =
-    stepId === 'scene-11-03'
-      ? ['photomig']
-      : stepId === 'scene-11-04'
-        ? ['photomig', 'light-and-shadow']
-        : stepId === 'scene-11-05' ||
-            stepId === 'scene-11-06' ||
-            stepId === 'scene-11-07' ||
-            stepId === 'scene-11-08' ||
-            stepId === 'scene-11-09' ||
-            stepId === 'scene-11-10' ||
-            stepId === 'scene-11-11' ||
-            stepId === 'scene-11-close'
-          ? ['photomig', 'light-and-shadow', 'retrokadr']
-          : [];
-  const laptopHighlightedReviewId =
-    stepId === 'scene-11-07' || stepId === 'scene-11-08' ? 'ts-2' : null;
-  const laptopHighlightClock = stepId === 'scene-11-10' || stepId === 'scene-11-11';
 
   // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
   const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
@@ -670,13 +652,7 @@ export function ActOnePage() {
         highlightPeekingCorner={highlightDiaryPeekingCorner}
       />
     ) : isLaptop ? (
-      <ActOneLaptopBackdrop
-        activeStudioId={laptopActiveStudioId}
-        rejectedStudioIds={laptopRejectedStudioIds}
-        highlightedReviewId={laptopHighlightedReviewId}
-        highlightClock={laptopHighlightClock}
-        closingLid={laptopClosing}
-      />
+      <ActOneLaptopBackdrop activeStudioId={laptopActiveStudioId} closingLid={laptopClosing} />
     ) : isDesk ? (
       <ActOneDeskBackdrop
         unwrapped={isDeskBundleUnwrapped}

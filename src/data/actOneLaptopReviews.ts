@@ -1,10 +1,10 @@
 /**
- * Данные для экрана браузера ноутбука в Сцене 11 Акта I:
- * карточки четырёх городских фотоателье («ФотоМиг», «Свет И Тень», «РетроКадр», «Фотоателье „Время“»)
- * и полные тексты пользовательских отзывов, которые подгружаются по ходу сюжета.
+ * Данные отзывов для экрана ноутбука в Сцене 11 Акта I:
+ * карточки четырёх городских фотоателье («ФотоМиг», «Свет И Тень», «РетроКадр», «Фотоателье “Время”»)
+ * и полные тексты пользовательских отзывов, которые выводятся на экране по ходу сюжета.
  */
 
-/** Идентификатор карточки фотоателье в поиске на ноутбуке Лин Вэя */
+/** Идентификатор карточки фотоателье в Сцене 11 */
 export type LaptopStudioId = 'photomig' | 'light-and-shadow' | 'retrokadr' | 'time-studio';
 
 /** Один пользовательский отзыв в карточке фотоателье */
@@ -19,22 +19,12 @@ export interface LaptopReviewItem {
   text: string;
 }
 
-/** Описание карточки фотоателье в браузере Сцены 11 */
+/** Описание подборки отзывов фотоателье для экрана ноутбука Сцены 11 */
 export interface LaptopStudioCard {
   /** Идентификатор ателье */
   id: LaptopStudioId;
   /** Название фотоателье */
   name: string;
-  /** Средний рейтинг в карточке */
-  ratingLabel: string;
-  /** Короткая сводка адреса и пути */
-  locationLabel: string;
-  /** Статус или специализация (показывается рядом с названием) */
-  badgeLabel: string;
-  /** Тональность бейджа для визуального акцента */
-  badgeTone: 'neutral' | 'warning' | 'closed' | 'match';
-  /** Координаты метки на стилизованной карте районов (viewBox 640×320) */
-  mapPin: { x: number; y: number };
   /** Список отзывов клиентов */
   reviews: LaptopReviewItem[];
 }
@@ -44,11 +34,6 @@ export const ACT_ONE_LAPTOP_STUDIOS: LaptopStudioCard[] = [
   {
     id: 'photomig',
     name: 'ФотоМиг',
-    ratingLabel: '3.4',
-    locationLabel: 'ТЦ у проспекта · 15 мин',
-    badgeLabel: 'Срочное фото и сувениры',
-    badgeTone: 'warning',
-    mapPin: { x: 185, y: 112 },
     reviews: [
       {
         id: 'pm-1',
@@ -79,11 +64,6 @@ export const ACT_ONE_LAPTOP_STUDIOS: LaptopStudioCard[] = [
   {
     id: 'light-and-shadow',
     name: 'Свет И Тень',
-    ratingLabel: '4.7',
-    locationLabel: 'Другой конец города · 3 пересадки',
-    badgeLabel: 'Запись за 2 недели',
-    badgeTone: 'neutral',
-    mapPin: { x: 525, y: 88 },
     reviews: [
       {
         id: 'ls-1',
@@ -108,11 +88,6 @@ export const ACT_ONE_LAPTOP_STUDIOS: LaptopStudioCard[] = [
   {
     id: 'retrokadr',
     name: 'РетроКадр',
-    ratingLabel: '4.4',
-    locationLabel: 'Северный квартал · 30 мин',
-    badgeLabel: 'Закрыто на ремонт',
-    badgeTone: 'closed',
-    mapPin: { x: 430, y: 235 },
     reviews: [
       {
         id: 'rk-1',
@@ -137,11 +112,6 @@ export const ACT_ONE_LAPTOP_STUDIOS: LaptopStudioCard[] = [
   {
     id: 'time-studio',
     name: 'Фотоателье “Время”',
-    ratingLabel: '4.6',
-    locationLabel: 'Старые переулки · ~20 мин пешком',
-    badgeLabel: 'Архивы · проявка · реставрация',
-    badgeTone: 'match',
-    mapPin: { x: 242, y: 214 },
     reviews: [
       {
         id: 'ts-1',
