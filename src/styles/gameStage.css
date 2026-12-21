@@ -1719,11 +1719,11 @@
   }
   38% {
     opacity: 0.96;
-    transform: translate(calc(-50% + 175px), calc(-50% + 115px)) scale(0.62) rotate(7deg);
+    transform: translate(calc(-50% + 190px), calc(-50% + 95px)) scale(0.62) rotate(7deg);
   }
   100% {
     opacity: 0;
-    transform: translate(calc(-50% + 520px), calc(-50% + 365px)) scale(0.14) rotate(16deg);
+    transform: translate(calc(-50% + 540px), calc(-50% + 290px)) scale(0.14) rotate(16deg);
   }
 }
 
@@ -1739,7 +1739,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle at 50% 39%,
+    circle at 50% 50%,
     rgba(10, 16, 22, 0.42) 0%,
     rgba(4, 8, 12, 0.68) 64%,
     rgba(2, 5, 8, 0.8) 100%
@@ -1750,9 +1750,9 @@
 .game-item-showcase__stage {
   position: absolute;
   left: 50%;
-  top: 266px;
-  width: 452px;
-  height: 452px;
+  top: 50%;
+  width: 500px;
+  height: 500px;
   transform: translate(-50%, -50%);
   transform-origin: center center;
   will-change: transform, opacity;

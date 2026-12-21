@@ -392,9 +392,14 @@ export function ActOnePage() {
     }, 480);
   }, [clearTransitionTimer, goToStep]);
 
-  /** Достаёт свёрток из-под приподнятой половицы в Сцене 6.2 и переходит к Сцене 6.3 с показом предмета */
+  /** Достаёт свёрток из-под приподнятой половицы в Сцене 6.2 и переходит к Сцене 6.3 */
   const handleTakeBundle = useCallback(() => {
     goToStep('scene-6-3-01');
+  }, [goToStep]);
+
+  /** Завершает короткий показ свёртка на затемнённом экране и возвращает диалог со спрайтом на scene-6-3-02 */
+  const handleBundleRevealComplete = useCallback(() => {
+    goToStep('scene-6-3-02');
   }, [goToStep]);
 
   /** Включает оверлей поставленного ведра в Сцене 6.3 и после короткой паузы переходит к Сцене 7 */
@@ -872,22 +877,19 @@ export function ActOnePage() {
         onProgressChange={setChestMoveProgress}
         onComplete={handleChestMoveComplete}
       />
-    ) : stepId.startsWith('scene-6-3-') ? (
-      <>
-        <ActOneBundleShowcase visible={isAtticBundleShownStep(stepId)} />
-        {stepId === 'scene-6-3-place-bucket' && (
-          <GameHoldAction
-            key="hold-place-bucket"
-            label="Поставить ведро под течь"
-            hint="Удерживайте E или зажмите кнопку"
-            x={50}
-            y={83}
-            durationMs={1050}
-            disabled={bucketTransitionDone}
-            onComplete={handlePlaceBucketComplete}
-          />
-        )}
-      </>
+    ) : isAtticBundleShownStep(stepId) ? (
+      <ActOneBundleShowcase onComplete={handleBundleRevealComplete} />
+    ) : stepId === 'scene-6-3-place-bucket' ? (
+      <GameHoldAction
+        key="hold-place-bucket"
+        label="Поставить ведро под течь"
+        hint="Удерживайте E или зажмите кнопку"
+        x={50}
+        y={83}
+        durationMs={1050}
+        disabled={bucketTransitionDone}
+        onComplete={handlePlaceBucketComplete}
+      />
     ) : stepId === 'scene-7-unwrap' ? (
       <GameHoldAction
         key="hold-unwrap-bundle"

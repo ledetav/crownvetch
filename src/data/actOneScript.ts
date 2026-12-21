@@ -80,6 +80,7 @@ export type ActOneStepId =
   | 'scene-6-2-09'
   | 'scene-6-2-take-bundle'
   | 'scene-6-3-01'
+  | 'scene-6-3-reveal'
   | 'scene-6-3-02'
   | 'scene-6-3-03'
   | 'scene-6-3-04'
@@ -340,23 +341,13 @@ export function isLaptopSceneStep(stepId: ActOneStepId): boolean {
 }
 
 /**
- * Определяет, нужно ли показывать карточку найденного свёртка поверх экрана в Сцене 6.3
- * (после извлечения из тайника и до момента, когда Лин Вэй пристраивает свёрток под мышкой).
+ * Определяет, нужно ли показывать полнокадровый показ найденного свёртка в Сцене 6.3
+ * (короткий кинематографичный показ без диалога и спрайта сразу после извлечения находки из тайника).
  * @param stepId Текущий идентификатор шага Акта I.
- * @returns true для шагов осмотра свёртка в Сцене 6.3.
+ * @returns true на шаге показа свёртка scene-6-3-reveal.
  */
 export function isAtticBundleShownStep(stepId: ActOneStepId): boolean {
-  return (
-    stepId === 'scene-6-3-01' ||
-    stepId === 'scene-6-3-02' ||
-    stepId === 'scene-6-3-03' ||
-    stepId === 'scene-6-3-04' ||
-    stepId === 'scene-6-3-05' ||
-    stepId === 'scene-6-3-06' ||
-    stepId === 'scene-6-3-07' ||
-    stepId === 'scene-6-3-08' ||
-    stepId === 'scene-6-3-09'
-  );
+  return stepId === 'scene-6-3-reveal';
 }
 
 /**
@@ -950,7 +941,14 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     mode: 'visual_novel',
     text: 'Просунул Лин Вэй пальцы в узкую щель под вздыбленной доской, нащупал в стылой, пыльной пустоте шершавый край находки и осторожно, стараясь не зацепиться рукой за сухую щепу, вытянул её на свет из тайника.',
     sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
-    nextStepId: 'scene-6-3-02',
+    nextStepId: 'scene-6-3-reveal',
+  },
+  'scene-6-3-reveal': {
+    id: 'scene-6-3-reveal',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
   },
   'scene-6-3-02': {
     id: 'scene-6-3-02',
@@ -1641,6 +1639,9 @@ export function resolveInitialActOneStep(sceneParam: string | null): ActOneStepI
     case 'scene-6-3':
     case 'scene-6-3-01':
       return 'scene-6-3-01';
+    case '6-3-reveal':
+    case 'scene-6-3-reveal':
+      return 'scene-6-3-reveal';
     case '6-3-bucket':
     case 'scene-6-3-place-bucket':
       return 'scene-6-3-place-bucket';
