@@ -72,6 +72,7 @@ import {
   type ActThreeTimePreset,
 } from '../data/actOneScript';
 import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
+import { loadGameProgress, saveActOneProgress } from '../services/gameProgressStore';
 import type {
   GameEpochMode,
   GameHotspot,
@@ -89,24 +90,41 @@ import '../styles/gameStage.css';
 export function ActOnePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const initialStepId = resolveInitialActOneStep(searchParams.get('scene'));
+  const sceneQueryParam = searchParams.get('scene');
+  // Если в URL явно не передан ?scene=, восстанавливаем сохранённую точку остановки игрока из localStorage
+  const restoredActOne = useMemo(
+    () => (sceneQueryParam ? null : loadGameProgress()?.actOne ?? null),
+    [sceneQueryParam],
+  );
+  const initialStepId: ActOneStepId = sceneQueryParam
+    ? resolveInitialActOneStep(sceneQueryParam)
+    : restoredActOne?.stepId ?? 'intro';
+
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActOneStepId>(initialStepId);
   const [watchOverride, setWatchOverride] = useState<ActThreeTimePreset | null>(null);
   const [epoch, setEpoch] = useState<GameEpochMode>('2026');
   const [sandboxOpen, setSandboxOpen] = useState(false);
-  const [checkedMarmot, setCheckedMarmot] = useState(false);
-  const [pickedBucket, setPickedBucket] = useState(false);
-  const [pickedFlashlight, setPickedFlashlight] = useState(false);
-  const [pickupDialogueText, setPickupDialogueText] = useState('');
+  const [checkedMarmot, setCheckedMarmot] = useState(() => restoredActOne?.checkedMarmot ?? false);
+  const [pickedBucket, setPickedBucket] = useState(() => restoredActOne?.pickedBucket ?? false);
+  const [pickedFlashlight, setPickedFlashlight] = useState(
+    () => restoredActOne?.pickedFlashlight ?? false,
+  );
+  const [pickupDialogueText, setPickupDialogueText] = useState(
+    () => restoredActOne?.pickupDialogueText ?? '',
+  );
   const [chestMoveProgress, setChestMoveProgress] = useState(0);
   const [chestTransitionDone, setChestTransitionDone] = useState(false);
   const [bucketTransitionDone, setBucketTransitionDone] = useState(false);
   const [unwrapProgress, setUnwrapProgress] = useState(0);
   const [unwrapTransitionDone, setUnwrapTransitionDone] = useState(false);
-  const [seenPhoto, setSeenPhoto] = useState(() => initialStepId.startsWith('scene-9-1-'));
+  const [seenPhoto, setSeenPhoto] = useState(
+    () => restoredActOne?.seenPhoto ?? initialStepId.startsWith('scene-9-1-'),
+  );
   const [seenDiary, setSeenDiary] = useState(
-    () => initialStepId.startsWith('scene-9-2-') || initialStepId.startsWith('scene-9-3-'),
+    () =>
+      restoredActOne?.seenDiary ??
+      (initialStepId.startsWith('scene-9-2-') || initialStepId.startsWith('scene-9-3-')),
   );
   // Состояние интерактива дедукции в Сцене 10 (узлы, выбранная пара, эмоция и очередь реплик)
   const [deductionUnlockedIds, setDeductionUnlockedIds] = useState<DeductionNodeId[]>(() => [
@@ -134,6 +152,9 @@ export function ActOnePage() {
   const transitionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
+    if (restoredActOne && restoredActOne.logEntries.length > 0) {
+      return restoredActOne.logEntries;
+    }
     const initialStep = ACT_ONE_STEPS[initialStepId];
     if (!initialStep.text.trim()) {
       return [];
@@ -148,6 +169,34 @@ export function ActOnePage() {
       },
     ];
   });
+
+  // Автоматически сохраняем текущую точку остановки (ID фразы, флаги и лог) в localStorage при каждом шаге
+  // (отладочный переход по ?scene= не перезаписывает основное сохранение прохождения)
+  useEffect(() => {
+    if (sceneQueryParam) {
+      return;
+    }
+    saveActOneProgress({
+      stepId,
+      checkedMarmot,
+      pickedBucket,
+      pickedFlashlight,
+      pickupDialogueText,
+      seenPhoto,
+      seenDiary,
+      logEntries,
+    });
+  }, [
+    sceneQueryParam,
+    stepId,
+    checkedMarmot,
+    pickedBucket,
+    pickedFlashlight,
+    pickupDialogueText,
+    seenPhoto,
+    seenDiary,
+    logEntries,
+  ]);
 
   /** Снимает экран предзагрузки после загрузки всех материалов Акта I */
   const handleActReady = useCallback(() => {

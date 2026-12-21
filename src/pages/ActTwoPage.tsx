@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
+import { saveCurrentActProgress } from '../services/gameProgressStore';
 import '../styles/gameStage.css';
 
 /**
@@ -20,6 +21,7 @@ export function ActTwoPage() {
 
   useEffect(() => {
     document.title = 'Акт II — ВЯЗЕЛЬ // ЛИН ВЭЙ';
+    saveCurrentActProgress(2);
   }, []);
 
   /** Снимает экран предзагрузки после подготовки ресурсов Акта II */
