@@ -362,7 +362,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Отзывы на 4 фотоателье",
           "tag": "text",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -371,7 +371,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -389,7 +389,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Интерактив — отзывы в браузере",
           "tag": "code",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -398,7 +398,7 @@
           "tzUrl": "/tz/blog/acts#act-1",
           "title": "Код Акта I",
           "tag": "code",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         }
