@@ -52,6 +52,7 @@ import {
 } from '../data/actOneDeduction';
 import type { LaptopStudioId } from '../data/actOneLaptopReviews';
 import {
+  ACT_ONE_BUNDLE_ITEM_IMAGE,
   ACT_ONE_INTRO_BG,
   ACT_ONE_LIVING_ROOM_BG,
   ACT_ONE_LIVING_ROOM_OVERLAYS,
@@ -146,13 +147,14 @@ export function ActOnePage() {
     ];
   });
 
-  // Предзагружаем фон гостиной и все 3 PNG-оверлея, чтобы переход после Блока 3 был мгновенным и без рывков
+  // Предзагружаем фон гостиной, PNG-оверлеи и предмет свёртка, чтобы переходы были мгновенными и без рывков
   useEffect(() => {
     const assetsToPreload = [
       ACT_ONE_LIVING_ROOM_BG,
       ACT_ONE_LIVING_ROOM_OVERLAYS.puddle,
       ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight,
       ACT_ONE_LIVING_ROOM_OVERLAYS.bucket,
+      ACT_ONE_BUNDLE_ITEM_IMAGE,
     ];
     assetsToPreload.forEach((assetPath) => {
       const img = new window.Image();
@@ -870,17 +872,22 @@ export function ActOnePage() {
         onProgressChange={setChestMoveProgress}
         onComplete={handleChestMoveComplete}
       />
-    ) : stepId === 'scene-6-3-place-bucket' ? (
-      <GameHoldAction
-        key="hold-place-bucket"
-        label="Поставить ведро под течь"
-        hint="Удерживайте E или зажмите кнопку"
-        x={50}
-        y={83}
-        durationMs={1050}
-        disabled={bucketTransitionDone}
-        onComplete={handlePlaceBucketComplete}
-      />
+    ) : stepId.startsWith('scene-6-3-') ? (
+      <>
+        <ActOneBundleShowcase visible={isAtticBundleShownStep(stepId)} />
+        {stepId === 'scene-6-3-place-bucket' && (
+          <GameHoldAction
+            key="hold-place-bucket"
+            label="Поставить ведро под течь"
+            hint="Удерживайте E или зажмите кнопку"
+            x={50}
+            y={83}
+            durationMs={1050}
+            disabled={bucketTransitionDone}
+            onComplete={handlePlaceBucketComplete}
+          />
+        )}
+      </>
     ) : stepId === 'scene-7-unwrap' ? (
       <GameHoldAction
         key="hold-unwrap-bundle"
@@ -916,8 +923,6 @@ export function ActOnePage() {
         onSelectInsight={handleSelectInsight}
         onSubmitConclusion={handleSubmitDeductionConclusion}
       />
-    ) : isAtticBundleShownStep(stepId) ? (
-      <ActOneBundleShowcase />
     ) : undefined;
 
   // Последовательная цепочка переходов по нажатию Пробела / клику / стрелке

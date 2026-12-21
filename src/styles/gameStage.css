@@ -1671,68 +1671,122 @@
   opacity: 0.9;
 }
 
-/* Карточка найденного свёртка в Сцене 6.3 (справа от центрального спрайта, не перекрывает диалог) */
+/* Полнокадровый показ найденного свёртка в Сцене 6.3 поверх затемнённой 16:9 сцены */
+@keyframes itemShowcaseScrimIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes itemShowcaseScrimOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes itemShowcaseEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.82) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes itemShowcaseFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+/* Уменьшение и плавный уход предмета в нижний правый угол (будто забрали с собой) */
+@keyframes itemShowcaseStash {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+  38% {
+    opacity: 0.96;
+    transform: translate(calc(-50% + 175px), calc(-50% + 115px)) scale(0.62) rotate(7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + 520px), calc(-50% + 365px)) scale(0.14) rotate(16deg);
+  }
+}
+
 .game-item-showcase {
   position: absolute;
-  top: 118px;
-  right: 76px;
-  z-index: 51;
-  width: 268px;
-  padding: 14px 16px 15px;
+  inset: 0;
+  z-index: 50;
   pointer-events: none;
-  background: rgba(10, 16, 20, 0.9);
-  border: 1px solid rgba(232, 190, 103, 0.56);
-  box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.72),
-    0 0 24px rgba(232, 190, 103, 0.14);
-  animation: gameStepFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  overflow: hidden;
 }
 
-.game-item-showcase__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(234, 226, 208, 0.12);
+.game-item-showcase__scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 39%,
+    rgba(10, 16, 22, 0.42) 0%,
+    rgba(4, 8, 12, 0.68) 64%,
+    rgba(2, 5, 8, 0.8) 100%
+  );
+  animation: itemShowcaseScrimIn 0.36s ease both;
 }
 
-.game-item-showcase__kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--glitch-cyan);
+.game-item-showcase__stage {
+  position: absolute;
+  left: 50%;
+  top: 266px;
+  width: 452px;
+  height: 452px;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: itemShowcaseEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.game-item-showcase__art {
-  margin: 10px 0 8px;
+.game-item-showcase__float {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  animation: itemShowcaseFloat 4.4s ease-in-out 0.48s infinite;
 }
 
-.game-item-showcase__svg {
-  width: 220px;
-  height: 144px;
+.game-item-showcase__image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+  user-select: none;
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.72));
 }
 
-.game-item-showcase__title {
-  margin: 0;
-  font-family: var(--font-condensed);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--accent-amber);
+.game-item-showcase--stashing .game-item-showcase__scrim {
+  animation: itemShowcaseScrimOut 0.52s ease forwards;
 }
 
-.game-item-showcase__desc {
-  margin: 4px 0 0;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--text-secondary);
+.game-item-showcase--stashing .game-item-showcase__stage {
+  animation: itemShowcaseStash 0.62s cubic-bezier(0.4, 0, 0.22, 1) forwards;
+}
+
+.game-item-showcase--stashing .game-item-showcase__float {
+  animation: none;
 }
 
 .act-attic-bucket-enter,
@@ -2487,7 +2541,9 @@
   .game-dialogue-panel--vn,
   .game-overlay-image--highlighted,
   .game-hold-btn,
-  .game-item-showcase,
+  .game-item-showcase__scrim,
+  .game-item-showcase__stage,
+  .game-item-showcase__float,
   .act-attic-bucket-enter,
   .act-desk-unwrapped-enter,
   .act-diary-peeking-corner--highlighted,

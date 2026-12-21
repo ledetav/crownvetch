@@ -206,6 +206,9 @@ export const ACT_ONE_LIVING_ROOM_OVERLAYS = {
   bucket: '/assets/aistudio/________44c31f84.png',
 } as const;
 
+/** Готовый прозрачный PNG-предмет найденного на чердаке свёртка (показывается в Сцене 6.3) */
+export const ACT_ONE_BUNDLE_ITEM_IMAGE = '/assets/aistudio/image_d758b628.png';
+
 /** Варианты текстов подбора предметов в Сцене 4 (первый предмет включает напоминание о втором, последний — без финального предложения) */
 export const ACT_ONE_PICKUP_TEXTS = {
   bucket: {

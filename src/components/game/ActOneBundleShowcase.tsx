@@ -1,74 +1,88 @@
 /**
- * Интерактивная карточка демонстрации найденного свёртка в Сцене 6.3 Акта I.
- * Появляется на экране после того, как Лин Вэй достаёт находку из-под приподнятой половицы,
- * и аккуратно исчезает, когда он пристраивает свёрток под мышкой перед установкой ведра.
+ * Полнокадровый показ найденного свёртка в Сцене 6.3 Акта I (поверх 16:9 игровой сцены 1280×720).
+ * Мягко затемняет игровой экран и выводит крупный прозрачный PNG-предмет свёртка в центре кадра,
+ * а при скрытии (переходе к установке ведра) плавно уменьшает свёрток и уводит его в нижний правый угол,
+ * словно Лин Вэй забрал находку с собой.
  */
+import { useEffect, useState } from 'react';
+import { ACT_ONE_BUNDLE_ITEM_IMAGE } from '../../data/actOneScript';
+import { resolveAssetUrl } from '../../utils/assetUrl';
+
+/** Длительность анимации убирания свёртка в нижний правый угол (в миллисекундах) */
+const STASH_ANIMATION_DURATION_MS = 640;
+
+/** Фаза отображения предмета свёртка на игровом экране */
+type BundleShowcasePhase = 'hidden' | 'visible' | 'stashing';
+
+/** Свойства оверлея демонстрации свёртка в Сцене 6.3 */
+export interface ActOneBundleShowcaseProps {
+  /** Должен ли предмет сейчас отображаться поверх затемнённого экрана */
+  visible: boolean;
+}
 
 /**
- * Рендерит предметную карточку увесистого свёртка в ветхой льняной холстине.
- * @returns JSX-разметка карточки предмета поверх игровой сцены.
+ * Рендерит полноэкранное затемнение игровой сцены и крупный PNG-предмет найденного свёртка
+ * с плавным уходом в нижний правый угол при скрытии.
+ * @param props Флаг видимости предмета на текущем шаге Сцены 6.3.
+ * @returns JSX-разметка оверлея находки или null, когда предмет полностью скрыт.
  */
-export function ActOneBundleShowcase() {
+export function ActOneBundleShowcase({ visible }: ActOneBundleShowcaseProps) {
+  const [phase, setPhase] = useState<BundleShowcasePhase>(() => (visible ? 'visible' : 'hidden'));
+
+  // Реагируем на смену visible: появление сразу переводит в visible, а скрытие запускает анимацию убирания в угол
+  useEffect(() => {
+    if (visible) {
+      setPhase('visible');
+      return undefined;
+    }
+
+    setPhase((prev) => (prev === 'visible' ? 'stashing' : prev));
+    return undefined;
+  }, [visible]);
+
+  // По завершении анимации улёта в нижний правый угол полностью размонтируем оверлей
+  useEffect(() => {
+    if (phase !== 'stashing') {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => {
+      setPhase('hidden');
+    }, STASH_ANIMATION_DURATION_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [phase]);
+
+  if (phase === 'hidden') {
+    return null;
+  }
+
+  const isStashing = phase === 'stashing';
+
   return (
-    <aside
-      className="game-item-showcase"
+    <div
+      className={`game-item-showcase ${isStashing ? 'game-item-showcase--stashing' : ''}`}
+      role="img"
       aria-label="Найденный предмет: старый свёрток в льняной холстине"
     >
-      <div className="game-item-showcase__header">
-        <span className="game-item-showcase__kicker">Находка · Тайник</span>
+      {/* Мягкое затемнение всей 16:9 игровой сцены за предметом */}
+      <div className="game-item-showcase__scrim" aria-hidden="true" />
+
+      {/* Контейнер анимации появления и улёта предмета в нижний правый угол */}
+      <div className="game-item-showcase__stage">
+        <div className="game-item-showcase__float">
+          <img
+            src={resolveAssetUrl(ACT_ONE_BUNDLE_ITEM_IMAGE)}
+            alt="Увесистый свёрток в потемневшей льняной холстине, перевязанный бечёвкой"
+            className="game-item-showcase__image"
+            decoding="sync"
+            loading="eager"
+            draggable={false}
+          />
+        </div>
       </div>
-
-      <div className="game-item-showcase__art">
-        <svg
-          className="game-item-showcase__svg"
-          viewBox="0 0 220 144"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="bundle-linen" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#b9a585" />
-              <stop offset="55%" stopColor="#8d795c" />
-              <stop offset="100%" stopColor="#5e4e39" />
-            </linearGradient>
-            <radialGradient id="bundle-aura" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#e8be67" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#e8be67" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          <ellipse cx="110" cy="74" rx="96" ry="56" fill="url(#bundle-aura)" />
-          <ellipse cx="112" cy="118" rx="74" ry="12" fill="#05080b" fillOpacity="0.55" />
-
-          {/* Прямоугольный тяжёлый свёрток в потемневшей льняной холстине */}
-          <g transform="rotate(-4 110 72)">
-            <rect
-              x="36"
-              y="32"
-              width="148"
-              height="82"
-              rx="4"
-              fill="url(#bundle-linen)"
-              stroke="#3b2f21"
-              strokeWidth="2.5"
-            />
-            {/* Складки ткани и потемневшие сырые края */}
-            <path d="M36 42 L98 74 L184 40" fill="none" stroke="#4d3d2b" strokeWidth="2" />
-            <path d="M36 102 L106 72 L184 106" fill="none" stroke="#574531" strokeWidth="1.6" opacity="0.8" />
-            <ellipse cx="48" cy="102" rx="14" ry="9" fill="#3a3023" fillOpacity="0.48" />
-            <ellipse cx="172" cy="44" rx="12" ry="8" fill="#3a3023" fillOpacity="0.42" />
-            {/* Грубая бечёвка крест-накрест */}
-            <line x1="108" y1="30" x2="108" y2="116" stroke="#3c2b1b" strokeWidth="4" />
-            <line x1="34" y1="73" x2="186" y2="73" stroke="#3c2b1b" strokeWidth="4" />
-            <circle cx="108" cy="73" r="6" fill="#5d462e" stroke="#2c1f13" strokeWidth="2" />
-            <path d="M108 73 Q122 84 128 96" fill="none" stroke="#4b3722" strokeWidth="2.2" />
-            <path d="M108 73 Q96 86 92 98" fill="none" stroke="#4b3722" strokeWidth="2.2" />
-          </g>
-        </svg>
-      </div>
-
-      <p className="game-item-showcase__title">Увесистый свёрток</p>
-      <p className="game-item-showcase__desc">Льняная холстина, потемневшая от сырости</p>
-    </aside>
+    </div>
   );
 }
