@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActTwoBedroomMorningBackdrop } from '../components/game/ActTwoBedroomMorningBackdrop';
+import { ActTwoStreetMorningBackdrop } from '../components/game/ActTwoStreetMorningBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
@@ -20,6 +21,7 @@ import {
   ACT_TWO_LIVING_ROOM_BG,
   ACT_TWO_STEPS,
   isActTwoLivingRoomStep,
+  isActTwoStreetStep,
   resolveInitialActTwoStep,
   type ActTwoStepId,
 } from '../data/actTwoScript';
@@ -144,6 +146,7 @@ export function ActTwoPage() {
 
   const currentStep = ACT_TWO_STEPS[stepId];
   const isLivingRoom = isActTwoLivingRoomStep(stepId);
+  const isStreet = isActTwoStreetStep(stepId);
   const isScene2Dialogue = isLivingRoom && stepId !== 'scene-2-action';
 
   /** Переход к следующему линейному шагу сценария Акта II */
@@ -155,7 +158,7 @@ export function ActTwoPage() {
 
   /** Выполняет финальное действие Сцены 2 — «Выпить кофе и отправиться в путь» → переход к Сцене 3 */
   const handleDrinkCoffeeAndGo = useCallback(() => {
-    goToStep('scene-3-placeholder');
+    goToStep('scene-3-01');
   }, [goToStep]);
 
   // Дублируем кнопку действия в Сцене 2 физическими клавишами Space / KeyE (независимо от раскладки RU/EN)
@@ -187,7 +190,7 @@ export function ActTwoPage() {
 
   const activeTimeHud: GameWatchState | undefined = watchOverride?.state;
 
-  // Фон: готовый 16:9 фон дневной гостиной в Сцене 2 (через WebP-предзагрузчик) или SVG-заготовка утренней спальни в Блоке 1
+  // Фон: дневная гостиная в Сцене 2 (WebP-предзагрузчик), утренняя спальня в Блоке 1, улочка после дождя в Сцене 3
   const backgroundSrc =
     !actReady || !isLivingRoom ? undefined : getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG);
 
@@ -196,14 +199,18 @@ export function ActTwoPage() {
       ? undefined
       : stepId === 'block-1'
         ? <ActTwoBedroomMorningBackdrop />
-        : undefined;
+        : isStreet
+          ? <ActTwoStreetMorningBackdrop />
+          : undefined;
 
   const backgroundAlt =
     stepId === 'block-1'
       ? 'Утренняя спальня Лин Вэя в золотистом солнечном луче'
       : isLivingRoom
         ? 'Гостиная дома Лин Вэя утром в лучах солнца'
-        : 'Тёмный фон вступления Акта II';
+        : isStreet
+          ? 'Утренняя улочка старого района после дождя по пути к фотоателье «Время»'
+          : 'Тёмный фон вступления Акта II';
 
   // Кнопка действия поверх сцены в конце Сцены 2
   const sceneActions: GameSceneAction[] =
@@ -269,12 +276,19 @@ export function ActTwoPage() {
               </button>
               <button
                 type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-3-placeholder' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-3-placeholder')}
+                className={`act-sandbox-btn ${isStreet ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('scene-3-01')}
               >
                 Сц. 3
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-4-placeholder' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => goToStep('scene-4-placeholder')}
+              >
+                Сц. 4
               </button>
               <button
                 type="button"
