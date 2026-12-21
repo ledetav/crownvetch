@@ -5,10 +5,9 @@
  * спрайты и структура переходов Акта II хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem } from '../types/game';
-import { ACT_ONE_LIVING_ROOM_BG } from './actOneScript';
 
-/** Базовый 16:9 фон гостиной дома Лин Вэя (переиспользуется из Акта I с утренним солнечным светом) */
-export const ACT_TWO_LIVING_ROOM_BG = ACT_ONE_LIVING_ROOM_BG;
+/** Готовый 16:9 фон дневной гостиной дома Лин Вэя (используется в Сцене 2 Акта II) */
+export const ACT_TWO_LIVING_ROOM_BG = '/assets/aistudio/______________84f5f930.png';
 
 /** Идентификатор шага интерактивного прототипа Акта II */
 export type ActTwoStepId =

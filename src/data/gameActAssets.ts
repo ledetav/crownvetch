@@ -61,8 +61,8 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
       ACT_ONE_BUNDLE_ITEM_IMAGE,
     ],
   },
-  // Фон гостиной переиспользуется между Актом I и Актом II без повторной загрузки,
-  // а лишние оверлеи Акта I (лужа, ведро, фонарик, свёрток) выгружаются из памяти автоматически.
+  // Перед запуском Акта II неиспользуемые материалы Акта I (ночная гостиная, лужа, ведро, фонарик, свёрток)
+  // выгружаются из памяти, а дневной фон гостиной и ресурсы Акта II подгружаются сжатыми WebP под экран.
   2: {
     backgrounds: [ACT_TWO_LIVING_ROOM_BG],
     sprites: collectScriptSpritePaths(ACT_TWO_STEPS),

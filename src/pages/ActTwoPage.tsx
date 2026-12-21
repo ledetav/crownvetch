@@ -12,17 +12,18 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActTwoBedroomMorningBackdrop } from '../components/game/ActTwoBedroomMorningBackdrop';
-import { ActTwoMorningLivingRoomBackdrop } from '../components/game/ActTwoMorningLivingRoomBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
 import { ACT_THREE_TIME_PRESETS, type ActThreeTimePreset } from '../data/actOneScript';
 import {
+  ACT_TWO_LIVING_ROOM_BG,
   ACT_TWO_STEPS,
   isActTwoLivingRoomStep,
   resolveInitialActTwoStep,
   type ActTwoStepId,
 } from '../data/actTwoScript';
+import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
 import { loadGameProgress, saveActTwoProgress } from '../services/gameProgressStore';
 import type {
   GameEpochMode,
@@ -186,13 +187,15 @@ export function ActTwoPage() {
 
   const activeTimeHud: GameWatchState | undefined = watchOverride?.state;
 
-  // Фон: утренняя спальня (Блок 1) или утренняя гостиная с солнечным светом (Сцена 2)
-  const backgroundNode: ReactNode = !actReady
-    ? undefined
-    : stepId === 'block-1'
-      ? <ActTwoBedroomMorningBackdrop />
-      : isLivingRoom
-        ? <ActTwoMorningLivingRoomBackdrop />
+  // Фон: готовый 16:9 фон дневной гостиной в Сцене 2 (через WebP-предзагрузчик) или SVG-заготовка утренней спальни в Блоке 1
+  const backgroundSrc =
+    !actReady || !isLivingRoom ? undefined : getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG);
+
+  const backgroundNode: ReactNode =
+    !actReady || isLivingRoom
+      ? undefined
+      : stepId === 'block-1'
+        ? <ActTwoBedroomMorningBackdrop />
         : undefined;
 
   const backgroundAlt =
@@ -336,6 +339,7 @@ export function ActTwoPage() {
     <GameStage
       mode={currentStep.mode}
       epoch={epoch}
+      backgroundSrc={backgroundSrc}
       backgroundAlt={backgroundAlt}
       backgroundNode={backgroundNode}
       sprites={currentStep.sprites}
