@@ -441,7 +441,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-2",
           "title": "Сцена 2: Мысли и реплика Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -477,7 +477,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-4",
           "title": "Сцена 4: Триалог и мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -495,7 +495,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-5",
           "title": "Сцена 5: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -504,7 +504,7 @@
           "tzUrl": "/tz/blog/acts#act-2",
           "title": "Код Акта II",
           "tag": "code",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         }
