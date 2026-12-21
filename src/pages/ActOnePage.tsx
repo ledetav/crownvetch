@@ -21,7 +21,7 @@
  * фильтра эпохи 1859 и превью HUD-плашки времени Акта III.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActOneAtticBackdrop } from '../components/game/ActOneAtticBackdrop';
 import { ActOneAtticStairsBackdrop } from '../components/game/ActOneAtticStairsBackdrop';
 import { ActOneBundleShowcase } from '../components/game/ActOneBundleShowcase';
@@ -37,6 +37,7 @@ import {
 import { ActOneDiaryReader } from '../components/game/ActOneDiaryReader';
 import { ActOneHandsPhotoBackdrop } from '../components/game/ActOneHandsPhotoBackdrop';
 import { ActOneLaptopBackdrop } from '../components/game/ActOneLaptopBackdrop';
+import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameHoldAction } from '../components/game/GameHoldAction';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
@@ -52,7 +53,6 @@ import {
 } from '../data/actOneDeduction';
 import type { LaptopStudioId } from '../data/actOneLaptopReviews';
 import {
-  ACT_ONE_BUNDLE_ITEM_IMAGE,
   ACT_ONE_INTRO_BG,
   ACT_ONE_LIVING_ROOM_BG,
   ACT_ONE_LIVING_ROOM_OVERLAYS,
@@ -71,6 +71,7 @@ import {
   type ActOneStepId,
   type ActThreeTimePreset,
 } from '../data/actOneScript';
+import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
 import type {
   GameEpochMode,
   GameHotspot,
@@ -79,7 +80,6 @@ import type {
   GameSceneAction,
   GameWatchState,
 } from '../types/game';
-import { resolveAssetUrl } from '../utils/assetUrl';
 import '../styles/gameStage.css';
 
 /**
@@ -87,8 +87,10 @@ import '../styles/gameStage.css';
  * @returns JSX-разметка страницы прототипа Акта I.
  */
 export function ActOnePage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialStepId = resolveInitialActOneStep(searchParams.get('scene'));
+  const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActOneStepId>(initialStepId);
   const [watchOverride, setWatchOverride] = useState<ActThreeTimePreset | null>(null);
   const [epoch, setEpoch] = useState<GameEpochMode>('2026');
@@ -147,19 +149,9 @@ export function ActOnePage() {
     ];
   });
 
-  // Предзагружаем фон гостиной, PNG-оверлеи и предмет свёртка, чтобы переходы были мгновенными и без рывков
-  useEffect(() => {
-    const assetsToPreload = [
-      ACT_ONE_LIVING_ROOM_BG,
-      ACT_ONE_LIVING_ROOM_OVERLAYS.puddle,
-      ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight,
-      ACT_ONE_LIVING_ROOM_OVERLAYS.bucket,
-      ACT_ONE_BUNDLE_ITEM_IMAGE,
-    ];
-    assetsToPreload.forEach((assetPath) => {
-      const img = new window.Image();
-      img.src = resolveAssetUrl(assetPath);
-    });
+  /** Снимает экран предзагрузки после загрузки всех материалов Акта I */
+  const handleActReady = useCallback(() => {
+    setActReady(true);
   }, []);
 
   // Очищаем отложенный таймер перехода при размонтировании страницы
@@ -582,7 +574,7 @@ export function ActOnePage() {
     goToStep('scene-10-07');
   }, [deductionConclusionUnlocked, deductionDialogueQueue.length, goToStep]);
 
-  /** Закрывает крышку ноутбука в финале Сцены 11 и плавно переводит к экрану завершения Акта I */
+  /** Закрывает крышку ноутбука в конце Сцены 11 и сразу переводит игрока на Акт II */
   const handleCloseLaptop = useCallback(() => {
     if (laptopClosing) {
       return;
@@ -591,16 +583,17 @@ export function ActOnePage() {
     setLaptopClosing(true);
     transitionTimerRef.current = window.setTimeout(() => {
       transitionTimerRef.current = null;
-      goToStep('act-1-end');
+      navigate('/act-2');
     }, 520);
-  }, [laptopClosing, clearTransitionTimer, goToStep]);
+  }, [laptopClosing, clearTransitionTimer, navigate]);
 
   // Дублируем клик по приподнятой половице (6.2), уголку телеграммы (9.2) и закрытию ноутбука (11) клавишами E / Space
   useEffect(() => {
     if (
-      stepId !== 'scene-6-2-take-bundle' &&
-      stepId !== 'scene-9-2-extract' &&
-      stepId !== 'scene-11-close'
+      !actReady ||
+      (stepId !== 'scene-6-2-take-bundle' &&
+        stepId !== 'scene-9-2-extract' &&
+        stepId !== 'scene-11-close')
     ) {
       return undefined;
     }
@@ -626,13 +619,13 @@ export function ActOnePage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [stepId, handleTakeBundle, handleExtractTelegram, handleCloseLaptop]);
+  }, [actReady, stepId, handleTakeBundle, handleExtractTelegram, handleCloseLaptop]);
 
   // Фон: гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
   const backgroundSrc =
-    stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
+    !actReady || stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
       ? undefined
-      : resolveAssetUrl(isLivingRoom ? ACT_ONE_LIVING_ROOM_BG : ACT_ONE_INTRO_BG);
+      : getPreloadedAssetUrl(isLivingRoom ? ACT_ONE_LIVING_ROOM_BG : ACT_ONE_INTRO_BG);
 
   const backgroundNode: ReactNode =
     stepId === 'scene-5' ? (
@@ -672,7 +665,7 @@ export function ActOnePage() {
 
   // Мемоизируем массив PNG-оверлеев гостиной, чтобы ссылка оставалась стабильной во время диалогов
   const overlays = useMemo<GameOverlayLayer[]>(() => {
-    if (!isLivingRoom) {
+    if (!actReady || !isLivingRoom) {
       return [];
     }
 
@@ -683,26 +676,26 @@ export function ActOnePage() {
     return [
       {
         id: 'overlay-puddle',
-        src: resolveAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.puddle),
+        src: getPreloadedAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.puddle),
         alt: 'Лужа на полу гостиной',
         visible: !isPuddleWiped,
       },
       {
         id: 'overlay-flashlight',
-        src: resolveAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight),
+        src: getPreloadedAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight),
         alt: 'Фонарик на полке справа',
         visible: isAfterAtticReturn ? isFlashlightReturnedToShelf : !pickedFlashlight,
         highlighted: isPickupPhase && !pickedFlashlight,
       },
       {
         id: 'overlay-bucket',
-        src: resolveAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.bucket),
+        src: getPreloadedAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.bucket),
         alt: 'Ведро за клеткой сурка',
         visible: !pickedBucket && !isAfterAtticReturn,
         highlighted: isPickupPhase && !pickedBucket,
       },
     ];
-  }, [isLivingRoom, stepId, isPuddleWiped, pickedFlashlight, pickedBucket, isPickupPhase]);
+  }, [actReady, isLivingRoom, stepId, isPuddleWiped, pickedFlashlight, pickedBucket, isPickupPhase]);
 
   // Позиционируемые кнопки действий поверх сцены при скрытом диалоговом окне (Сцена 3 и хаб Сцены 8)
   const sceneActions: GameSceneAction[] =
@@ -960,13 +953,6 @@ export function ActOnePage() {
       return () => goToStep(nextId);
     }
 
-    if (stepId === 'act-1-end') {
-      return () => {
-        resetActFlags();
-        goToStep('intro');
-      };
-    }
-
     return undefined;
   }, [
     isDeductionStep,
@@ -979,7 +965,6 @@ export function ActOnePage() {
     seenPhoto,
     seenDiary,
     goToStep,
-    resetActFlags,
   ]);
 
   const advanceLabel =
@@ -999,9 +984,7 @@ export function ActOnePage() {
               : 'Вернуться к столу'
             : stepId === 'scene-10-06'
               ? 'Подумать'
-              : stepId === 'act-1-end'
-                ? 'Пройти Акт I сначала'
-                : 'Далее';
+              : 'Далее';
 
   const activeText =
     isDeductionStep && activeDeductionDialogue
@@ -1296,10 +1279,10 @@ export function ActOnePage() {
               </button>
               <button
                 type="button"
-                className={`act-sandbox-btn ${stepId === 'act-1-end' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('act-1-end')}
+                className="act-sandbox-btn"
+                onClick={() => navigate('/act-2')}
               >
-                Финал
+                → Акт II
               </button>
             </div>
           </div>
@@ -1391,6 +1374,7 @@ export function ActOnePage() {
       watchNode={activeTimeHud ? <GameWatchWidget watch={activeTimeHud} /> : undefined}
       topLeftSlot={sandboxSlot}
       stageOverlaySlot={stageOverlaySlot}
+      preloaderOverlay={!actReady ? <GameActPreloader actId={1} onReady={handleActReady} /> : undefined}
     />
   );
 }

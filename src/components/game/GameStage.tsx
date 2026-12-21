@@ -175,6 +175,8 @@ export interface GameStageProps {
   topLeftSlot?: ReactNode;
   /** Дополнительный интерактивный оверлей поверх сцены (удержание клавиши E / карточка находки, z-index: 50) */
   stageOverlaySlot?: ReactNode;
+  /** Экран предзагрузки ресурсов акта (z-index: 90, перекрывает сцену до 100% готовности) */
+  preloaderOverlay?: ReactNode;
 }
 
 /**
@@ -204,13 +206,19 @@ export function GameStage({
   watchNode,
   topLeftSlot,
   stageOverlaySlot,
+  preloaderOverlay,
 }: GameStageProps) {
   const { isPortraitBlocked, scale, renderedWidth, renderedHeight } = useGameStageScale();
   const [systemMenu, setSystemMenu] = useState<SystemMenuKind>('none');
   const [uiHidden, setUiHidden] = useState(false);
 
   const isSystemOpen = systemMenu !== 'none';
-  const isKeyboardBlocked = isPortraitBlocked || isSystemOpen || uiHidden || Boolean(interactiveModal);
+  const isKeyboardBlocked =
+    isPortraitBlocked ||
+    isSystemOpen ||
+    uiHidden ||
+    Boolean(interactiveModal) ||
+    Boolean(preloaderOverlay);
 
   useEffect(() => {
     if (!isSystemOpen && !uiHidden) {
@@ -584,6 +592,11 @@ export function GameStage({
                   )}
                 </div>
               </div>
+            )}
+
+            {/* Слой 90: Экран предзагрузки акта (песочные часы и реальный прогресс-бар 0%..100%) */}
+            {preloaderOverlay && (
+              <div className="game-layer game-layer--preloader">{preloaderOverlay}</div>
             )}
           </div>
         </div>

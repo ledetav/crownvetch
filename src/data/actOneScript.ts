@@ -158,8 +158,7 @@ export type ActOneStepId =
   | 'scene-11-09'
   | 'scene-11-10'
   | 'scene-11-11'
-  | 'scene-11-close'
-  | 'act-1-end';
+  | 'scene-11-close';
 
 /** Описание одного шага сценария прототипа Акта I */
 export interface ActOneStep {
@@ -1570,17 +1569,6 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     text: '',
     sprites: [],
   },
-
-  /* ===================== ФИНАЛ АКТА I ===================== */
-  'act-1-end': {
-    id: 'act-1-end',
-    mode: 'text_fullscreen',
-    text: [
-      'Крышка ноутбука мягко щёлкнула, отсекая холодный синеватый свет экрана. В полумраке гостиной вновь осталась лишь ровная дробь ноябрьского дождя по стеклу да редкий, приглушённый звон капель в ведре на чердаке.',
-      'Акт I завершён. Утром Лин Вэй отправится в старые переулки — на поиски фотоателье «Время».',
-    ].join('\n\n'),
-    sprites: [],
-  },
 };
 
 /**
@@ -1700,9 +1688,6 @@ export function resolveInitialActOneStep(sceneParam: string | null): ActOneStepI
     case '11-close':
     case 'scene-11-close':
       return 'scene-11-close';
-    case 'end':
-    case 'act-1-end':
-      return 'act-1-end';
     default:
       return 'intro';
   }

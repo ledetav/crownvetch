@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { ACT_ONE_BUNDLE_ITEM_IMAGE } from '../../data/actOneScript';
-import { resolveAssetUrl } from '../../utils/assetUrl';
+import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 
 /** Длительность показа свёртка в центре экрана до начала убирания в угол (в миллисекундах) */
 const DISPLAY_DURATION_MS = 2200;
@@ -64,7 +64,7 @@ export function ActOneBundleShowcase({ onComplete }: ActOneBundleShowcaseProps) 
       <div className="game-item-showcase__stage">
         <div className="game-item-showcase__float">
           <img
-            src={resolveAssetUrl(ACT_ONE_BUNDLE_ITEM_IMAGE)}
+            src={getPreloadedAssetUrl(ACT_ONE_BUNDLE_ITEM_IMAGE)}
             alt="Увесистый свёрток в потемневшей льняной холстине, перевязанный бечёвкой"
             className="game-item-showcase__image"
             decoding="sync"

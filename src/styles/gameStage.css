@@ -2534,6 +2534,83 @@
   transform: scaleY(1);
 }
 
+/* ==========================================================================
+   Слой 90: Экран предзагрузки акта (песочные часы и прогресс-бар 0%..100%)
+   ========================================================================== */
+.game-layer--preloader {
+  z-index: 90;
+  pointer-events: auto;
+}
+
+.game-preloader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 44%, #101d24 0%, #070e12 62%, #04080a 100%);
+  opacity: 1;
+  transition: opacity 0.32s ease;
+}
+
+.game-preloader--fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.game-preloader__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.game-preloader__hourglass .coming-soon-hourglass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 138px;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.54));
+}
+
+.game-preloader__hourglass .coming-soon-hourglass__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.game-preloader__progress {
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-preloader__track {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  background: rgba(234, 226, 208, 0.14);
+}
+
+.game-preloader__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b88635 0%, #e8be67 60%, #f5dda4 100%);
+  box-shadow: 0 0 12px rgba(232, 190, 103, 0.45);
+  transition: width 0.14s linear;
+}
+
+.game-preloader__percent {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: #eae2d0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
   .game-step-enter,
@@ -2580,7 +2657,9 @@
   .act-deduction-sprite__placeholder,
   .act-deduction-cloud,
   .act-deduction-cloud::before,
-  .act-laptop-lid-curtain {
+  .act-laptop-lid-curtain,
+  .game-preloader,
+  .game-preloader__fill {
     transition: none;
   }
 }
