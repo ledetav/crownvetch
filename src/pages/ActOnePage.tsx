@@ -36,6 +36,7 @@ import {
 } from '../components/game/ActOneDiaryBackdrop';
 import { ActOneDiaryReader } from '../components/game/ActOneDiaryReader';
 import { ActOneHandsPhotoBackdrop } from '../components/game/ActOneHandsPhotoBackdrop';
+import { ActOneLaptopBackdrop } from '../components/game/ActOneLaptopBackdrop';
 import { GameHoldAction } from '../components/game/GameHoldAction';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
@@ -49,6 +50,7 @@ import {
   type DeductionSourceNodeId,
   type DeductionSpriteMood,
 } from '../data/actOneDeduction';
+import type { LaptopStudioId } from '../data/actOneLaptopReviews';
 import {
   ACT_ONE_INTRO_BG,
   ACT_ONE_LIVING_ROOM_BG,
@@ -61,6 +63,7 @@ import {
   isDeskSceneStep,
   isDiarySceneStep,
   isHandsPhotoSceneStep,
+  isLaptopSceneStep,
   isLivingRoomSceneStep,
   isPuddleWipedStep,
   resolveInitialActOneStep,
@@ -121,8 +124,10 @@ export function ActOnePage() {
     Array<{
       text: string;
       unlocksNodeId?: DeductionNodeId;
+      autoSubmitConclusion?: boolean;
     }>
   >([]);
+  const [laptopClosing, setLaptopClosing] = useState(false);
   const transitionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
@@ -171,6 +176,7 @@ export function ActOnePage() {
   const isDesk = isDeskSceneStep(stepId);
   const isHandsPhoto = isHandsPhotoSceneStep(stepId);
   const isDiary = isDiarySceneStep(stepId);
+  const isLaptop = isLaptopSceneStep(stepId);
   const isPuddleWiped = isPuddleWipedStep(stepId);
   const isPickupPhase = stepId === 'scene-4-pickup';
   const isScene3Sequence =
@@ -191,6 +197,7 @@ export function ActOnePage() {
   const isScene92Sequence = stepId.startsWith('scene-9-2-') && stepId !== 'scene-9-2-read';
   const isScene93Sequence = stepId.startsWith('scene-9-3-');
   const isScene10Dialogue = stepId.startsWith('scene-10-') && stepId !== 'scene-10-deduction';
+  const isScene11Sequence = stepId.startsWith('scene-11-');
   const isDeductionStep = stepId === 'scene-10-deduction';
   const activeDeductionDialogue = isDeductionStep ? deductionDialogueQueue[0] ?? null : null;
 
@@ -227,6 +234,43 @@ export function ActOnePage() {
             : 'closing';
   const showDiaryPeekingCorner = stepId === 'scene-9-2-10' || stepId === 'scene-9-2-extract';
   const highlightDiaryPeekingCorner = stepId === 'scene-9-2-extract';
+
+  // Производное состояние браузера ноутбука в Сцене 11: какая карточка ателье и какой отзыв открыты
+  const laptopActiveStudioId: LaptopStudioId | null =
+    stepId === 'scene-11-02'
+      ? 'photomig'
+      : stepId === 'scene-11-03'
+        ? 'light-and-shadow'
+        : stepId === 'scene-11-04'
+          ? 'retrokadr'
+          : stepId === 'scene-11-05' ||
+              stepId === 'scene-11-06' ||
+              stepId === 'scene-11-07' ||
+              stepId === 'scene-11-08' ||
+              stepId === 'scene-11-09' ||
+              stepId === 'scene-11-10' ||
+              stepId === 'scene-11-11' ||
+              stepId === 'scene-11-close'
+            ? 'time-studio'
+            : null;
+  const laptopRejectedStudioIds: LaptopStudioId[] =
+    stepId === 'scene-11-03'
+      ? ['photomig']
+      : stepId === 'scene-11-04'
+        ? ['photomig', 'light-and-shadow']
+        : stepId === 'scene-11-05' ||
+            stepId === 'scene-11-06' ||
+            stepId === 'scene-11-07' ||
+            stepId === 'scene-11-08' ||
+            stepId === 'scene-11-09' ||
+            stepId === 'scene-11-10' ||
+            stepId === 'scene-11-11' ||
+            stepId === 'scene-11-close'
+          ? ['photomig', 'light-and-shadow', 'retrokadr']
+          : [];
+  const laptopHighlightedReviewId =
+    stepId === 'scene-11-07' || stepId === 'scene-11-08' ? 'ts-2' : null;
+  const laptopHighlightClock = stepId === 'scene-11-10' || stepId === 'scene-11-11';
 
   // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
   const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
@@ -282,6 +326,7 @@ export function ActOnePage() {
       setBucketTransitionDone(false);
       setUnwrapProgress(0);
       setUnwrapTransitionDone(false);
+      setLaptopClosing(false);
 
       // При каждом входе в дедукцию Сцены 10 начинаем с чистого графа из двух стартовых узлов
       if (nextId === 'scene-10-deduction') {
@@ -316,6 +361,7 @@ export function ActOnePage() {
     setUnwrapTransitionDone(false);
     setSeenPhoto(false);
     setSeenDiary(false);
+    setLaptopClosing(false);
     resetDeductionState();
   }, [clearTransitionTimer, resetDeductionState]);
 
@@ -484,7 +530,13 @@ export function ActOnePage() {
         setDeductionTestedWrongPairs((prev) => (prev.includes(pairKey) ? prev : [...prev, pairKey]));
       }
 
-      setDeductionDialogueQueue([{ text: resolution.text }]);
+      // При верной связке после реплики озарения автоматически подаём вывод и переходим к Сцене 10 (гостиная)
+      setDeductionDialogueQueue([
+        {
+          text: resolution.text,
+          autoSubmitConclusion: resolution.isCorrect,
+        },
+      ]);
       appendLogEntry({
         mode: 'visual_novel',
         speaker: 'Лин Вэй',
@@ -502,8 +554,9 @@ export function ActOnePage() {
     ],
   );
 
-  /** Продвигает очередь мыслей внутри дедукции Сцены 10 и открывает следующий узел при его наличии */
+  /** Продвигает очередь мыслей внутри дедукции Сцены 10 и при верной связке автоматически подаёт вывод */
   const handleAdvanceDeductionDialogue = useCallback(() => {
+    const currentEntry = deductionDialogueQueue[0];
     const remaining = deductionDialogueQueue.slice(1);
     setDeductionDialogueQueue(remaining);
 
@@ -521,11 +574,16 @@ export function ActOnePage() {
       return;
     }
 
+    if (currentEntry?.autoSubmitConclusion) {
+      goToStep('scene-10-07');
+      return;
+    }
+
     // Когда ошибочная реакция прочитана, убираем красную подсветку неудачной пары
     setDeductionHighlightedPair((currentPair) =>
       currentPair?.status === 'error' ? null : currentPair,
     );
-  }, [deductionDialogueQueue, unlockDeductionNode, appendLogEntry]);
+  }, [deductionDialogueQueue, unlockDeductionNode, appendLogEntry, goToStep]);
 
   /** Подаёт итоговый вывод «Отреставрировать портрет предка», закрывает дедукцию и возвращает фон гостиной */
   const handleSubmitDeductionConclusion = useCallback(() => {
@@ -535,9 +593,26 @@ export function ActOnePage() {
     goToStep('scene-10-07');
   }, [deductionConclusionUnlocked, deductionDialogueQueue.length, goToStep]);
 
-  // Дублируем клик по приподнятой половице (Сцена 6.2) и уголку телеграммы (Сцена 9.2) физическими клавишами E / Space
+  /** Закрывает крышку ноутбука в финале Сцены 11 и плавно переводит к экрану завершения Акта I */
+  const handleCloseLaptop = useCallback(() => {
+    if (laptopClosing) {
+      return;
+    }
+    clearTransitionTimer();
+    setLaptopClosing(true);
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null;
+      goToStep('act-1-end');
+    }, 520);
+  }, [laptopClosing, clearTransitionTimer, goToStep]);
+
+  // Дублируем клик по приподнятой половице (6.2), уголку телеграммы (9.2) и закрытию ноутбука (11) клавишами E / Space
   useEffect(() => {
-    if (stepId !== 'scene-6-2-take-bundle' && stepId !== 'scene-9-2-extract') {
+    if (
+      stepId !== 'scene-6-2-take-bundle' &&
+      stepId !== 'scene-9-2-extract' &&
+      stepId !== 'scene-11-close'
+    ) {
       return undefined;
     }
 
@@ -551,8 +626,10 @@ export function ActOnePage() {
       event.preventDefault();
       if (stepId === 'scene-6-2-take-bundle') {
         handleTakeBundle();
-      } else {
+      } else if (stepId === 'scene-9-2-extract') {
         handleExtractTelegram();
+      } else {
+        handleCloseLaptop();
       }
     };
 
@@ -560,11 +637,11 @@ export function ActOnePage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [stepId, handleTakeBundle, handleExtractTelegram]);
+  }, [stepId, handleTakeBundle, handleExtractTelegram, handleCloseLaptop]);
 
-  // Фон: гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3)
+  // Фон: гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
   const backgroundSrc =
-    stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto || isDiary
+    stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
       ? undefined
       : resolveAssetUrl(isLivingRoom ? ACT_ONE_LIVING_ROOM_BG : ACT_ONE_INTRO_BG);
 
@@ -592,6 +669,14 @@ export function ActOnePage() {
         showPeekingCorner={showDiaryPeekingCorner}
         highlightPeekingCorner={highlightDiaryPeekingCorner}
       />
+    ) : isLaptop ? (
+      <ActOneLaptopBackdrop
+        activeStudioId={laptopActiveStudioId}
+        rejectedStudioIds={laptopRejectedStudioIds}
+        highlightedReviewId={laptopHighlightedReviewId}
+        highlightClock={laptopHighlightClock}
+        closingLid={laptopClosing}
+      />
     ) : isDesk ? (
       <ActOneDeskBackdrop
         unwrapped={isDeskBundleUnwrapped}
@@ -609,10 +694,8 @@ export function ActOnePage() {
     }
 
     // После возвращения с чердака ведро остаётся наверху; фонарик возвращается на полку в scene-7-03 и далее
-    const isAfterAtticReturn =
-      stepId.startsWith('scene-7') || stepId.startsWith('scene-10') || stepId === 'scene-11';
-    const isFlashlightReturnedToShelf =
-      stepId === 'scene-7-03' || stepId.startsWith('scene-10') || stepId === 'scene-11';
+    const isAfterAtticReturn = stepId.startsWith('scene-7') || stepId.startsWith('scene-10');
+    const isFlashlightReturnedToShelf = stepId === 'scene-7-03' || stepId.startsWith('scene-10');
 
     return [
       {
@@ -709,7 +792,17 @@ export function ActOnePage() {
                 onSelect: handleExtractTelegram,
               },
             ]
-          : [];
+          : stepId === 'scene-11-close' && !laptopClosing
+            ? [
+                {
+                  id: 'action-close-laptop',
+                  label: 'Закрыть ноутбук',
+                  x: 50,
+                  y: 84,
+                  onSelect: handleCloseLaptop,
+                },
+              ]
+            : [];
 
   // Кликабельные зоны без рамок: ведро и фонарик (Сцена 4), половица на чердаке (Сцена 6.2) и уголок телеграммы (Сцена 9.2)
   const hotspots = useMemo<GameHotspot[]>(() => {
@@ -884,7 +977,7 @@ export function ActOnePage() {
       return () => goToStep(nextId);
     }
 
-    if (stepId === 'scene-11') {
+    if (stepId === 'act-1-end') {
       return () => {
         resetActFlags();
         goToStep('intro');
@@ -908,9 +1001,11 @@ export function ActOnePage() {
 
   const advanceLabel =
     isDeductionStep && activeDeductionDialogue
-      ? deductionDialogueQueue.length > 1
-        ? 'Далее'
-        : 'К узлам'
+      ? activeDeductionDialogue.autoSubmitConclusion
+        ? 'Подать вывод'
+        : deductionDialogueQueue.length > 1
+          ? 'Далее'
+          : 'К узлам'
       : stepId === 'scene-3-1-10'
         ? 'Вернуться к выбору'
         : stepId === 'scene-4-pickup-dialogue' && pickedBucket && pickedFlashlight
@@ -921,8 +1016,8 @@ export function ActOnePage() {
               : 'Вернуться к столу'
             : stepId === 'scene-10-06'
               ? 'Подумать'
-              : stepId === 'scene-11'
-                ? 'Сначала'
+              : stepId === 'act-1-end'
+                ? 'Пройти Акт I сначала'
                 : 'Далее';
 
   const activeText =
@@ -1205,6 +1300,24 @@ export function ActOnePage() {
               >
                 10 · Дедукция
               </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isScene11Sequence ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => {
+                  setSeenPhoto(true);
+                  setSeenDiary(true);
+                  goToStep('scene-11-01');
+                }}
+              >
+                Сц. 11
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${stepId === 'act-1-end' ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('act-1-end')}
+              >
+                Финал
+              </button>
             </div>
           </div>
 
@@ -1268,9 +1381,11 @@ export function ActOnePage() {
             ? stepId.startsWith('scene-9-3-')
               ? 'Испорченный бланк телеграммы поверх раскрытого дневника'
               : 'Раскрытый дневник Лин Сюаня в лапах Лин Вэя'
-            : isDesk
-              ? 'Стол со свёртком в доме Лин Вэя'
-              : 'Гостиная дома Лин Вэя';
+            : isLaptop
+              ? 'Экран ноутбука Лин Вэя с отзывами городских фотоателье'
+              : isDesk
+                ? 'Стол со свёртком в доме Лин Вэя'
+                : 'Гостиная дома Лин Вэя';
 
   return (
     <GameStage
