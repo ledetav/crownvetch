@@ -12,7 +12,7 @@ import {
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_STEPS,
 } from './actOneScript';
-import { ACT_TWO_STEPS } from './actTwoScript';
+import { ACT_TWO_LIVING_ROOM_BG, ACT_TWO_STEPS } from './actTwoScript';
 import type { GameSpriteItem } from '../types/game';
 
 /** Порядковый номер акта игры */
@@ -61,10 +61,10 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
       ACT_ONE_BUNDLE_ITEM_IMAGE,
     ],
   },
-  // Ресурсы Актов II–IV добавляются по мере подключения их фонов, спрайтов и предметов;
-  // ассеты, присутствующие сразу в нескольких актах, автоматически сохраняются в памяти без повторной загрузки.
+  // Фон гостиной переиспользуется между Актом I и Актом II без повторной загрузки,
+  // а лишние оверлеи Акта I (лужа, ведро, фонарик, свёрток) выгружаются из памяти автоматически.
   2: {
-    backgrounds: [],
+    backgrounds: [ACT_TWO_LIVING_ROOM_BG],
     sprites: collectScriptSpritePaths(ACT_TWO_STEPS),
     items: [],
   },

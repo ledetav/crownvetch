@@ -1,25 +1,35 @@
 /**
  * Страница прототипа Акта II по маршруту /act-2.
- * Подключает общую игровую сцену GameStage, экран предзагрузки GameActPreloader
- * (с выгрузкой неиспользуемых ресурсов Акта I и WebP-подгрузкой ассетов Акта II),
- * локальное автосохранение точки остановки в localStorage и сворачиваемый стенд
- * для быстрого переключения сцен Акта II во время тестов.
+ * Последовательно ведёт игрока через начало Акта II:
+ * - Пролог («Ярким контрастом минувшему шторму…») по центру тёмного экрана;
+ * - Блок 1 («Как только первый утренний луч…») сбоку поверх утренней спальни;
+ * - Сцену 2 в утренней гостиной (фон гостиной + оверлей утреннего солнечного света,
+ *   спрайты расстроенного, обычного и усмехающегося Лин Вэя) и финальное действие
+ *   «Выпить кофе и отправиться в путь» с переходом к Сцене 3.
+ * Также подключает экран предзагрузки GameActPreloader, тихое автосохранение в localStorage
+ * и сворачиваемую панель «Стенд · Акт II» (аналогичную стенду Акта I) для тестов сцен.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActTwoBedroomMorningBackdrop } from '../components/game/ActTwoBedroomMorningBackdrop';
+import { ActTwoMorningLivingRoomBackdrop } from '../components/game/ActTwoMorningLivingRoomBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
 import { ACT_THREE_TIME_PRESETS, type ActThreeTimePreset } from '../data/actOneScript';
 import {
-  ACT_TWO_SANDBOX_SCENES,
   ACT_TWO_STEPS,
+  isActTwoLivingRoomStep,
   resolveInitialActTwoStep,
   type ActTwoStepId,
 } from '../data/actTwoScript';
 import { loadGameProgress, saveActTwoProgress } from '../services/gameProgressStore';
-import type { GameEpochMode, GameLogEntry, GameWatchState } from '../types/game';
+import type {
+  GameEpochMode,
+  GameLogEntry,
+  GameSceneAction,
+  GameWatchState,
+} from '../types/game';
 import '../styles/gameStage.css';
 
 /**
@@ -38,7 +48,7 @@ export function ActTwoPage() {
   );
   const initialStepId: ActTwoStepId = sceneQueryParam
     ? resolveInitialActTwoStep(sceneQueryParam)
-    : restoredActTwo?.stepId ?? 'scene-1';
+    : restoredActTwo?.stepId ?? 'intro';
 
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActTwoStepId>(initialStepId);
@@ -132,26 +142,81 @@ export function ActTwoPage() {
   );
 
   const currentStep = ACT_TWO_STEPS[stepId];
+  const isLivingRoom = isActTwoLivingRoomStep(stepId);
+  const isScene2Dialogue = isLivingRoom && stepId !== 'scene-2-action';
 
-  /** Переход к следующему шагу сценария Акта II */
+  /** Переход к следующему линейному шагу сценария Акта II */
   const handleAdvance = useCallback(() => {
     if (currentStep.nextStepId) {
       goToStep(currentStep.nextStepId);
     }
   }, [currentStep.nextStepId, goToStep]);
 
+  /** Выполняет финальное действие Сцены 2 — «Выпить кофе и отправиться в путь» → переход к Сцене 3 */
+  const handleDrinkCoffeeAndGo = useCallback(() => {
+    goToStep('scene-3-placeholder');
+  }, [goToStep]);
+
+  // Дублируем кнопку действия в Сцене 2 физическими клавишами Space / KeyE (независимо от раскладки RU/EN)
+  useEffect(() => {
+    if (!actReady || stepId !== 'scene-2-action') {
+      return undefined;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      if (event.code !== 'KeyE' && event.code !== 'Space') {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (event.code === 'Space' && target?.closest('button, a')) {
+        return;
+      }
+      event.preventDefault();
+      handleDrinkCoffeeAndGo();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [actReady, stepId, handleDrinkCoffeeAndGo]);
+
   const activeTimeHud: GameWatchState | undefined = watchOverride?.state;
 
-  // Фон для Сцены 2 (утренний солнечный луч в спальне); в Сцене 1 текст отображается на тёмной завесе
-  const backgroundNode: ReactNode =
-    stepId === 'scene-2' ? <ActTwoBedroomMorningBackdrop /> : undefined;
+  // Фон: утренняя спальня (Блок 1) или утренняя гостиная с солнечным светом (Сцена 2)
+  const backgroundNode: ReactNode = !actReady
+    ? undefined
+    : stepId === 'block-1'
+      ? <ActTwoBedroomMorningBackdrop />
+      : isLivingRoom
+        ? <ActTwoMorningLivingRoomBackdrop />
+        : undefined;
 
   const backgroundAlt =
-    stepId === 'scene-2'
+    stepId === 'block-1'
       ? 'Утренняя спальня Лин Вэя в золотистом солнечном луче'
-      : 'Тёмный фон вступления Акта II';
+      : isLivingRoom
+        ? 'Гостиная дома Лин Вэя утром в лучах солнца'
+        : 'Тёмный фон вступления Акта II';
 
-  // Сворачиваемый стенд для быстрого переключения сцен Акта II, плашки Акта III и фильтра 1859
+  // Кнопка действия поверх сцены в конце Сцены 2
+  const sceneActions: GameSceneAction[] =
+    stepId === 'scene-2-action'
+      ? [
+          {
+            id: 'act2-action-coffee-and-go',
+            label: 'Выпить кофе и отправиться в путь',
+            x: 50,
+            y: 56,
+            onSelect: handleDrinkCoffeeAndGo,
+          },
+        ]
+      : [];
+
+  // Сворачиваемый стенд для быстрого переключения сцен Акта II, плашки Акта III и фильтра 1859 (как в Акте I)
   const sandboxSlot = (
     <div className="act-sandbox-wrap">
       <button
@@ -167,20 +232,47 @@ export function ActTwoPage() {
       {sandboxOpen && (
         <aside className="act-sandbox-panel" aria-label="Панель проверки прототипа Акта II">
           <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Сцены Акта II</p>
+            <p className="act-sandbox-group__title">Шаги Акта II</p>
             <div className="act-sandbox-row">
-              {ACT_TWO_SANDBOX_SCENES.map((sceneItem) => (
-                <button
-                  key={sceneItem.stepId}
-                  type="button"
-                  className={`act-sandbox-btn ${
-                    stepId === sceneItem.stepId ? 'act-sandbox-btn--active' : ''
-                  }`}
-                  onClick={() => goToStep(sceneItem.stepId)}
-                >
-                  {sceneItem.label}
-                </button>
-              ))}
+              <button
+                type="button"
+                className={`act-sandbox-btn ${stepId === 'intro' ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('intro')}
+              >
+                Пролог
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${stepId === 'block-1' ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('block-1')}
+              >
+                Блок 1
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${isScene2Dialogue ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('scene-2-01')}
+              >
+                Сц. 2
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-2-action' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => goToStep('scene-2-action')}
+              >
+                2 · Действие
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-3-placeholder' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => goToStep('scene-3-placeholder')}
+              >
+                Сц. 3
+              </button>
               <button
                 type="button"
                 className="act-sandbox-btn"
@@ -249,7 +341,9 @@ export function ActTwoPage() {
       sprites={currentStep.sprites}
       speaker={currentStep.speaker}
       italic={currentStep.italic}
+      hideDialogue={currentStep.hideDialogue}
       text={currentStep.text}
+      sceneActions={sceneActions}
       advanceLabel={currentStep.nextStepId ? 'Далее' : undefined}
       onAdvance={currentStep.nextStepId ? handleAdvance : undefined}
       logEntries={logEntries}

@@ -157,11 +157,20 @@ export function loadGameProgress(): SavedGameProgress | null {
     }
 
     let actTwo: SavedActTwoProgress | undefined;
-    if (parsed.actTwo && typeof parsed.actTwo === 'object' && isValidActTwoStepId(parsed.actTwo.stepId)) {
-      actTwo = {
-        stepId: parsed.actTwo.stepId,
-        logEntries: sanitizeLogEntries(parsed.actTwo.logEntries),
-      };
+    if (parsed.actTwo && typeof parsed.actTwo === 'object') {
+      const legacyMappedStep =
+        parsed.actTwo.stepId === ('scene-1' as string)
+          ? 'intro'
+          : parsed.actTwo.stepId === ('scene-2' as string)
+            ? 'block-1'
+            : parsed.actTwo.stepId;
+
+      if (isValidActTwoStepId(legacyMappedStep)) {
+        actTwo = {
+          stepId: legacyMappedStep,
+          logEntries: sanitizeLogEntries(parsed.actTwo.logEntries),
+        };
+      }
     }
 
     return {
