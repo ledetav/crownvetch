@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActTwoBedroomMorningBackdrop } from '../components/game/ActTwoBedroomMorningBackdrop';
+import { ActTwoPhotoStudioBackdrop } from '../components/game/ActTwoPhotoStudioBackdrop';
 import { ActTwoStreetMorningBackdrop } from '../components/game/ActTwoStreetMorningBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
@@ -22,6 +23,7 @@ import {
   ACT_TWO_STEPS,
   isActTwoLivingRoomStep,
   isActTwoStreetStep,
+  isActTwoStudioStep,
   resolveInitialActTwoStep,
   type ActTwoStepId,
 } from '../data/actTwoScript';
@@ -147,7 +149,9 @@ export function ActTwoPage() {
   const currentStep = ACT_TWO_STEPS[stepId];
   const isLivingRoom = isActTwoLivingRoomStep(stepId);
   const isStreet = isActTwoStreetStep(stepId);
+  const isStudio = isActTwoStudioStep(stepId);
   const isScene2Dialogue = isLivingRoom && stepId !== 'scene-2-action';
+  const isScene4Dialogue = isStudio && stepId !== 'scene-4-action';
 
   /** Переход к следующему линейному шагу сценария Акта II */
   const handleAdvance = useCallback(() => {
@@ -161,9 +165,14 @@ export function ActTwoPage() {
     goToStep('scene-3-01');
   }, [goToStep]);
 
-  // Дублируем кнопку действия в Сцене 2 физическими клавишами Space / KeyE (независимо от раскладки RU/EN)
+  /** Выполняет финальное действие Сцены 4 — «Протянуть пластинку Лу Гуану» → переход к Сцене 5 */
+  const handleHandOverDaguerreotype = useCallback(() => {
+    goToStep('scene-5-placeholder');
+  }, [goToStep]);
+
+  // Дублируем кнопки одиночных действий Сцены 2 и Сцены 4 физическими клавишами Space / KeyE (RU/EN)
   useEffect(() => {
-    if (!actReady || stepId !== 'scene-2-action') {
+    if (!actReady || (stepId !== 'scene-2-action' && stepId !== 'scene-4-action')) {
       return undefined;
     }
 
@@ -179,18 +188,22 @@ export function ActTwoPage() {
         return;
       }
       event.preventDefault();
-      handleDrinkCoffeeAndGo();
+      if (stepId === 'scene-2-action') {
+        handleDrinkCoffeeAndGo();
+      } else {
+        handleHandOverDaguerreotype();
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [actReady, stepId, handleDrinkCoffeeAndGo]);
+  }, [actReady, stepId, handleDrinkCoffeeAndGo, handleHandOverDaguerreotype]);
 
   const activeTimeHud: GameWatchState | undefined = watchOverride?.state;
 
-  // Фон: дневная гостиная в Сцене 2 (WebP-предзагрузчик), утренняя спальня в Блоке 1, улочка после дождя в Сцене 3
+  // Фон: дневная гостиная (Сцена 2), спальня (Блок 1), улочка (Сцена 3), фотоателье «Время» (Сцена 4)
   const backgroundSrc =
     !actReady || !isLivingRoom ? undefined : getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG);
 
@@ -201,7 +214,9 @@ export function ActTwoPage() {
         ? <ActTwoBedroomMorningBackdrop />
         : isStreet
           ? <ActTwoStreetMorningBackdrop />
-          : undefined;
+          : isStudio
+            ? <ActTwoPhotoStudioBackdrop />
+            : undefined;
 
   const backgroundAlt =
     stepId === 'block-1'
@@ -210,9 +225,11 @@ export function ActTwoPage() {
         ? 'Гостиная дома Лин Вэя утром в лучах солнца'
         : isStreet
           ? 'Утренняя улочка старого района после дождя по пути к фотоателье «Время»'
-          : 'Тёмный фон вступления Акта II';
+          : isStudio
+            ? 'Интерьер фотоателье «Время» в утреннем свете'
+            : 'Тёмный фон вступления Акта II';
 
-  // Кнопка действия поверх сцены в конце Сцены 2
+  // Кнопки действий поверх сцены в конце Сцены 2 и Сцены 4
   const sceneActions: GameSceneAction[] =
     stepId === 'scene-2-action'
       ? [
@@ -224,7 +241,17 @@ export function ActTwoPage() {
             onSelect: handleDrinkCoffeeAndGo,
           },
         ]
-      : [];
+      : stepId === 'scene-4-action'
+        ? [
+            {
+              id: 'act2-action-hand-daguerreotype',
+              label: 'Протянуть пластинку Лу Гуану',
+              x: 50,
+              y: 58,
+              onSelect: handleHandOverDaguerreotype,
+            },
+          ]
+        : [];
 
   // Сворачиваемый стенд для быстрого переключения сцен Акта II, плашки Акта III и фильтра 1859 (как в Акте I)
   const sandboxSlot = (
@@ -283,12 +310,28 @@ export function ActTwoPage() {
               </button>
               <button
                 type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-4-placeholder' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-4-placeholder')}
+                className={`act-sandbox-btn ${isScene4Dialogue ? 'act-sandbox-btn--active' : ''}`}
+                onClick={() => goToStep('scene-4-01')}
               >
                 Сц. 4
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-4-action' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => goToStep('scene-4-action')}
+              >
+                4 · Действие
+              </button>
+              <button
+                type="button"
+                className={`act-sandbox-btn ${
+                  stepId === 'scene-5-placeholder' ? 'act-sandbox-btn--active' : ''
+                }`}
+                onClick={() => goToStep('scene-5-placeholder')}
+              >
+                Сц. 5
               </button>
               <button
                 type="button"

@@ -165,7 +165,9 @@ export function loadGameProgress(): SavedGameProgress | null {
             ? 'block-1'
             : parsed.actTwo.stepId === ('scene-3-placeholder' as string)
               ? 'scene-3-01'
-              : parsed.actTwo.stepId;
+              : parsed.actTwo.stepId === ('scene-4-placeholder' as string)
+                ? 'scene-4-01'
+                : parsed.actTwo.stepId;
 
       if (isValidActTwoStepId(legacyMappedStep)) {
         actTwo = {

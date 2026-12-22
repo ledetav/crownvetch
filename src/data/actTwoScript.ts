@@ -24,7 +24,61 @@ export type ActTwoStepId =
   | 'scene-2-action'
   | 'scene-3-01'
   | 'scene-3-02'
-  | 'scene-4-placeholder';
+  | 'scene-4-01'
+  | 'scene-4-02'
+  | 'scene-4-03'
+  | 'scene-4-04'
+  | 'scene-4-05'
+  | 'scene-4-06'
+  | 'scene-4-07'
+  | 'scene-4-08'
+  | 'scene-4-09'
+  | 'scene-4-10'
+  | 'scene-4-11'
+  | 'scene-4-12'
+  | 'scene-4-13'
+  | 'scene-4-14'
+  | 'scene-4-15'
+  | 'scene-4-16'
+  | 'scene-4-17'
+  | 'scene-4-18'
+  | 'scene-4-19'
+  | 'scene-4-20'
+  | 'scene-4-21'
+  | 'scene-4-22'
+  | 'scene-4-23'
+  | 'scene-4-24'
+  | 'scene-4-25'
+  | 'scene-4-26'
+  | 'scene-4-27'
+  | 'scene-4-28'
+  | 'scene-4-29'
+  | 'scene-4-30'
+  | 'scene-4-31'
+  | 'scene-4-32'
+  | 'scene-4-33'
+  | 'scene-4-34'
+  | 'scene-4-35'
+  | 'scene-4-36'
+  | 'scene-4-37'
+  | 'scene-4-38'
+  | 'scene-4-39'
+  | 'scene-4-40'
+  | 'scene-4-41'
+  | 'scene-4-42'
+  | 'scene-4-43'
+  | 'scene-4-44'
+  | 'scene-4-45'
+  | 'scene-4-46'
+  | 'scene-4-47'
+  | 'scene-4-48'
+  | 'scene-4-49'
+  | 'scene-4-50'
+  | 'scene-4-51'
+  | 'scene-4-52'
+  | 'scene-4-53'
+  | 'scene-4-action'
+  | 'scene-5-placeholder';
 
 /** Описание одного последовательного шага прохождения Акта II */
 export interface ActTwoStep {
@@ -46,29 +100,122 @@ export interface ActTwoStep {
   nextStepId?: ActTwoStepId;
 }
 
-/** Отображаемое имя главного героя в заголовке диалогового окна новеллы */
+/** Отображаемые имена персонажей Акта II в заголовке диалогового окна новеллы */
 const PROTAGONIST_TITLE = 'Лин Вэй';
+const XIAOSHI_TITLE = 'Чэн Сяоши';
+const LUGUANG_TITLE = 'Лу Гуан';
 
 /**
- * Вспомогательная фабрика спрайта Лин Вэя на слое z-index: 30.
+ * Создаёт спрайт Лин Вэя (Вязеля) для слоя z-index: 30.
  * @param moodKey Код эмоции персонажа.
  * @param moodLabel Подпись эмоции на плейсхолдере до загрузки финального PNG-спрайта.
  * @param position Позиция спрайта в кадре.
- * @returns Массив из одного спрайта главного героя.
+ * @param active Выделен ли персонаж как активный говорящий/фокус кадра.
+ * @returns Описание спрайта Лин Вэя.
  */
-function protagonistSprite(
-  moodKey: 'upset' | 'neutral' | 'warm-smirk',
+function linWeiSpriteItem(
+  moodKey: 'upset' | 'neutral' | 'warm-smirk' | 'thoughtful',
   moodLabel: string,
   position: 'left' | 'center' | 'right' = 'center',
+  active = true,
+): GameSpriteItem {
+  return {
+    id: `linwei-act2-${moodKey}`,
+    name: PROTAGONIST_TITLE,
+    moodLabel,
+    position,
+    active,
+  };
+}
+
+/**
+ * Создаёт спрайт Чэн Сяоши для слоя z-index: 30.
+ * @param moodKey Код эмоции персонажа.
+ * @param moodLabel Подпись эмоции на плейсхолдере до загрузки финального PNG-спрайта.
+ * @param position Позиция спрайта в кадре.
+ * @param active Выделен ли персонаж как активный говорящий/фокус кадра.
+ * @returns Описание спрайта Чэн Сяоши.
+ */
+function xiaoShiSpriteItem(
+  moodKey: 'neutral' | 'curious' | 'happy',
+  moodLabel: string,
+  position: 'left' | 'center' | 'right' = 'left',
+  active = true,
+): GameSpriteItem {
+  return {
+    id: `xiaoshi-act2-${moodKey}`,
+    name: XIAOSHI_TITLE,
+    moodLabel,
+    position,
+    active,
+  };
+}
+
+/**
+ * Создаёт спрайт Лу Гуана для слоя z-index: 30.
+ * @param moodKey Код эмоции персонажа.
+ * @param moodLabel Подпись эмоции на плейсхолдере до загрузки финального PNG-спрайта.
+ * @param position Позиция спрайта в кадре.
+ * @param active Выделен ли персонаж как активный говорящий/фокус кадра.
+ * @returns Описание спрайта Лу Гуана.
+ */
+function luGuangSpriteItem(
+  moodKey: 'neutral' | 'thoughtful' | 'sighing',
+  moodLabel: string,
+  position: 'left' | 'center' | 'right' = 'right',
+  active = true,
+): GameSpriteItem {
+  return {
+    id: `luguang-act2-${moodKey}`,
+    name: LUGUANG_TITLE,
+    moodLabel,
+    position,
+    active,
+  };
+}
+
+/**
+ * Формирует одиночный центральный спрайт Лин Вэя.
+ * @param moodKey Код эмоции.
+ * @param moodLabel Подпись эмоции.
+ * @returns Массив из одного спрайта.
+ */
+function protagonistSprite(
+  moodKey: 'upset' | 'neutral' | 'warm-smirk' | 'thoughtful',
+  moodLabel: string,
 ): GameSpriteItem[] {
+  return [linWeiSpriteItem(moodKey, moodLabel, 'center', true)];
+}
+
+/**
+ * Формирует тройную композицию Сяоши (слева) + Лин Вэй (в центре) + Лу Гуан (справа)
+ * с подсветкой активного персонажа.
+ * @param xiaoShiMood Эмоция Чэн Сяоши.
+ * @param focus Кто сейчас в фокусе ('all' | 'xiaoshi' | 'linwei' | 'luguang').
+ * @returns Массив из трёх спрайтов.
+ */
+function studioTrioSprites(
+  xiaoShiMood: 'neutral' | 'curious',
+  focus: 'all' | 'xiaoshi' | 'linwei' | 'luguang',
+): GameSpriteItem[] {
+  const xiaoShiLabel =
+    xiaoShiMood === 'curious' ? 'заинтересованный · слой спрайта' : 'обычный · слой спрайта';
   return [
-    {
-      id: `linwei-act2-${moodKey}`,
-      name: PROTAGONIST_TITLE,
-      moodLabel,
-      position,
-      active: true,
-    },
+    xiaoShiSpriteItem(xiaoShiMood, xiaoShiLabel, 'left', focus === 'all' || focus === 'xiaoshi'),
+    linWeiSpriteItem('neutral', 'обычный · слой спрайта', 'center', focus === 'all' || focus === 'linwei'),
+    luGuangSpriteItem('neutral', 'обычный · слой спрайта', 'right', focus === 'all' || focus === 'luguang'),
+  ];
+}
+
+/**
+ * Формирует парную композицию радостного Чэн Сяоши (слева) и вздыхающего Лу Гуана (справа).
+ * @param focus Кто сейчас в фокусе ('both' | 'xiaoshi' | 'luguang').
+ * @returns Массив из двух спрайтов.
+ */
+function studioDuoSprites(focus: 'both' | 'xiaoshi' | 'luguang'): GameSpriteItem[] {
+  return [
+    xiaoShiSpriteItem('happy', 'радостный · слой спрайта', 'left', focus === 'both' || focus === 'xiaoshi'),
+    luGuangSpriteItem('sighing', 'вздыхающий · слой спрайта', 'right', focus === 'both' || focus === 'luguang'),
   ];
 }
 
@@ -90,7 +237,16 @@ export function isActTwoStreetStep(stepId: ActTwoStepId): boolean {
   return stepId.startsWith('scene-3-');
 }
 
-/** Последовательные шаги Акта II: Пролог → Блок 1 → Сцена 2 (гостиная + действие) → Сцена 3 (улица) → Сцена 4 */
+/**
+ * Проверяет, относится ли шаг Акта II к интерьеру фотоателье «Время» (Сцена 4 и её финальное действие).
+ * @param stepId Идентификатор текущего шага Акта II.
+ * @returns true, если шаг относится к Сцене 4.
+ */
+export function isActTwoStudioStep(stepId: ActTwoStepId): boolean {
+  return stepId.startsWith('scene-4-');
+}
+
+/** Последовательные шаги Акта II: Пролог → Блок 1 → Сцена 2 → Сцена 3 → Сцена 4 (фотоателье) → Сцена 5 */
 export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
   intro: {
     id: 'intro',
@@ -196,14 +352,436 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'text_quest',
     text: 'Вскоре впереди показалась аккуратная вывеска, какая и была на картах вчера: фотоателье «Время». Она была небольшой, но заметной, с аккуратными буквами, будто выведенными с любовью, и было в этом что-то располагающее, что-то говорящее о том, что людям здесь не безразлично, как выглядит их дело. Лин Вэй толкнул дверь, немедленно отозвавшуюся бодрым звоном колокольчика, и переступил через порог.',
     sprites: [],
-    nextStepId: 'scene-4-placeholder',
+    nextStepId: 'scene-4-01',
   },
 
-  /* ===================== ПЕРЕХОД К СЦЕНЕ 4 ===================== */
-  'scene-4-placeholder': {
-    id: 'scene-4-placeholder',
+  /* ===================== СЦЕНА 4: ФОТОАТЕЛЬЕ «ВРЕМЯ» ===================== */
+  'scene-4-01': {
+    id: 'scene-4-01',
+    mode: 'visual_novel',
+    text: 'Затих под потолком звон колокольчика, уступая место уютной, пропахшей старым деревом тишине. В витрину лился утренний свет, золотисто-мягкий, выхватывая из пыльно-тёплой взвеси ряды рамок и выцветших снимков по стенам. Из-за прилавка тут же высунулся взъерошенный бурый сиба-ину. Острые уши его весело навострились на звон, а улыбка вспыхнула так тепло да бесхитростно, будто само солнце лучик потеряло.',
+    sprites: studioTrioSprites('neutral', 'xiaoshi'),
+    nextStepId: 'scene-4-02',
+  },
+  'scene-4-02': {
+    id: 'scene-4-02',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Доброе утро! Проходите, не стесняйтесь. Цяо Лин, хозяйка наша, с самого утра по делам умчала, так что сегодня на службе мы с Лу Гуаном вдвоём.',
+    sprites: studioTrioSprites('neutral', 'xiaoshi'),
+    nextStepId: 'scene-4-03',
+  },
+  'scene-4-03': {
+    id: 'scene-4-03',
+    mode: 'visual_novel',
+    text: 'У стола молча кивнул и второй мастер — белый кот, с гладкой, изящной шерстью, спокойный да подобранный, в отличие от своего напарника, который уже вовсю дружелюбно хвостом размахивал, — окинув сумку гостя ровным, холодно-внимательным взглядом. Ни лишней суеты, ни дежурного радушия. Лишь вежливый, сдержанный кивок в знак приветствия.',
+    sprites: studioTrioSprites('neutral', 'luguang'),
+    nextStepId: 'scene-4-04',
+  },
+  'scene-4-04': {
+    id: 'scene-4-04',
+    mode: 'visual_novel',
+    text: 'Подошёл Лин Вэй к стойке и бережно извлёк посеребрённую пластинку.',
+    sprites: studioTrioSprites('neutral', 'linwei'),
+    nextStepId: 'scene-4-05',
+  },
+  'scene-4-05': {
+    id: 'scene-4-05',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    text: 'Здравствуйте. Я увидел ваше фотоателье в интернете.. Вот, нашёл дома. Похоже, дагеротип середины позапрошлого века. Можно ли его как-то бережно почистить — вытянуть лицо, детали?',
+    sprites: studioTrioSprites('neutral', 'linwei'),
+    nextStepId: 'scene-4-06',
+  },
+
+  /* Осмотр дагеротипа Лу Гуаном под лампой и лупой */
+  'scene-4-06': {
+    id: 'scene-4-06',
+    mode: 'visual_novel',
+    text: 'Лу Гуан неторопливо подошёл к краю прилавка, осторожно перехватил пластинку и поднёс под ровный конус настольной лампы. Чуть наклонил он плафон, пуская по металлу скользящий, косой свет, подхватил со стола маленькую часовую лупу да склонился ближе, медленно покачивая дагеротип из стороны в сторону.',
+    sprites: [luGuangSpriteItem('thoughtful', 'задумчивый · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-07',
+  },
+  'scene-4-07': {
+    id: 'scene-4-07',
+    mode: 'visual_novel',
+    text: 'В тишине ателье в этот момент было слышно лишь мерное тиканье часов на стене да приглушённый гул улицы за стеклом. Серебристая гладь под лампой то вспыхивала холодным светом, то проваливалась в мутную тень, открывая глазу мастера мельчайшую сетку царапин и радужно-маслянистые разводы вдоль краёв.',
+    sprites: [luGuangSpriteItem('thoughtful', 'задумчивый · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-08',
+  },
+  'scene-4-08': {
+    id: 'scene-4-08',
+    mode: 'visual_novel',
+    text: 'Задержался взгляд белого кота на самом центре, там, где сырость за десятилетия легла плотной буро-сизой коркой. Несколько мгновений Лу Гуан молча всматривался сквозь линзу, затем так же спокойно и медленно опустил лупу обратно на дерево. А следом и головой отрицательно покачал, подтверждая безнадёжность.',
+    sprites: [luGuangSpriteItem('thoughtful', 'задумчивый · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-09',
+  },
+  'scene-4-09': {
+    id: 'scene-4-09',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Окисление ушло слишком глубоко. Пластинка долго лежала в сырости без защитного стекла — по краям серебро уже пошло радужной плёнкой, а в центре тёмный налёт въелся почти до самой основы.',
+    sprites: [luGuangSpriteItem('thoughtful', 'задумчивый · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-10',
+  },
+
+  /* Вердикт Лу Гуана — реакция задумчивого и затем расстроенного Вязеля */
+  'scene-4-10': {
+    id: 'scene-4-10',
+    mode: 'visual_novel',
+    text: 'Он чуть развернул дагеротип к Лин Вэю, чтобы блеснул тот, подтверждая сказанное еще и визуально.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-11',
+  },
+  'scene-4-11': {
+    id: 'scene-4-11',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Но главная проблема не в этом. На дагеротипах изображение держится на тончайшем слое ртутной амальгамы. А он хрупкий.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-12',
+  },
+  'scene-4-12': {
+    id: 'scene-4-12',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Здесь, прямо на месте лица, этот слой уже истончился и местами разрушен коррозией. Если опустить пластинку в химический раствор или попытаться снять окисел вручную, слой сойдёт целиком.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-13',
+  },
+  'scene-4-13': {
+    id: 'scene-4-13',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Серебро очистится, но.. снимок будет полностью утрачен.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-14',
+  },
+  'scene-4-14': {
+    id: 'scene-4-14',
+    mode: 'visual_novel',
+    text: 'Бережно Лу Гуан опустил пластинку на стол перед её хозяином.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-15',
+  },
+  'scene-4-15': {
+    id: 'scene-4-15',
+    mode: 'visual_novel',
+    text: 'Упали у Лин Вэя уши на миг, и под рёбрами неприятно кольнуло. Будто захлопнули створку прямо перед носом в самый зной, отсекли свежий ветер. Осела в груди короткая, горьковатая досада, да только долго киснуть кот не умел.',
+    sprites: protagonistSprite('upset', 'расстроенный · слой спрайта'),
+    nextStepId: 'scene-4-16',
+  },
+  'scene-4-16': {
+    id: 'scene-4-16',
+    mode: 'visual_novel',
+    text: 'Нахмурился он, кончиками пальцев придвинул тусклую пластинку на сантиметр ближе, лихорадочно прикидывая запасные пути. Съёмка под косым углом. Фильтры разные, чтобы хотя бы образ вытянуть. Знакомых со студенческих кафедр припомнил даже..',
+    sprites: protagonistSprite('upset', 'расстроенный · слой спрайта'),
+    nextStepId: 'scene-4-17',
+  },
+  'scene-4-17': {
+    id: 'scene-4-17',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'Не может же быть, чтобы совсем не было выхода из этой ситуации. Всегда же был! Надо только поискать хорошенечко!',
+    sprites: protagonistSprite('upset', 'расстроенный · слой спрайта'),
+    nextStepId: 'scene-4-18',
+  },
+
+  /* Вопрос заинтересованного Чэн Сяоши и рассказ о дневнике предка */
+  'scene-4-18': {
+    id: 'scene-4-18',
+    mode: 'visual_novel',
+    text: 'Приметил Чэн Сяоши упрямую складку меж бровей, чуть склонил голову набок — и тут же подался вперёд, опираясь локтями о дерево стойки. В голосе его прозвучало живое, нетерпеливое участие.',
+    sprites: studioTrioSprites('curious', 'xiaoshi'),
+    nextStepId: 'scene-4-19',
+  },
+  'scene-4-19': {
+    id: 'scene-4-19',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Эй, а тебе эта штука, видать, по-особенному важна, да? Обычно клиенты сразу машут лапой, как увидят, что снимок не спасти.. Что-то важное?',
+    sprites: studioTrioSprites('curious', 'xiaoshi'),
+    nextStepId: 'scene-4-20',
+  },
+  'scene-4-20': {
+    id: 'scene-4-20',
+    mode: 'visual_novel',
+    text: 'Помедлил Лин Вэй секунду, взвешивая про себя уместность рассказа о снимке, — да потянулся к сумке и извлёк истёртую по краям кожаную тетрадь. Осторожно раскрыл её на последнем развороте прямо на стойке, являя мягкому утреннему свету широкую буро-чёрную кляксу да мятый уголок телеграммы меж страниц.',
+    sprites: studioTrioSprites('curious', 'linwei'),
+    nextStepId: 'scene-4-21',
+  },
+  'scene-4-21': {
+    id: 'scene-4-21',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    text: 'Это, вероятно, мой предок. Астроном. Годами собирал прибор, ночами выверял расчёты..',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-22',
+  },
+  'scene-4-22': {
+    id: 'scene-4-22',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    text: 'А в ночь новолуния, когда видимость была наиболее удачная, вдруг всё закрыл навсегда. Бросил дело всей жизни за шаг до цели. Вот и хочу хотя бы понять, кто он был.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-23',
+  },
+  'scene-4-23': {
+    id: 'scene-4-23',
+    mode: 'visual_novel',
+    text: 'Погасла на миг беззаботная улыбка Сяоши, уступив живому, обжигающе-тёплому участию; пальцы его невольно сжались о гладкий край стойки, а сам пёс так стремительно подался ближе к гостю, что Лин Вэй даже ощутил лёгкую неловкость от такого горячего, беззастенчивого внимания к своей персоне.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-24',
+  },
+  'scene-4-24': {
+    id: 'scene-4-24',
+    mode: 'visual_novel',
+    text: 'Коротко скользнул взгляд сиба-ину по раскрытым пожелтевшим страницам, и уши его заметно дрогнули, чуть прижавшись назад, точно от чужой, но донельзя знакомой, саднящей горечи. Слишком уж близко к сердцу принимал он чужие обрывы да недосказанные прощания.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-25',
+  },
+  'scene-4-25': {
+    id: 'scene-4-25',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Бросить мечту, когда до цели рукой подать.. До чего же обидно! Эй, Лу Гуан!',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-26',
+  },
+
+  /* Спор радостного Чэн Сяоши и вздыхающего Лу Гуана */
+  'scene-4-26': {
+    id: 'scene-4-26',
+    mode: 'visual_novel',
+    text: 'Никуда не отходя, Чэн Сяоши резво крутнулся к напарнику. Тот тут же дернул хвостом, явно узнавая этот донельзя веселый тон, который сулил что-то нехорошее. В золотистом утреннем свете морда Чэн Сяоши вдруг озарилась озорной, чуть лукавой хитринкой — полушутливой на первый взгляд, да с упрямым привкусом на самом дне.',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-27',
+  },
+  'scene-4-27': {
+    id: 'scene-4-27',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'А помнишь наш особый подход к совсем уж безнадёжным снимкам? Ну, когда обычная химия пасует, а выкидывать жалко.',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-28',
+  },
+  'scene-4-28': {
+    id: 'scene-4-28',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Парень вон целую семейную историю по крупицам собирает. Неужто не сможем помочь?',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-29',
+  },
+  'scene-4-29': {
+    id: 'scene-4-29',
+    mode: 'visual_novel',
+    text: 'Для Лин Вэя прозвучал этот выпад как обычная перепалка коллег о каком-то хитром, трудоёмком способе реставрации, на который уставшему мастеру просто не хотелось тратить полдня. Но Лу Гуан, судя по всему, понял напарника с полуслова.',
+    sprites: studioDuoSprites('both'),
+    nextStepId: 'scene-4-30',
+  },
+  'scene-4-30': {
+    id: 'scene-4-30',
+    mode: 'visual_novel',
+    text: 'Потемнел его спокойный взгляд, кончик белого уха едва заметно дёрнулся от сдержанного раздражения, а светлые брови сошлись к переносице. Лу Гуан неспешно, но ощутимо недовольно вздохнул, покосившись несколько опасливо в сторону Лин Вэя.',
+    sprites: studioDuoSprites('luguang'),
+    nextStepId: 'scene-4-31',
+  },
+  'scene-4-31': {
+    id: 'scene-4-31',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Чэн Сяоши. Не начинай.',
+    sprites: studioDuoSprites('luguang'),
+    nextStepId: 'scene-4-32',
+  },
+  'scene-4-32': {
+    id: 'scene-4-32',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Пластинка слишком старая и ветхая, ей больше полутора веков. Это тебе не свежая плёнка и не вчерашняя карточка из альбома. Сам знаешь, чем грозит лишний риск. Ошибёмся на шаг, и исправлять будет уже нечего.',
+    sprites: studioDuoSprites('luguang'),
+    nextStepId: 'scene-4-33',
+  },
+  'scene-4-33': {
+    id: 'scene-4-33',
+    mode: 'visual_novel',
+    text: 'Не отступил Сяоши ни на миллиметр — только упрямее подался к другу, почти в самую морду дыша, сложил ладони в шутовской, почти умоляющей мольбе и состроил ту самую донельзя невинную, просительную морду, против которой, впрочем, глаза его выдавали совершенно серьёзный, горячий напор.',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-34',
+  },
+  'scene-4-34': {
+    id: 'scene-4-34',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Да ладно тебе, ну где наша не пропадала! Ты же всегда сначала говоришь, что нет, нельзя, а потом сам же всё равно соглашаешься..',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-35',
+  },
+  'scene-4-35': {
+    id: 'scene-4-35',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Я обещаю — ни шагу в сторону, всё строго по правилам, ты сам за каждым движением проследишь, как всегда. Разве нам впервой вытаскивать то, на чём все остальные крест поставили?',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-36',
+  },
+  'scene-4-36': {
+    id: 'scene-4-36',
+    mode: 'visual_novel',
+    text: 'Над прилавком повисла короткая, звонкая тишина, в которой вновь проступило мерное тиканье настенных часов. Долго, устало глядел Лу Гуан в горящие глаза напарника, словно за секунду просчитывая все возможные неприятности, которые принесет согласие на эту на первый взгляд невинную просьбу, — и медленно, шумно выдохнул, признавая поражение в заранее проигранном споре.',
+    sprites: studioDuoSprites('luguang'),
+    nextStepId: 'scene-4-37',
+  },
+  'scene-4-37': {
+    id: 'scene-4-37',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: '..Только без всякой самодеятельности. Если хоть что-то пойдёт не так — сразу сворачиваемся. Понял?',
+    sprites: studioDuoSprites('luguang'),
+    nextStepId: 'scene-4-38',
+  },
+  'scene-4-38': {
+    id: 'scene-4-38',
+    mode: 'visual_novel',
+    text: 'Вспыхнул Сяоши ярчайшей, по-мальчишески победной улыбкой. Острые уши его тут же вскинулись торчком, а пушистый, закрученный кольцом хвост за спиной благодарно да весело махнул пару раз вертолётом, едва не задев стопку картонных рамок на соседней полке.',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-39',
+  },
+  'scene-4-39': {
+    id: 'scene-4-39',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Есть, капитан! Клянусь хвостом, буду тише воды, ниже травы!',
+    sprites: studioDuoSprites('xiaoshi'),
+    nextStepId: 'scene-4-40',
+  },
+  'scene-4-40': {
+    id: 'scene-4-40',
+    mode: 'visual_novel',
+    text: 'Лу Гуан только скосил на напарника короткий, недоверчивый взгляд — слишком уж хорошо знал цену этим горячим клятвам, которых обычно хватало ровно до первого неожиданного поворота, — да чуть слышно хмыкнул себе под нос.',
+    sprites: studioDuoSprites('luguang'),
+    nextStepId: 'scene-4-41',
+  },
+
+  /* Лин Вэй собирается уходить — мастера предлагают оставить дагеротип */
+  'scene-4-41': {
+    id: 'scene-4-41',
+    mode: 'visual_novel',
+    text: 'Лин Вэй, приняв этот негромкий торг за обычную профессиональную перепалку уставших мастеров, смущённо дёрнул ухом и вежливо склонил голову. Неудобно как-то вышло — ввалился с утра пораньше, нагрузил чужих людей своими проблемами, а толку всё равно никакого. Так еще и разговор случайно подслушал, который явно не был создан для его ушей..',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-42',
+  },
+  'scene-4-42': {
+    id: 'scene-4-42',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    text: 'Что ж, спасибо хотя бы за попытку.. Извините, что отнял время.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-43',
+  },
+  'scene-4-43': {
+    id: 'scene-4-43',
+    mode: 'visual_novel',
+    text: 'Подался он к прилавку, уже протягивая лапу, чтобы бережно подцепить с дерева тусклую пластинку да захлопнуть лежащий рядом раскрытый дневник, — но не успел даже коснуться ветхих, пожелтевших страниц.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-44',
+  },
+  'scene-4-44': {
+    id: 'scene-4-44',
+    mode: 'visual_novel',
+    text: 'Сяоши тут же вскинул обе ладони, чуть ли не перегнувшись через стойку, чтобы перехватить чужое движение.',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-45',
+  },
+  'scene-4-45': {
+    id: 'scene-4-45',
+    mode: 'visual_novel',
+    speaker: XIAOSHI_TITLE,
+    text: 'Эй, погоди-погоди! Мы же еще даже не попробовали ничего сделать!',
+    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    nextStepId: 'scene-4-46',
+  },
+
+  /* Предложение Лу Гуана о косом макросвете и цифровой обработке */
+  'scene-4-46': {
+    id: 'scene-4-46',
+    mode: 'visual_novel',
+    text: 'Белый кот едва заметно качнул головой, сдержанно отводя взгляд от сияющей морды сиба-ину, и мгновенно вернулся к своему привычному, суховато-деловитому тону. Голос его звучал ровно, спокойно и удивительно убедительно.',
+    sprites: [luGuangSpriteItem('neutral', 'обычный · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-47',
+  },
+  'scene-4-47': {
+    id: 'scene-4-47',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Оставьте дагеротип у нас на денёк-другой. Вручную мы к нему прикасаться не станем, раз вещь вам так дорога.',
+    sprites: [luGuangSpriteItem('neutral', 'обычный · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-48',
+  },
+  'scene-4-48': {
+    id: 'scene-4-48',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Я закреплю пластинку в держателе, сниму серию макрофотографий под разными углами, а потом попробую свести кадры и вытянуть контуры цифровой обработкой.',
+    sprites: [luGuangSpriteItem('neutral', 'обычный · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-49',
+  },
+  'scene-4-49': {
+    id: 'scene-4-49',
+    mode: 'visual_novel',
+    speaker: LUGUANG_TITLE,
+    text: 'Обещать чудес не буду. Но если под коркой окисла уцелел хоть слабый рельеф, мы сможем вытянуть образ того, кто на снимке изображен.',
+    sprites: [luGuangSpriteItem('neutral', 'обычный · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-50',
+  },
+  'scene-4-50': {
+    id: 'scene-4-50',
+    mode: 'visual_novel',
+    text: 'Замерла лапа Лин Вэя над краем деревянной стойки, так и не закрыв потёртой обложки. Уши его чуть приподнялись, а в голове тут же щёлкнула трезвая, почти студенческая прикидка.',
+    sprites: [luGuangSpriteItem('neutral', 'обычный · слой спрайта', 'center', true)],
+    nextStepId: 'scene-4-51',
+  },
+
+  /* Согласие Лин Вэя и передача пластинки */
+  'scene-4-51': {
+    id: 'scene-4-51',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    italic: true,
+    text: 'А ведь толково.. Свет, направленный под разными углами, и правда выявит микрорельеф на металле, а цифрой можно дотянуть контраст там, где глаз впрямую уже не берёт. Для полуторавекового серебра — безопаснее не придумаешь.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-52',
+  },
+  'scene-4-52': {
+    id: 'scene-4-52',
+    mode: 'visual_novel',
+    text: 'Осевшая было в груди глухая досада отступила, сменившись тёплой, осторожной надеждой. Выдохнул Лин Вэй чуть свободнее и коротко кивнул.',
+    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    nextStepId: 'scene-4-53',
+  },
+  'scene-4-53': {
+    id: 'scene-4-53',
+    mode: 'visual_novel',
+    speaker: PROTAGONIST_TITLE,
+    text: 'Хорошо. Звучит разумно. Я согласен.',
+    sprites: studioTrioSprites('neutral', 'linwei'),
+    nextStepId: 'scene-4-action',
+  },
+  'scene-4-action': {
+    id: 'scene-4-action',
+    mode: 'visual_novel',
+    hideDialogue: true,
+    text: '',
+    sprites: [],
+  },
+
+  /* ===================== ПЕРЕХОД К СЦЕНЕ 5 ===================== */
+  'scene-5-placeholder': {
+    id: 'scene-5-placeholder',
     mode: 'text_fullscreen',
-    text: 'Сцена 4 Акта II — фотоателье «Время» (в разработке).',
+    text: 'Сцена 5 Акта II — далее по сюжету (в разработке).',
     sprites: [],
   },
 };
@@ -244,8 +822,16 @@ export function resolveInitialActTwoStep(sceneParam: string | null): ActTwoStepI
       return 'scene-3-02';
     case '4':
     case 'scene-4':
+    case 'scene-4-01':
     case 'scene-4-placeholder':
-      return 'scene-4-placeholder';
+      return 'scene-4-01';
+    case '4-action':
+    case 'scene-4-action':
+      return 'scene-4-action';
+    case '5':
+    case 'scene-5':
+    case 'scene-5-placeholder':
+      return 'scene-5-placeholder';
     default:
       return Object.prototype.hasOwnProperty.call(ACT_TWO_STEPS, normalized)
         ? (normalized as ActTwoStepId)
