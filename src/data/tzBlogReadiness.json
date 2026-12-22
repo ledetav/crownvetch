@@ -24,7 +24,7 @@
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
           "title": "Спрайты Вязеля (Лин Вэй): обычный, вздыхающий, задумчивый, поймавший идею, расстроенный, с тёплой усмешкой, испуганный",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -60,7 +60,7 @@
           "tzUrl": "",
           "title": "Предмет: свёрток с дневником и дагеротипом",
           "tag": "art",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -69,7 +69,7 @@
           "tzUrl": "/tz/blog/acts#act-4-scene-4",
           "title": "Предмет: отреставрированное фото с листом бумаги",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо и Глумливая Сойка",
           "resultUrl": ""
         }
@@ -94,7 +94,7 @@
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
           "title": "Спрайт Вязеля (Лин Вэй)",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -112,7 +112,7 @@
           "tzUrl": "/tz/blog/header",
           "title": "Код шапки",
           "tag": "code",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         }
@@ -281,7 +281,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
           "title": "Сцена 9.1: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -299,7 +299,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцена 9.2: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -308,7 +308,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцена 9.2: Текст дневника (форзац + 4 разворота)",
           "tag": "text",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -326,7 +326,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцена 9.2: Интерактив — читалка дневника",
           "tag": "code",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -335,7 +335,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-3",
           "title": "Сцена 9.3: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -344,7 +344,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-10",
           "title": "Сцена 10: Мысли Вязеля и реплики дедукции",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -353,7 +353,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-10",
           "title": "Сцена 10: Интерактив — обучение дедукции",
           "tag": "code",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -362,7 +362,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Отзывы на 4 фотоателье",
           "tag": "text",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -371,7 +371,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Мысли Вязеля",
           "tag": "dialogue",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -389,7 +389,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Интерактив — отзывы в браузере",
           "tag": "code",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -398,7 +398,7 @@
           "tzUrl": "/tz/blog/acts#act-1",
           "title": "Код Акта I",
           "tag": "code",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         }
@@ -441,7 +441,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-2",
           "title": "Сцена 2: Мысли и реплика Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -477,7 +477,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-4",
           "title": "Сцена 4: Триалог и мысли Вязеля",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -495,7 +495,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-5",
           "title": "Сцена 5: Текстовый блок",
           "tag": "text",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -504,7 +504,7 @@
           "tzUrl": "/tz/blog/acts#act-2",
           "title": "Код Акта II",
           "tag": "code",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         }
@@ -520,7 +520,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-1",
           "title": "Сцена 1: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -538,7 +538,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-2",
           "title": "Сцена 2: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -547,7 +547,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-3",
           "title": "Сцена 3: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -557,7 +557,7 @@
           "title": "Сцена 3: PNG-оверлей рук Лу Гуана (для фона дневника)",
           "tag": "art",
           "status": "planned",
-          "assignee": "",
+          "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
         {
@@ -583,7 +583,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-4",
           "title": "Сцена 4: Реплики и узлы дедукции",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -601,7 +601,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-5-1",
           "title": "Сцена 5.1: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -619,7 +619,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-5-2",
           "title": "Сцена 5.2: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -628,7 +628,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-5-3",
           "title": "Сцена 5.3: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -646,7 +646,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-5-4",
           "title": "Сцена 5.4: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -664,7 +664,7 @@
           "tzUrl": "/tz/blog/acts#act-3-scene-5-5",
           "title": "Сцена 5.5: Реплики",
           "tag": "dialogue",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -680,7 +680,7 @@
         {
           "id": "act3-scene6-atelier-night-overlay",
           "tzUrl": "/tz/blog/acts#act-3-scene-6",
-          "title": "Сцены 6–10: PNG-оверлей вечернего/ночного света фотоателье",
+          "title": "Сцены 6–10: PNG-оверлей ночного фотоателье",
           "tag": "art",
           "status": "planned",
           "assignee": "",
