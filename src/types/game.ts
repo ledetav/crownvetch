@@ -13,8 +13,8 @@ export type GameWatchMode = 'normal' | 'flash' | 'glitch' | 'error';
 /** Эпоха сцены для слоя фильтра z-index: 40 (настоящее 2026 или прошлое 1859) */
 export type GameEpochMode = '2026' | '1859';
 
-/** Позиция спрайта персонажа на слое z-index: 30 */
-export type GameSpritePosition = 'left' | 'center' | 'right';
+/** Позиция спрайта персонажа на слое z-index: 30 (включая парную расстановку слева) */
+export type GameSpritePosition = 'left' | 'left-outer' | 'left-inner' | 'center' | 'right';
 
 /** Состояние табло виджета электронных часов (z-index: 70) */
 export interface GameWatchState {

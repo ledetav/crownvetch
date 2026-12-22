@@ -349,6 +349,7 @@
 .game-sprite {
   position: absolute;
   bottom: 0;
+  z-index: 1;
   height: 86%;
   display: flex;
   align-items: flex-end;
@@ -358,6 +359,15 @@
 
 .game-sprite--left {
   left: 96px;
+}
+
+/* Парная расстановка двух персонажей слева рядом друг с другом (с лёгким нахлёстом) */
+.game-sprite--left-outer {
+  left: 48px;
+}
+
+.game-sprite--left-inner {
+  left: 292px;
 }
 
 .game-sprite--center {
@@ -370,10 +380,12 @@
 }
 
 .game-sprite--dimmed {
+  z-index: 1;
   opacity: 0.68;
 }
 
 .game-sprite--active {
+  z-index: 2;
   opacity: 1;
 }
 
@@ -402,6 +414,11 @@
   );
   border: 1px solid rgba(234, 226, 208, 0.22);
   border-bottom: none;
+}
+
+/* Дополнительный левый отступ текста у внутреннего спрайта пары, чтобы нахлёст не перекрывал подпись */
+.game-sprite--left-inner .game-sprite__placeholder {
+  padding-left: 28px;
 }
 
 .game-sprite--active .game-sprite__placeholder {

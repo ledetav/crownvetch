@@ -324,8 +324,8 @@ export function ActTwoPage() {
               {
                 id: 'act2-action-hand-daguerreotype',
                 label: 'Протянуть пластинку Лу Гуану',
-                x: 50,
-                y: 58,
+                x: 58,
+                y: 56,
                 onSelect: handleHandOverDaguerreotype,
               },
             ]
