@@ -2611,6 +2611,37 @@
   color: #eae2d0;
 }
 
+/* ==========================================================================
+   Сцена 5 Акта II: ослепительно-белая вспышка при переходе к Акту III
+   ========================================================================== */
+.act2-whiteout-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 85;
+  pointer-events: auto;
+  background: radial-gradient(circle at 38% 48%, #ffffff 0%, #f7faff 52%, #ffffff 100%);
+  animation: act2WhiteoutBloom 1.15s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+
+@keyframes act2WhiteoutBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  28% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
   .game-step-enter,
@@ -2630,6 +2661,7 @@
   .act-deduction-cloud,
   .act-deduction-cloud--conclusion::before,
   .act-laptop-studio-detail,
+  .act2-whiteout-overlay,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
