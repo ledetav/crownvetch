@@ -17,6 +17,8 @@ export const LINWEI_SPRITE_ASSETS = {
   idea: '/assets/aistudio/image_d33978a3.png',
   /** Расстроенный: опущенные уши, расслабленно повисшие руки, капелька у щеки */
   upset: '/assets/aistudio/image_a439ce51.png',
+  /** С тёплой усмешкой: скрещённые на груди руки, мягкий тёплый взгляд и лёгкая улыбка */
+  'warm-smirk': '/assets/aistudio/image_66fb79e2.png',
 } as const;
 
 /** Ключ эмоции Лин Вэя, для которой уже подключён готовый PNG-спрайт */
