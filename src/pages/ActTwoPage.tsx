@@ -23,7 +23,11 @@ import { ActTwoStreetMorningBackdrop } from '../components/game/ActTwoStreetMorn
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
-import { ACT_THREE_TIME_PRESETS, type ActThreeTimePreset } from '../data/actOneScript';
+import {
+  ACT_ONE_LIVING_ROOM_OVERLAYS,
+  ACT_THREE_TIME_PRESETS,
+  type ActThreeTimePreset,
+} from '../data/actOneScript';
 import {
   ACT_TWO_LIVING_ROOM_BG,
   ACT_TWO_STEPS,
@@ -39,6 +43,7 @@ import { loadGameProgress, saveActTwoProgress } from '../services/gameProgressSt
 import type {
   GameEpochMode,
   GameLogEntry,
+  GameOverlayLayer,
   GameSceneAction,
   GameWatchState,
 } from '../types/game';
@@ -297,6 +302,21 @@ export function ActTwoPage() {
             ? 'Крупный план стойки фотоателье в момент хлопка ладоней над дагеротипом и дневником'
             : 'Тёмный фон вступления Акта II';
 
+  // Оверлей фонарика на полке справа поверх дневной гостиной (Сцена 2 и её финальное действие)
+  const overlays = useMemo<GameOverlayLayer[]>(() => {
+    if (!actReady || !isLivingRoom) {
+      return [];
+    }
+    return [
+      {
+        id: 'overlay-flashlight-act2',
+        src: getPreloadedAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight),
+        alt: 'Фонарик на полке справа',
+        visible: true,
+      },
+    ];
+  }, [actReady, isLivingRoom]);
+
   // Кнопки действий поверх сцены в конце Сцены 1, Сцены 2 и Сцены 4
   const sceneActions: GameSceneAction[] =
     stepId === 'scene-1-action'
@@ -498,6 +518,7 @@ export function ActTwoPage() {
       backgroundSrc={backgroundSrc}
       backgroundAlt={backgroundAlt}
       backgroundNode={backgroundNode}
+      overlays={overlays}
       sprites={currentStep.sprites}
       speaker={currentStep.speaker}
       italic={currentStep.italic}

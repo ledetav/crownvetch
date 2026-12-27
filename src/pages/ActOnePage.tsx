@@ -1125,6 +1125,8 @@ export function ActOnePage() {
                 className={`act-sandbox-btn ${isScene31Sequence ? 'act-sandbox-btn--active' : ''}`}
                 onClick={() => {
                   setCheckedMarmot(true);
+                  setPickedBucket(false);
+                  setPickedFlashlight(false);
                   goToStep('scene-3-1-01');
                 }}
               >
