@@ -5,6 +5,7 @@
  * спрайты и структура переходов Акта II хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem } from '../types/game';
+import { getLinWeiSpriteSrc } from './gameCharacterSprites';
 
 /** Готовый 16:9 фон дневной гостиной дома Лин Вэя (используется в Сцене 2 Акта II) */
 export const ACT_TWO_LIVING_ROOM_BG = '/assets/aistudio/______________84f5f930.png';
@@ -157,6 +158,7 @@ function linWeiSpriteItem(
   return {
     id: 'linwei-act2',
     name: PROTAGONIST_TITLE,
+    src: getLinWeiSpriteSrc(moodKey),
     moodLabel,
     position,
     active,

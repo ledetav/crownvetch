@@ -381,12 +381,10 @@
 
 .game-sprite--dimmed {
   z-index: 1;
-  opacity: 0.68;
 }
 
 .game-sprite--active {
   z-index: 2;
-  opacity: 1;
 }
 
 .game-sprite__image {
@@ -394,6 +392,18 @@
   max-width: 440px;
   object-fit: contain;
   display: block;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  transition: filter 0.24s ease, transform 0.24s ease;
+}
+
+/* Неактивный спрайт в диалоге приглушается по яркости, оставаясь плотным и непрозрачным */
+.game-sprite--dimmed .game-sprite__image {
+  filter: brightness(0.62) saturate(0.86);
+}
+
+.game-sprite--active .game-sprite__image {
+  filter: brightness(1) saturate(1);
 }
 
 /* Аккуратная заготовка позиции спрайта до подключения готового PNG персонажа */
@@ -414,6 +424,15 @@
   );
   border: 1px solid rgba(234, 226, 208, 0.22);
   border-bottom: none;
+  transition: opacity 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.game-sprite--dimmed .game-sprite__placeholder {
+  opacity: 0.68;
+}
+
+.game-sprite--active .game-sprite__placeholder {
+  opacity: 1;
 }
 
 /* Дополнительный левый отступ текста у внутреннего спрайта пары, чтобы нахлёст не перекрывал подпись */
@@ -2122,37 +2141,31 @@
 .act-deduction-sprite {
   position: absolute;
   left: 50%;
-  bottom: 132px;
+  bottom: 0;
+  height: 78%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
   transform: translateX(-50%);
   z-index: 1;
   pointer-events: none;
 }
 
-.act-deduction-sprite__placeholder {
-  width: 268px;
-  height: 400px;
-  padding: 22px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 6px;
-  background: linear-gradient(
-    180deg,
-    rgba(22, 32, 38, 0.86) 0%,
-    rgba(16, 24, 29, 0.52) 58%,
-    rgba(9, 15, 19, 0.14) 100%
-  );
-  border: 1px solid rgba(232, 190, 103, 0.44);
-  border-bottom: none;
-  box-shadow: 0 0 36px rgba(59, 199, 214, 0.12);
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+.act-deduction-sprite__image {
+  max-height: 100%;
+  max-width: 410px;
+  object-fit: contain;
+  display: block;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.68));
+  transition: filter 0.28s ease;
 }
 
-.act-deduction-sprite--idea .act-deduction-sprite__placeholder {
-  border-color: rgba(246, 209, 126, 0.88);
-  box-shadow:
-    0 0 42px rgba(232, 190, 103, 0.28),
-    inset 0 0 28px rgba(232, 190, 103, 0.08);
+.act-deduction-sprite--idea .act-deduction-sprite__image {
+  filter:
+    drop-shadow(0 0 24px rgba(232, 190, 103, 0.38))
+    drop-shadow(0 8px 26px rgba(0, 0, 0, 0.68));
 }
 
 .act-deduction-nodes {
@@ -2689,6 +2702,8 @@
   .game-hotspot,
   .game-overlay-image,
   .game-sprite,
+  .game-sprite__image,
+  .game-sprite__placeholder,
   .game-layer--sprites,
   .game-layer--epoch,
   .game-layer--curtain,
@@ -2703,7 +2718,7 @@
   .act-hands-photo__sheen,
   .act-diary-font-toggle,
   .act-diary-nav-btn,
-  .act-deduction-sprite__placeholder,
+  .act-deduction-sprite__image,
   .act-deduction-cloud,
   .act-deduction-cloud::before,
   .act-laptop-lid-curtain,

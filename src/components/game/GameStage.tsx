@@ -33,6 +33,7 @@ import type {
   GameSceneMode,
   GameSpriteItem,
 } from '../../types/game';
+import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 import { GameDialogueBox } from './GameDialogueBox';
 import { parseInlineItalicSegments } from '../../utils/gameInlineText';
 
@@ -309,9 +310,11 @@ export function GameStage({
                 >
                   {sprite.src ? (
                     <img
-                      src={sprite.src}
-                      alt={sprite.name}
+                      src={getPreloadedAssetUrl(sprite.src)}
+                      alt={sprite.moodLabel ? `${sprite.name} (${sprite.moodLabel})` : sprite.name}
                       className="game-sprite__image"
+                      decoding="sync"
+                      loading="eager"
                       draggable={false}
                     />
                   ) : (

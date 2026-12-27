@@ -5,6 +5,7 @@
  * тексты, спрайты и последовательность реплик всех сцен Акта I (Сцены 1–11 и финал) хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem, GameWatchState } from '../types/game';
+import { getLinWeiSpriteSrc } from './gameCharacterSprites';
 
 /** Идентификатор шага интерактивного прототипа Акта I */
 export type ActOneStepId =
@@ -228,7 +229,15 @@ export const ACT_ONE_PICKUP_TEXTS = {
 /** Отображаемое имя главного героя в заголовке диалогового окна новеллы */
 const PROTAGONIST_TITLE = 'Лин Вэй';
 
-/** Вспомогательная фабрика спрайта Лин Вэя на слое z-index: 30 */
+/**
+ * Вспомогательная фабрика спрайта Лин Вэя на слое z-index: 30.
+ * Подключает готовый прозрачный PNG-спрайт (если он уже загружен для данной эмоции)
+ * и использует стабильный ID персонажа для плавной смены эмоций без пересоздания DOM-узла.
+ * @param moodKey Код эмоции персонажа.
+ * @param moodLabel Подпись эмоции для плейсхолдера и alt.
+ * @param position Позиция спрайта на сцене.
+ * @returns Массив из одного спрайта Лин Вэя.
+ */
 function protagonistSprite(
   moodKey: 'sighing' | 'scared' | 'upset' | 'neutral' | 'warm-smirk' | 'idea' | 'thoughtful',
   moodLabel: string,
@@ -236,8 +245,9 @@ function protagonistSprite(
 ): GameSpriteItem[] {
   return [
     {
-      id: `linwei-${moodKey}`,
+      id: 'linwei-act1',
       name: PROTAGONIST_TITLE,
+      src: getLinWeiSpriteSrc(moodKey),
       moodLabel,
       position,
       active: true,

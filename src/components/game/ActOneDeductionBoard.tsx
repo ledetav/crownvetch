@@ -14,6 +14,8 @@ import {
   type DeductionSourceNodeId,
   type DeductionSpriteMood,
 } from '../../data/actOneDeduction';
+import { LINWEI_SPRITE_ASSETS } from '../../data/gameCharacterSprites';
+import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 
 /** Временная подсветка проверяемой пары узлов (при ошибке или верной связке) */
 export interface DeductionHighlightedPair {
@@ -174,13 +176,15 @@ export function ActOneDeductionBoard({
         className={`act-deduction-sprite ${
           spriteMood === 'idea' ? 'act-deduction-sprite--idea' : ''
         }`}
-        aria-label={`Лин Вэй (${spriteMoodLabel})`}
       >
-        <div className="act-deduction-sprite__placeholder">
-          <span className="game-sprite__placeholder-role">Спрайт · дедукция</span>
-          <span className="game-sprite__placeholder-name">Лин Вэй</span>
-          <span className="game-sprite__placeholder-mood">{spriteMoodLabel}</span>
-        </div>
+        <img
+          src={getPreloadedAssetUrl(LINWEI_SPRITE_ASSETS[spriteMood])}
+          alt={`Лин Вэй (${spriteMoodLabel})`}
+          className="act-deduction-sprite__image"
+          decoding="sync"
+          loading="eager"
+          draggable={false}
+        />
       </div>
 
       {/* Размытые облачка узлов фактов, мыслей и итогового вывода без статусных подписей */}

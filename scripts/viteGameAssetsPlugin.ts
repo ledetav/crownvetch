@@ -24,11 +24,14 @@ export interface OptimizedImageManifestEntry {
   lg: string;
 }
 
-/** Конфигурация ширины и качества сжатия WebP для каждой градации экрана */
-const TIER_SETTINGS: Record<OptimizedImageTier, { maxWidth: number; quality: number }> = {
-  sm: { maxWidth: 960, quality: 82 },
-  md: { maxWidth: 1440, quality: 84 },
-  lg: { maxWidth: 2048, quality: 86 },
+/** Конфигурация максимальной ширины, высоты и качества сжатия WebP для каждой градации экрана */
+const TIER_SETTINGS: Record<
+  OptimizedImageTier,
+  { maxWidth: number; maxHeight: number; quality: number }
+> = {
+  sm: { maxWidth: 960, maxHeight: 720, quality: 82 },
+  md: { maxWidth: 1440, maxHeight: 1080, quality: 84 },
+  lg: { maxWidth: 2048, maxHeight: 1536, quality: 86 },
 };
 
 /** Поддерживаемые растровые форматы исходников в public/assets/ */
@@ -84,6 +87,8 @@ function buildOptimizedSlug(publicAssetPath: string): string {
 
 /**
  * Конвертирует один исходный растровый файл в WebP нужной градации (без апскейла и с сохранением альфа-канала).
+ * Ограничение по ширине и высоте (`fit: 'inside'`) одинаково аккуратно сжимает как 16:9 фоны,
+ * так и вертикальные спрайты персонажей.
  * @param sourceFilePath Абсолютный путь к исходнику в public/assets/.
  * @param tier Целевая градация экрана (sm, md или lg).
  * @returns Бинарный буфер готового WebP-изображения.
@@ -92,11 +97,12 @@ async function renderOptimizedWebp(
   sourceFilePath: string,
   tier: OptimizedImageTier,
 ): Promise<Buffer> {
-  const { maxWidth, quality } = TIER_SETTINGS[tier];
+  const { maxWidth, maxHeight, quality } = TIER_SETTINGS[tier];
   return sharp(sourceFilePath, { failOn: 'none' })
     .rotate()
     .resize({
       width: maxWidth,
+      height: maxHeight,
       withoutEnlargement: true,
       fit: 'inside',
     })
