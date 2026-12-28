@@ -50,7 +50,10 @@ import type {
 import '../styles/gameStage.css';
 
 /** Длительность паузы после выполненного действия перед переходом к следующей сцене Акта II (мс) */
-const ACT_TWO_ACTION_PAUSE_MS = 1500;
+const ACT_TWO_ACTION_PAUSE_MS = 500;
+
+/** Длительность финальной ослепительно-белой вспышки в Сцене 5 перед переходом на Акт III (мс) */
+const ACT_TWO_WHITEOUT_DURATION_MS = 1200;
 
 /**
  * Рендерит интерактивный прототип Акта II на маршруте /act-2.
@@ -212,11 +215,11 @@ export function ActTwoPage() {
     whiteoutTimerRef.current = window.setTimeout(() => {
       whiteoutTimerRef.current = null;
       navigate('/act-3');
-    }, ACT_TWO_ACTION_PAUSE_MS);
+    }, ACT_TWO_WHITEOUT_DURATION_MS);
   }, [navigate, whiteoutActive]);
 
   /**
-   * Запускает паузу после действия игрока в Акте II, скрывая кнопку на 1.5 секунды перед переходом к новой сцене.
+   * Запускает паузу после действия игрока в Акте II, скрывая кнопку на 0.5 секунды перед переходом к новой сцене.
    * @param targetStepId Целевой шаг сценария после паузы.
    */
   const scheduleStepAfterAction = useCallback(

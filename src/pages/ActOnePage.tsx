@@ -85,10 +85,10 @@ import type {
 import '../styles/gameStage.css';
 
 /** Длительность кинематографичной паузы после интерактивного действия перед переходом к следующей реплике (мс) */
-const ACT_ONE_ACTION_PAUSE_MS = 1500;
+const ACT_ONE_ACTION_PAUSE_MS = 500;
 
 /** Длительность паузы после визуального сдвига объекта / смены состояния фона (сундук, ведро, свёрток, ноутбук, мс) */
-const ACT_ONE_VISUAL_ACTION_PAUSE_MS = 1500;
+const ACT_ONE_VISUAL_ACTION_PAUSE_MS = 500;
 
 /**
  * Рендерит интерактивный прототип Акта I на маршруте /act-1.
