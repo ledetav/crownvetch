@@ -2,7 +2,7 @@
  * Компонент диалогового слоя и текстового блока (z-index: 50) внутри каноничной 16:9 сцены.
  * Поддерживает три режима отображения:
  * - text_fullscreen: полноэкранное тёмное вступление с выровненными абзацами и красной строкой;
- * - text_quest: текстовый блок справа поверх тёмного градиента без заголовка;
+ * - text_quest: боковой текстовый блок (справа или слева) поверх тёмного градиента без заголовка;
  * - visual_novel: удлинённая нижняя плашка диалога/мыслей с именем говорящего и кнопками выбора.
  * Обеспечивает стриминговое (посимвольное) появление текста без скачков строк:
  * первое нажатие Space / KeyE или клик по экрану мгновенно раскрывает весь текст целиком,
@@ -47,10 +47,12 @@ export interface GameDialogueBoxProps {
   paused?: boolean;
   /** Есть ли на текущей сцене активные кликабельные хотспоты поверх фона (чтобы не перехватывать клики по ним вне печати) */
   hasHotspots?: boolean;
+  /** Сторона экрана для колонки повествования в режиме text_quest ('right' по умолчанию или 'left') */
+  textSide?: 'left' | 'right';
 }
 
 /**
- * Рендерит полноэкранный текст, текстовый блок справа (text_quest) или нижнюю плашку новеллы (visual_novel) на слое z-index: 50.
+ * Рендерит полноэкранный текст, боковой текстовый блок (text_quest) или нижнюю плашку новеллы (visual_novel) на слое z-index: 50.
  * @param props Содержимое реплики, выборы, режим отображения и обработчик перехода.
  * @returns JSX-разметка слоя текста и выборов.
  */
@@ -66,6 +68,7 @@ export function GameDialogueBox({
   hidden = false,
   paused = false,
   hasHotspots = false,
+  textSide = 'right',
 }: GameDialogueBoxProps) {
   const hasChoices = choices.length > 0;
   const canAdvance = Boolean(onAdvance) && !hasChoices;
@@ -288,17 +291,21 @@ export function GameDialogueBox({
     );
   }
 
-  // Режим текстового квеста: чистый блок текста справа без заголовка поверх тёмного градиента в прозрачность
+  // Режим текстового квеста: чистый блок текста сбоку (справа или слева) без заголовка поверх тёмного градиента в прозрачность
   if (mode === 'text_quest') {
+    const isLeftQuest = textSide === 'left';
     return (
       <div
         className={`game-dialogue-layer game-dialogue-layer--quest ${
-          canInteract && !hidden ? 'game-dialogue-layer--interactive' : ''
-        } ${hiddenLayerClass}`}
+          isLeftQuest ? 'game-dialogue-layer--quest-left' : ''
+        } ${canInteract && !hidden ? 'game-dialogue-layer--interactive' : ''} ${hiddenLayerClass}`}
         aria-hidden={hidden || undefined}
         onClick={canInteract && !hidden ? handlePrimaryAction : undefined}
       >
-        <aside className="game-quest-scrim" aria-label="Текстовый блок">
+        <aside
+          className={`game-quest-scrim ${isLeftQuest ? 'game-quest-scrim--left' : ''}`}
+          aria-label="Текстовый блок"
+        >
           <div
             key={text}
             className={`game-quest-block game-step-enter ${

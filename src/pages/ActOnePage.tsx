@@ -2,7 +2,7 @@
  * Временная страница прототипа Акта I по маршруту /act-1.
  * Последовательно ведёт игрока через Акт I:
  * - полноэкранный тёмный пролог («Осень. Сезон-перемычка…»);
- * - три текстовых блока справа поверх тёмного градиента;
+ * - три текстовых блока слева поверх тёмного градиента (катсцены Лин Вэя за ноутбуком на диване);
  * - Сцену 3 в гостиной (фон + PNG-оверлеи лужи, фонарика и ведра) и два действия поверх сцены;
  * - Сцену 3.1 (проверка домика сурка с возвратом к оставшемуся действию);
  * - Сцену 4 (уборка лужи, монолог, подсветка ведра и фонарика, интерактивный подбор в любом порядке);
@@ -53,7 +53,8 @@ import {
 import type { LaptopStudioId } from '../data/actOneLaptopReviews';
 import {
   ACT_ONE_ATTIC_STAIRS_BG,
-  ACT_ONE_INTRO_BG,
+  ACT_ONE_COUCH_DROP_BG,
+  ACT_ONE_COUCH_TYPING_BG,
   ACT_ONE_LIVING_ROOM_BG,
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_PICKUP_TEXTS,
@@ -713,7 +714,11 @@ export function ActOnePage() {
     };
   }, [actReady, actionPending, stepId, handleTakeBundle, handleExtractTelegram, handleCloseLaptop]);
 
-  // Фон: гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
+  // Текстовые блоки 1–3 на диване с ноутбуком: персонаж расположен справа, поэтому текст выносим на левую сторону
+  const isCouchIntroStep =
+    stepId === 'block-1' || stepId === 'block-2' || stepId === 'block-3';
+
+  // Фон: катсцены дивана (блоки 1–2 и капля в блоке 3), гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
   const backgroundSrc =
     !actReady || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
       ? undefined
@@ -722,7 +727,9 @@ export function ActOnePage() {
             ? ACT_ONE_ATTIC_STAIRS_BG
             : isLivingRoom
               ? ACT_ONE_LIVING_ROOM_BG
-              : ACT_ONE_INTRO_BG,
+              : stepId === 'block-3'
+                ? ACT_ONE_COUCH_DROP_BG
+                : ACT_ONE_COUCH_TYPING_BG,
         );
 
   const backgroundNode: ReactNode = isAttic ? (
@@ -1452,21 +1459,25 @@ export function ActOnePage() {
   );
 
   const backgroundAlt =
-    stepId === 'scene-5'
-      ? 'Чердачная лестница'
-      : isAttic
-        ? 'Чердак дома Лин Вэя'
-        : isHandsPhoto
-          ? 'Пластинка дагеротипа в лапах Лин Вэя'
-          : isDiary
-            ? stepId.startsWith('scene-9-3-')
-              ? 'Испорченный бланк телеграммы поверх раскрытого дневника'
-              : 'Раскрытый дневник Лин Сюаня в лапах Лин Вэя'
-            : isLaptop
-              ? 'Экран ноутбука Лин Вэя с отзывами городских фотоателье'
-              : isDesk
-                ? 'Стол со свёртком в доме Лин Вэя'
-                : 'Гостиная дома Лин Вэя';
+    stepId === 'block-3'
+      ? 'Лин Вэй за ноутбуком на диване с холодной каплей воды на носу'
+      : stepId === 'block-1' || stepId === 'block-2' || stepId === 'intro'
+        ? 'Лин Вэй работает за ноутбуком на диване в гостиной'
+        : stepId === 'scene-5'
+          ? 'Чердачная лестница'
+          : isAttic
+            ? 'Чердак дома Лин Вэя'
+            : isHandsPhoto
+              ? 'Пластинка дагеротипа в лапах Лин Вэя'
+              : isDiary
+                ? stepId.startsWith('scene-9-3-')
+                  ? 'Испорченный бланк телеграммы поверх раскрытого дневника'
+                  : 'Раскрытый дневник Лин Сюаня в лапах Лин Вэя'
+                : isLaptop
+                  ? 'Экран ноутбука Лин Вэя с отзывами городских фотоателье'
+                  : isDesk
+                    ? 'Стол со свёртком в доме Лин Вэя'
+                    : 'Гостиная дома Лин Вэя';
 
   return (
     <GameStage
@@ -1481,6 +1492,7 @@ export function ActOnePage() {
       speaker={activeSpeaker}
       italic={activeItalic}
       hideDialogue={activeHideDialogue}
+      textSide={isCouchIntroStep ? 'left' : 'right'}
       text={activeText}
       sceneActions={sceneActions}
       advanceLabel={advanceLabel}

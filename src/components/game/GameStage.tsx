@@ -156,6 +156,8 @@ export interface GameStageProps {
   italic?: boolean;
   /** Скрывать ли диалоговое окно (например, в момент интерактивного выбора действий поверх сцены) */
   hideDialogue?: boolean;
+  /** Сторона экрана для колонки повествования в режиме text_quest ('right' по умолчанию или 'left') */
+  textSide?: 'left' | 'right';
   /** Текущий текст реплики или повествования (z-index: 50) */
   text: string;
   /** Кнопки выбора игрока над диалоговой плашкой (z-index: 50) */
@@ -197,6 +199,7 @@ export function GameStage({
   speaker,
   italic = false,
   hideDialogue = false,
+  textSide = 'right',
   text,
   choices = [],
   sceneActions = [],
@@ -464,6 +467,7 @@ export function GameStage({
                   hidden={uiHidden}
                   paused={isKeyboardBlocked}
                   hasHotspots={hotspots.length > 0}
+                  textSide={textSide}
                 />
               )}
             </div>

@@ -165,7 +165,7 @@ export type ActOneStepId =
 export interface ActOneStep {
   /** Идентификатор шага */
   id: ActOneStepId;
-  /** Режим отображения: полноэкранный тёмный текст, текстовый блок справа или визуальная новелла */
+  /** Режим отображения: полноэкранный тёмный текст, боковой текстовый блок или визуальная новелла */
   mode: GameSceneMode;
   /** Имя говорящего (указывается для мыслей и реплик; для повествования отсутствует) */
   speaker?: string;
@@ -191,8 +191,11 @@ export interface ActThreeTimePreset {
   state: GameWatchState;
 }
 
-/** Временный 16:9 фон для текстовых блоков 1–3 (до загрузки финальной катсцены дивана) */
-export const ACT_ONE_INTRO_BG = '/assets/aistudio/image_37e269d6.png';
+/** Готовая 16:9 катсцена Лин Вэя за ноутбуком на диване (текстовые блоки 1–2 Акта I) */
+export const ACT_ONE_COUCH_TYPING_BG = '/assets/aistudio/image_5853157c.png';
+
+/** Готовая 16:9 катсцена Лин Вэя за ноутбуком в момент падения холодной капли на нос (текстовый блок 3 Акта I) */
+export const ACT_ONE_COUCH_DROP_BG = '/assets/aistudio/image_0661dcc9.png';
 
 /** Готовый 16:9 базовый фон гостиной дома Лин Вэя (показывается в Сценах 3, 3.1 и 4) */
 export const ACT_ONE_LIVING_ROOM_BG = '/assets/aistudio/_________________-_____1c7c2959.png';

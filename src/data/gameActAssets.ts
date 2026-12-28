@@ -10,7 +10,8 @@ import {
   ACT_ONE_ATTIC_LAYERS,
   ACT_ONE_ATTIC_STAIRS_BG,
   ACT_ONE_BUNDLE_ITEM_IMAGE,
-  ACT_ONE_INTRO_BG,
+  ACT_ONE_COUCH_DROP_BG,
+  ACT_ONE_COUCH_TYPING_BG,
   ACT_ONE_LIVING_ROOM_BG,
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_STEPS,
@@ -56,7 +57,8 @@ function collectScriptSpritePaths(steps: Record<string, { sprites: GameSpriteIte
 export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> = {
   1: {
     backgrounds: [
-      ACT_ONE_INTRO_BG,
+      ACT_ONE_COUCH_TYPING_BG,
+      ACT_ONE_COUCH_DROP_BG,
       ACT_ONE_LIVING_ROOM_BG,
       ACT_ONE_ATTIC_STAIRS_BG,
       ACT_ONE_ATTIC_BG,
