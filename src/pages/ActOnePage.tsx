@@ -718,6 +718,27 @@ export function ActOnePage() {
   const isCouchIntroStep =
     stepId === 'block-1' || stepId === 'block-2' || stepId === 'block-3';
 
+  // Стабильный ключ фонового кадра/локации для плавного кроссфейда при смене сцен и катсцен Акта I
+  const backgroundKey = !actReady
+    ? undefined
+    : isAttic
+      ? 'act1-attic'
+      : isHandsPhoto
+        ? 'act1-hands-photo'
+        : isDiary
+          ? 'act1-diary'
+          : isLaptop
+            ? 'act1-laptop'
+            : isDesk
+              ? 'act1-desk'
+              : stepId === 'scene-5'
+                ? 'act1-attic-stairs'
+                : isLivingRoom
+                  ? 'act1-living-room'
+                  : stepId === 'block-3'
+                    ? 'act1-couch-drop'
+                    : 'act1-couch-typing';
+
   // Фон: катсцены дивана (блоки 1–2 и капля в блоке 3), гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
   const backgroundSrc =
     !actReady || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
@@ -1483,6 +1504,7 @@ export function ActOnePage() {
     <GameStage
       mode={currentStep.mode}
       epoch={epoch}
+      backgroundKey={backgroundKey}
       backgroundSrc={backgroundSrc}
       backgroundAlt={backgroundAlt}
       backgroundNode={backgroundNode}

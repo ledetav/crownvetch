@@ -307,6 +307,21 @@ export function ActTwoPage() {
 
   const activeTimeHud: GameWatchState | undefined = watchOverride?.state;
 
+  // Стабильный ключ фонового кадра/локации для плавного кроссфейда при смене сцен Акта II
+  const backgroundKey = !actReady
+    ? undefined
+    : isLivingRoom
+      ? 'act2-living-room'
+      : isBedroom
+        ? 'act2-bedroom'
+        : isStreet
+          ? 'act2-street'
+          : isStudio
+            ? 'act2-studio'
+            : isClimax
+              ? 'act2-climax'
+              : undefined;
+
   // Фон: дневная гостиная (Сцена 2), спальня (Сцена 1), улочка (Сцена 3), фотоателье (Сцена 4), хлопок (Сцена 5)
   const backgroundSrc =
     !actReady || !isLivingRoom ? undefined : getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG);
@@ -550,6 +565,7 @@ export function ActTwoPage() {
     <GameStage
       mode={currentStep.mode}
       epoch={epoch}
+      backgroundKey={backgroundKey}
       backgroundSrc={backgroundSrc}
       backgroundAlt={backgroundAlt}
       backgroundNode={backgroundNode}

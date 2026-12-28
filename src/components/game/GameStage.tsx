@@ -33,8 +33,9 @@ import type {
   GameSceneMode,
   GameSpriteItem,
 } from '../../types/game';
-import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
+import { GameBackdropTransition } from './GameBackdropTransition';
 import { GameDialogueBox } from './GameDialogueBox';
+import { GameSpriteVisual } from './GameSpriteVisual';
 import { parseInlineItalicSegments } from '../../utils/gameInlineText';
 
 /** Ссылки в заглушке поворота экрана на маршруте игры (ведут на вертикально-адаптивные разделы) */
@@ -46,91 +47,12 @@ const GAME_ROTATE_LINKS: RotateDeviceLinkItem[] = [
 /** Активное системное меню слоя z-index: 80 */
 type SystemMenuKind = 'none' | 'log' | 'pause';
 
-/** Свойства мемоизированного блока слоёв фона и оверлеев (z-index: 10 и 20) */
-interface GameBackdropLayersProps {
-  /** URL фонового изображения 16:9 */
-  backgroundSrc?: string;
-  /** Описание фона для alt */
-  backgroundAlt: string;
-  /** Кастомный фоновый узел (если используется процедурная или SVG-заготовка) */
-  backgroundNode?: ReactNode;
-  /** PNG-оверлеи поверх фона */
-  overlays: GameOverlayLayer[];
-  /** Кликабельные зоны предметов */
-  hotspots: GameHotspot[];
-}
-
 /**
- * Изолирует слои фона (z-10) и PNG-оверлеев/хотспотов (z-20) через React.memo,
- * чтобы частые обновления диалога и потокового текста никогда не пересоздавали
- * узлы изображений и не вызывали мерцание прозрачных PNG-оверлеев.
- * @param props Фон, PNG-оверлеи и хотспоты текущей сцены.
- * @returns JSX-разметка слоёв 10 и 20.
+ * Мемоизированная обёртка слоёв фона (z-10) и PNG-оверлеев/хотспотов (z-20),
+ * чтобы частые обновления диалога и потокового текста не вызывали лишних перерисовок
+ * и не сбрасывали плавный кроссфейд между кадрами.
  */
-const GameBackdropLayers = memo(function GameBackdropLayers({
-  backgroundSrc,
-  backgroundAlt,
-  backgroundNode,
-  overlays,
-  hotspots,
-}: GameBackdropLayersProps) {
-  return (
-    <>
-      {/* Слой 10: Базовый фон сцены или катсцена */}
-      <div className="game-layer game-layer--bg">
-        {backgroundSrc ? (
-          <img
-            src={backgroundSrc}
-            alt={backgroundAlt}
-            className="game-bg-image"
-            decoding="sync"
-            loading="eager"
-            draggable={false}
-          />
-        ) : (
-          backgroundNode
-        )}
-      </div>
-
-      {/* Слой 20: PNG-оверлеи состояний и кликабельные хотспоты предметов */}
-      <div className="game-layer game-layer--overlays">
-        {overlays.map((overlay) => (
-          <img
-            key={overlay.id}
-            src={overlay.src}
-            alt={overlay.alt}
-            aria-hidden={!overlay.visible || undefined}
-            className={`game-overlay-image ${
-              overlay.visible ? '' : 'game-overlay-image--hidden'
-            } ${overlay.visible && overlay.highlighted ? 'game-overlay-image--highlighted' : ''}`}
-            decoding="sync"
-            loading="eager"
-            draggable={false}
-          />
-        ))}
-
-        {hotspots.map((hotspot) => (
-          <button
-            key={hotspot.id}
-            type="button"
-            className="game-hotspot"
-            style={{
-              left: `${hotspot.x}%`,
-              top: `${hotspot.y}%`,
-              width: `${hotspot.width}%`,
-              height: `${hotspot.height}%`,
-            }}
-            onClick={hotspot.onClick}
-            aria-label={hotspot.label}
-          >
-            <span className="game-hotspot__pulse" aria-hidden="true" />
-            {!hotspot.hideTooltip && <span className="game-hotspot__label">{hotspot.label}</span>}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-});
+const GameBackdropLayers = memo(GameBackdropTransition);
 
 /** Свойства контейнера игровой сцены 16:9 */
 export interface GameStageProps {
@@ -138,6 +60,8 @@ export interface GameStageProps {
   mode: GameSceneMode;
   /** Текущая эпоха для слоя фильтра z-index: 40 (2026 или 1859) */
   epoch: GameEpochMode;
+  /** Стабильный ключ фонового кадра/локации для плавного кроссфейда при смене сцены */
+  backgroundKey?: string;
   /** URL фонового изображения 16:9 (если подключён готовый арт) */
   backgroundSrc?: string;
   /** Описание фона для alt */
@@ -190,6 +114,7 @@ export interface GameStageProps {
 export function GameStage({
   mode,
   epoch,
+  backgroundKey,
   backgroundSrc,
   backgroundAlt = 'Фон игровой сцены',
   backgroundNode,
@@ -288,8 +213,9 @@ export function GameStage({
               <span className="game-stage-corner game-stage-corner--br" />
             </div>
 
-            {/* Слои 10 и 20: Базовый фон, PNG-оверлеи и хотспоты (изолированы в memo-компоненте) */}
+            {/* Слои 10 и 20: Базовый фон с плавным кроссфейдом, PNG-оверлеи и хотспоты */}
             <GameBackdropLayers
+              backdropKey={backgroundKey}
               backgroundSrc={backgroundSrc}
               backgroundAlt={backgroundAlt}
               backgroundNode={backgroundNode}
@@ -305,33 +231,7 @@ export function GameStage({
               aria-hidden={uiHidden || undefined}
             >
               {sprites.map((sprite) => (
-                <div
-                  key={sprite.id}
-                  className={`game-sprite game-sprite--${sprite.position} ${
-                    sprite.active ? 'game-sprite--active' : 'game-sprite--dimmed'
-                  }`}
-                >
-                  {sprite.src ? (
-                    <img
-                      src={getPreloadedAssetUrl(sprite.src)}
-                      alt={sprite.moodLabel ? `${sprite.name} (${sprite.moodLabel})` : sprite.name}
-                      className={`game-sprite__image ${
-                        sprite.flipX ? 'game-sprite__image--flipped' : ''
-                      }`}
-                      decoding="sync"
-                      loading="eager"
-                      draggable={false}
-                    />
-                  ) : (
-                    <div className="game-sprite__placeholder" aria-label={sprite.name}>
-                      <span className="game-sprite__placeholder-role">Спрайт · z-30</span>
-                      <span className="game-sprite__placeholder-name">{sprite.name}</span>
-                      {sprite.moodLabel && (
-                        <span className="game-sprite__placeholder-mood">{sprite.moodLabel}</span>
-                      )}
-                    </div>
-                  )}
-                </div>
+                <GameSpriteVisual key={sprite.id} sprite={sprite} />
               ))}
             </div>
 

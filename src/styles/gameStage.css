@@ -228,6 +228,38 @@
   backface-visibility: hidden;
 }
 
+/* Отдельные слои уходящего и входящего кадра для мягкого кроссфейда без провала в темноту */
+.game-bg-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.game-bg-frame--outgoing {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.game-bg-frame--active {
+  z-index: 2;
+}
+
+.game-bg-frame--entering {
+  animation: gameBackdropCrossfade 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gameBackdropCrossfade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .game-bg-image {
   width: 100%;
   height: 100%;
@@ -245,6 +277,17 @@
   contain: layout paint;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+}
+
+/* Синхронное появление группы оверлеев вместе со сменой фонового кадра */
+.game-overlays-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.game-overlays-scene--entering {
+  animation: gameBackdropCrossfade 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .game-overlay-image {
@@ -355,6 +398,16 @@
   align-items: flex-end;
   justify-content: center;
   transition: opacity 0.24s ease, transform 0.24s ease;
+  animation: gameSpriteEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gameSpriteEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .game-sprite--left {
@@ -387,6 +440,15 @@
   z-index: 2;
 }
 
+/* Контейнер спрайта: точно совмещает уходящую и входящую эмоцию по нижней границе при кросс-диссолве */
+.game-sprite__frame {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
 .game-sprite__image {
   max-height: 100%;
   max-width: 440px;
@@ -395,6 +457,40 @@
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   transition: filter 0.24s ease, transform 0.24s ease;
+}
+
+.game-sprite__image--entering {
+  position: relative;
+  z-index: 2;
+  animation: gameSpriteFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.game-sprite__image--outgoing {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: gameSpriteFadeOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gameSpriteFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gameSpriteFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 /* Горизонтальное отзеркаливание спрайта (например, Лин Вэй слева на чердаке лицом к центру сцены) */
@@ -2750,6 +2846,11 @@
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
   .game-step-enter,
+  .game-bg-frame--entering,
+  .game-overlays-scene--entering,
+  .game-sprite,
+  .game-sprite__image--entering,
+  .game-sprite__image--outgoing,
   .game-quest-scrim,
   .game-dialogue-panel--vn,
   .game-overlay-image--highlighted,
