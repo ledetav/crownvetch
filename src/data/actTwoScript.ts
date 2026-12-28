@@ -5,7 +5,7 @@
  * спрайты и структура переходов Акта II хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem } from '../types/game';
-import { getLinWeiSpriteSrc } from './gameCharacterSprites';
+import { getLinWeiSpriteSrc, getLuGuangSpriteSrc } from './gameCharacterSprites';
 
 /** Готовый 16:9 фон дневной гостиной дома Лин Вэя (используется в Сцене 2 Акта II) */
 export const ACT_TWO_LIVING_ROOM_BG = '/assets/aistudio/______________84f5f930.png';
@@ -115,7 +115,7 @@ type LinWeiActTwoMood = 'upset' | 'neutral' | 'warm-smirk' | 'thoughtful';
 type XiaoShiActTwoMood = 'neutral' | 'curious' | 'serious' | 'happy';
 
 /** Поддерживаемые эмоции Лу Гуана в Акте II */
-type LuGuangActTwoMood = 'neutral' | 'thoughtful' | 'sighing';
+type LuGuangActTwoMood = 'neutral' | 'thoughtful' | 'sighing' | 'worried';
 
 /** Человекочитаемые подписи эмоций Лин Вэя для плейсхолдера спрайта */
 const LINWEI_MOOD_LABELS: Record<LinWeiActTwoMood, string> = {
@@ -138,6 +138,7 @@ const LUGUANG_MOOD_LABELS: Record<LuGuangActTwoMood, string> = {
   neutral: 'обычный · слой спрайта',
   thoughtful: 'задумчивый · слой спрайта',
   sighing: 'вздыхающий · слой спрайта',
+  worried: 'обеспокоенный · слой спрайта',
 };
 
 /**
@@ -201,6 +202,7 @@ function luGuangSpriteItem(
   return {
     id: 'luguang-act2',
     name: LUGUANG_TITLE,
+    src: getLuGuangSpriteSrc(moodKey),
     moodLabel: LUGUANG_MOOD_LABELS[moodKey],
     position,
     active,
@@ -646,7 +648,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: LUGUANG_TITLE,
     text: 'Чэн Сяоши. Не начинай.',
-    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'luguang'),
+    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'luguang'),
     nextStepId: 'scene-4-32',
   },
   'scene-4-32': {
@@ -654,14 +656,14 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: LUGUANG_TITLE,
     text: 'Пластинка слишком старая и ветхая, ей больше полутора веков. Это тебе не свежая плёнка и не вчерашняя карточка из альбома. Сам знаешь, чем грозит лишний риск. Ошибёмся на шаг, и исправлять будет уже нечего.',
-    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'luguang'),
+    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'luguang'),
     nextStepId: 'scene-4-33',
   },
   'scene-4-33': {
     id: 'scene-4-33',
     mode: 'visual_novel',
     text: 'Не отступил Сяоши ни на миллиметр — только упрямее подался к другу, почти в самую морду дыша, сложил ладони в шутовской, почти умоляющей мольбе и состроил ту самую донельзя невинную, просительную морду, против которой, впрочем, глаза его выдавали совершенно серьёзный, горячий напор.',
-    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-34',
   },
   'scene-4-34': {
@@ -669,7 +671,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: XIAOSHI_TITLE,
     text: 'Да ладно тебе, ну где наша не пропадала! Ты же всегда сначала говоришь, что нет, нельзя, а потом сам же всё равно соглашаешься..',
-    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-35',
   },
   'scene-4-35': {
@@ -677,7 +679,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: XIAOSHI_TITLE,
     text: 'Я обещаю — ни шагу в сторону, всё строго по правилам, ты сам за каждым движением проследишь, как всегда. Разве нам впервой вытаскивать то, на чём все остальные крест поставили?',
-    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-36',
   },
   'scene-4-36': {
