@@ -13,6 +13,9 @@ export const ACT_TWO_BEDROOM_BG = '/assets/aistudio/image_e5247d41.png';
 /** Готовый 16:9 фон дневной гостиной дома Лин Вэя (используется в Сцене 2 Акта II) */
 export const ACT_TWO_LIVING_ROOM_BG = '/assets/aistudio/______________84f5f930.png';
 
+/** Готовая 16:9 катсцена утренней прогулки Лин Вэя к фотоателье «Время» (используется в Сцене 3 Акта II) */
+export const ACT_TWO_STREET_BG = '/assets/aistudio/image_b7ea5cb8.png';
+
 /** Идентификатор шага интерактивного прототипа Акта II */
 export type ActTwoStepId =
   | 'intro'

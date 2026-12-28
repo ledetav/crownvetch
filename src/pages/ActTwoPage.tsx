@@ -18,7 +18,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActTwoClapCutsceneBackdrop } from '../components/game/ActTwoClapCutsceneBackdrop';
 import { ActTwoPhotoStudioBackdrop } from '../components/game/ActTwoPhotoStudioBackdrop';
-import { ActTwoStreetMorningBackdrop } from '../components/game/ActTwoStreetMorningBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
 import { GameWatchWidget } from '../components/game/GameWatchWidget';
@@ -31,6 +30,7 @@ import {
   ACT_TWO_BEDROOM_BG,
   ACT_TWO_LIVING_ROOM_BG,
   ACT_TWO_STEPS,
+  ACT_TWO_STREET_BG,
   isActTwoClimaxStep,
   isActTwoLivingRoomStep,
   isActTwoStreetStep,
@@ -330,20 +330,20 @@ export function ActTwoPage() {
     ? undefined
     : isLivingRoom
       ? getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG)
-      : isBedroom || stepId === 'intro'
-        ? getPreloadedAssetUrl(ACT_TWO_BEDROOM_BG)
-        : undefined;
+      : isStreet
+        ? getPreloadedAssetUrl(ACT_TWO_STREET_BG)
+        : isBedroom || stepId === 'intro'
+          ? getPreloadedAssetUrl(ACT_TWO_BEDROOM_BG)
+          : undefined;
 
   const backgroundNode: ReactNode =
-    !actReady || isLivingRoom || isBedroom || stepId === 'intro'
+    !actReady || isLivingRoom || isStreet || isBedroom || stepId === 'intro'
       ? undefined
-      : isStreet
-        ? <ActTwoStreetMorningBackdrop />
-        : isStudio
-          ? <ActTwoPhotoStudioBackdrop />
-          : isClimax
-            ? <ActTwoClapCutsceneBackdrop climaxActive={stepId === 'scene-5-02'} />
-            : undefined;
+      : isStudio
+        ? <ActTwoPhotoStudioBackdrop />
+        : isClimax
+          ? <ActTwoClapCutsceneBackdrop climaxActive={stepId === 'scene-5-02'} />
+          : undefined;
 
   const backgroundAlt = isBedroom
     ? 'Утренняя спальня Лин Вэя в золотистом солнечном луче'
