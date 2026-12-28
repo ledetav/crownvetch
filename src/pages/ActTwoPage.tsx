@@ -16,7 +16,6 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ActTwoBedroomMorningBackdrop } from '../components/game/ActTwoBedroomMorningBackdrop';
 import { ActTwoClapCutsceneBackdrop } from '../components/game/ActTwoClapCutsceneBackdrop';
 import { ActTwoPhotoStudioBackdrop } from '../components/game/ActTwoPhotoStudioBackdrop';
 import { ActTwoStreetMorningBackdrop } from '../components/game/ActTwoStreetMorningBackdrop';
@@ -29,6 +28,7 @@ import {
   type ActThreeTimePreset,
 } from '../data/actOneScript';
 import {
+  ACT_TWO_BEDROOM_BG,
   ACT_TWO_LIVING_ROOM_BG,
   ACT_TWO_STEPS,
   isActTwoClimaxStep,
@@ -312,7 +312,7 @@ export function ActTwoPage() {
     ? undefined
     : isLivingRoom
       ? 'act2-living-room'
-      : isBedroom
+      : isBedroom || stepId === 'intro'
         ? 'act2-bedroom'
         : isStreet
           ? 'act2-street'
@@ -322,22 +322,25 @@ export function ActTwoPage() {
               ? 'act2-climax'
               : undefined;
 
-  // Фон: дневная гостиная (Сцена 2), спальня (Сцена 1), улочка (Сцена 3), фотоателье (Сцена 4), хлопок (Сцена 5)
-  const backgroundSrc =
-    !actReady || !isLivingRoom ? undefined : getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG);
+  // Фон: утренняя спальня (Сцена 1 и под тёмной завесой пролога), дневная гостиная (Сцена 2), улочка (Сцена 3), фотоателье (Сцена 4), хлопок (Сцена 5)
+  const backgroundSrc = !actReady
+    ? undefined
+    : isLivingRoom
+      ? getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG)
+      : isBedroom || stepId === 'intro'
+        ? getPreloadedAssetUrl(ACT_TWO_BEDROOM_BG)
+        : undefined;
 
   const backgroundNode: ReactNode =
-    !actReady || isLivingRoom
+    !actReady || isLivingRoom || isBedroom || stepId === 'intro'
       ? undefined
-      : isBedroom
-        ? <ActTwoBedroomMorningBackdrop />
-        : isStreet
-          ? <ActTwoStreetMorningBackdrop />
-          : isStudio
-            ? <ActTwoPhotoStudioBackdrop />
-            : isClimax
-              ? <ActTwoClapCutsceneBackdrop climaxActive={stepId === 'scene-5-02'} />
-              : undefined;
+      : isStreet
+        ? <ActTwoStreetMorningBackdrop />
+        : isStudio
+          ? <ActTwoPhotoStudioBackdrop />
+          : isClimax
+            ? <ActTwoClapCutsceneBackdrop climaxActive={stepId === 'scene-5-02'} />
+            : undefined;
 
   const backgroundAlt = isBedroom
     ? 'Утренняя спальня Лин Вэя в золотистом солнечном луче'
@@ -374,8 +377,8 @@ export function ActTwoPage() {
           {
             id: 'act2-action-go-living-room',
             label: 'Пойти в гостиную',
-            x: 50,
-            y: 56,
+            x: 14,
+            y: 86,
             onSelect: handleGoToLivingRoom,
           },
         ]

@@ -7,6 +7,9 @@
 import type { GameSceneMode, GameSpriteItem } from '../types/game';
 import { getLinWeiSpriteSrc, getLuGuangSpriteSrc } from './gameCharacterSprites';
 
+/** Готовая 16:9 катсцена пробуждения Лин Вэя в постели (используется в Сцене 1 Акта II) */
+export const ACT_TWO_BEDROOM_BG = '/assets/aistudio/image_e5247d41.png';
+
 /** Готовый 16:9 фон дневной гостиной дома Лин Вэя (используется в Сцене 2 Акта II) */
 export const ACT_TWO_LIVING_ROOM_BG = '/assets/aistudio/______________84f5f930.png';
 
