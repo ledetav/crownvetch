@@ -56,6 +56,8 @@ export interface GameHotspot {
   width: number;
   /** Высота зоны в процентах от высоты 16:9 сцены */
   height: number;
+  /** Скрывать ли всплывающую текстовую подсказку при наведении (aria-label при этом сохраняется) */
+  hideTooltip?: boolean;
   /** Обработчик клика/активации хотспота */
   onClick: () => void;
 }
@@ -74,6 +76,8 @@ export interface GameSpriteItem {
   position: GameSpritePosition;
   /** Подсвечивать ли спрайт как текущего говорящего */
   active?: boolean;
+  /** Отзеркаливать ли спрайт по горизонтали (например, для размещения персонажа слева лицом вправо) */
+  flipX?: boolean;
 }
 
 /** Кнопка выбора или перехода игрока в сцене (z-index: 50) */

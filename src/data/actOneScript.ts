@@ -264,6 +264,7 @@ function protagonistSprite(
   moodKey: 'sighing' | 'scared' | 'upset' | 'neutral' | 'warm-smirk' | 'idea' | 'thoughtful',
   moodLabel: string,
   position: 'left' | 'center' | 'right' = 'center',
+  flipX = false,
 ): GameSpriteItem[] {
   return [
     {
@@ -273,8 +274,23 @@ function protagonistSprite(
       moodLabel,
       position,
       active: true,
+      flipX,
     },
   ];
+}
+
+/**
+ * Формирует отзеркаленный спрайт Лин Вэя у левого края кадра для сцен на чердаке (Сцены 6.1–6.3),
+ * чтобы персонаж стоял слева и смотрел вправо в сторону сундука и протечки.
+ * @param moodKey Код эмоции персонажа.
+ * @param moodLabel Подпись эмоции для плейсхолдера и alt.
+ * @returns Массив из одного отзеркаленного спрайта слева.
+ */
+function atticProtagonistSprite(
+  moodKey: 'sighing' | 'scared' | 'upset' | 'neutral' | 'warm-smirk' | 'idea' | 'thoughtful',
+  moodLabel: string,
+): GameSpriteItem[] {
+  return protagonistSprite(moodKey, moodLabel, 'left', true);
 }
 
 /** Набор демонстрационных состояний HUD-плашки времени для Акта III */
@@ -791,35 +807,35 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     id: 'scene-6-1-01',
     mode: 'visual_novel',
     text: 'Ступил Лин Вэй за порог чердачный и на мгновение замер, прислушиваясь.',
-    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: atticProtagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-6-1-02',
   },
   'scene-6-1-02': {
     id: 'scene-6-1-02',
     mode: 'visual_novel',
     text: 'Снаружи по самой черепице над головой барабанил ливень — здесь, под скатом крыши, шум дождя звучал глухо, тяжело, будто кто-то горстями сыпал крупную гальку по полому бревну.',
-    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: atticProtagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-6-1-03',
   },
   'scene-6-1-03': {
     id: 'scene-6-1-03',
     mode: 'visual_novel',
     text: 'В нос сразу ударил застоявшийся, пыльно-сырой дух нежилого помещения.',
-    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: atticProtagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-6-1-04',
   },
   'scene-6-1-04': {
     id: 'scene-6-1-04',
     mode: 'visual_novel',
     text: 'Полоснул по глухому полумраку тусклый луч фонарика, выхватывая из темноты паутину по углам, связки каких-то старых коробок, облезлые лыжи, перевязанные взлохмаченной бечевкой, да прочий хлам, копившийся здесь не одно десятилетие.',
-    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: atticProtagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-6-1-05',
   },
   'scene-6-1-05': {
     id: 'scene-6-1-05',
     mode: 'visual_novel',
     text: 'Сквозь маленькое слуховое окошко под самой крышей пробивался лишь бледный, холодный отсвет уличного фонаря, размазанный по мокрому от дождя стеклу.',
-    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: atticProtagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-6-1-06',
   },
   'scene-6-1-06': {
@@ -828,28 +844,28 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Добрался-таки.. Ну и свалка тут, конечно. Надо бы как-нибудь собраться с силами и прибраться по-человечески..',
-    sprites: protagonistSprite('sighing', 'вздыхающий · слой спрайта'),
+    sprites: atticProtagonistSprite('sighing', 'вздыхающий · слой спрайта'),
     nextStepId: 'scene-6-1-07',
   },
   'scene-6-1-07': {
     id: 'scene-6-1-07',
     mode: 'visual_novel',
     text: 'Перехватив поудобнее дужку ведра, Лин Вэй повел лучом дальше — вдоль тёмных, грубо тёсанных стропил, туда, откуда доносился знакомый перестук капели, которой уж точно не должно быть под крышей.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-1-08',
   },
   'scene-6-1-08': {
     id: 'scene-6-1-08',
     mode: 'visual_novel',
     text: 'И почти сразу поймал в свет блестящую влажную дорожку. Вода просачивалась где-то под коньком, тонкой струйкой бежала по потемневшему стропилу и срывалась вниз, глухо шлёпая по чему-то массивному в полумраке.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-1-09',
   },
   'scene-6-1-09': {
     id: 'scene-6-1-09',
     mode: 'visual_novel',
     text: 'Луч опустился ниже и упёрся в старый, окованный по углам сундук, стоявший аккурат под стропильной балкой. На его крышке уже расплылось тёмное мокрое пятно.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-1-10',
   },
   'scene-6-1-10': {
@@ -858,21 +874,21 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'А вот и течь..',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-1-11',
   },
   'scene-6-1-11': {
     id: 'scene-6-1-11',
     mode: 'visual_novel',
     text: 'Лин Вэй шагнул ближе, осторожно ступая босыми лапами по пыльным, стылым половицам, и прикинул на глаз расстояние.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-1-12',
   },
   'scene-6-1-12': {
     id: 'scene-6-1-12',
     mode: 'visual_novel',
     text: 'Только вот поставить ведро сверху не выходило никак: крышка у сундука была округлой, покатой — стоит первой же капле ударить по эмалированному дну, как ведро съедет набок и с грохотом опрокинется. Толку от этого было бы мало.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-1-13',
   },
   'scene-6-1-13': {
@@ -881,7 +897,7 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Хм.. Придётся сначала эту махину в сторону оттащить.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-1-move-chest',
   },
   'scene-6-1-move-chest': {
@@ -897,42 +913,42 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     id: 'scene-6-2-01',
     mode: 'visual_novel',
     text: 'Пристроив фонарик рядом на доски, упёрся Лин Вэй плечом да лапами в холодный, окованный потемневшим железом бок сундука и с глухим, надрывным кряхтением навалился всем весом, цепляясь когтями на ногах за пыльный пол.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-2-02',
   },
   'scene-6-2-02': {
     id: 'scene-6-2-02',
     mode: 'visual_novel',
     text: 'Тяжёлая, неповоротливая махина поддалась не сразу — с протяжным, скребущим скрежетом проползла по сухим половицам на полшага в сторону, подняв в тусклый луч фонарика целое облако мелкой, щекочущей нос пыли.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-2-03',
   },
   'scene-6-2-03': {
     id: 'scene-6-2-03',
     mode: 'visual_novel',
     text: 'Выпрямился он, отряхивая пыльно-серые ладони да сдувая с усов едкую серую взвесь, чтобы перевести сбившийся дух. Нос тут же заслезило. Лин Вэй шмыгнул пару раз, пока брал фонарик снова в руки.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-2-04',
   },
   'scene-6-2-04': {
     id: 'scene-6-2-04',
     mode: 'visual_novel',
     text: 'В глухой тишине чердака сразу же отозвался знакомый перестук — очередная ледяная капля сорвалась со стропила и звонко разбилась о голое дерево ровно туда, где минуту назад стоял сундук.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-2-05',
   },
   'scene-6-2-05': {
     id: 'scene-6-2-05',
     mode: 'visual_novel',
     text: 'Скользнул луч фонарика по освободившемуся пятачку пола, выхватывая тёмный, влажно поблёскивающий след от воды — и вдруг замер.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-2-06',
   },
   'scene-6-2-06': {
     id: 'scene-6-2-06',
     mode: 'visual_novel',
     text: 'Край старой, рассохшейся половицы заметно приподнялся над соседними досками — погнутые шляпки ржавых гвоздей давно вышли из пазов, словно кто-то когда-то поддевал её, да так и не прибил обратно намертво.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-2-07',
   },
   'scene-6-2-07': {
@@ -941,21 +957,21 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Хм?.. Это ещё что такое? От влаги вылезли?',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-2-08',
   },
   'scene-6-2-08': {
     id: 'scene-6-2-08',
     mode: 'visual_novel',
     text: 'Подхватив фонарик, присел Лин Вэй на корточки, поднёс тусклый луч ближе к тёмному провалу между досками и прищурился.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-2-09',
   },
   'scene-6-2-09': {
     id: 'scene-6-2-09',
     mode: 'visual_novel',
     text: 'Из-под приподнятой половицы, утопая в вековой пыли и паутиновой вязи, тускло проглядывал край чего-то плотного, перетянутого грубой, потемневшей от времени тканью. Тайник.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-2-take-bundle',
   },
   'scene-6-2-take-bundle': {
@@ -971,7 +987,7 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     id: 'scene-6-3-01',
     mode: 'visual_novel',
     text: 'Просунул Лин Вэй пальцы в узкую щель под вздыбленной доской, нащупал в стылой, пыльной пустоте шершавый край находки и осторожно, стараясь не зацепиться рукой за сухую щепу, вытянул её на свет из тайника.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-3-reveal',
   },
   'scene-6-3-reveal': {
@@ -985,7 +1001,7 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     id: 'scene-6-3-02',
     mode: 'visual_novel',
     text: 'Свёрток оказался неожиданно увесистым — плотный, прямоугольный, туго обёрнутый в грубую льняную холстину, которая по сгибам уже потемнела и начала расползаться от сырости, осыпая ладони мелкой серой трухой. Лин Вэй невольно поморщился, но любопытство перевесило отвращение.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-3-03',
   },
   'scene-6-3-03': {
@@ -994,28 +1010,28 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Тяжёлый какой.. Похоже на старую книгу в обёртке. Чей-то дневник? Или запрещенная литература?',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-3-04',
   },
   'scene-6-3-04': {
     id: 'scene-6-3-04',
     mode: 'visual_novel',
     text: 'Повертел он находку в лапах, бережно придерживая снизу, чтобы окончательно не рассыпать ветхую, истлевшую ткань, и озадаченно нахмурился.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-3-05',
   },
   'scene-6-3-05': {
     id: 'scene-6-3-05',
     mode: 'visual_novel',
     text: 'Сколько себя помнил, этот старый дом он знал вдоль и поперёк — в детстве весь чердак облазил до последнего тёмного угла под самыми скатами да столько раз переловил мордой паутину, в слезах убегая после к родителям, что и не сосчитать, но ни о каком тайнике под половицей и понятия не имел.',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-3-06',
   },
   'scene-6-3-06': {
     id: 'scene-6-3-06',
     mode: 'visual_novel',
     text: 'Оно и понятно — как несмышлёному и любопытному мальчишке вообще такую тяжесть сдвинуть, если и сейчас сундучок тот поддался неохотно, едва не сорвав спину?',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-3-07',
   },
   'scene-6-3-07': {
@@ -1024,14 +1040,14 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Но как он вообще тут оказался?.. Кто и когда додумался прятать такое под этой чердачной рухлядью?',
-    sprites: protagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
+    sprites: atticProtagonistSprite('thoughtful', 'задумчивый · слой спрайта'),
     nextStepId: 'scene-6-3-08',
   },
   'scene-6-3-08': {
     id: 'scene-6-3-08',
     mode: 'visual_novel',
     text: 'Лин Вэй мотнул головой, стоило очередной ледяной капле сорваться сверху и звонко разбиться о половицы прямо у босых лап, обдав шерсть мелкими холодными брызгами.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-3-09',
   },
   'scene-6-3-09': {
@@ -1040,14 +1056,14 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: '..Ладно, внизу спокойно разберусь. Сначала протечка, иначе через полчаса тут плавать придётся.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-3-10',
   },
   'scene-6-3-10': {
     id: 'scene-6-3-10',
     mode: 'visual_novel',
     text: 'Пристроив плотный свёрток под мышкой поудобнее, Лин Вэй перехватил отставленное ранее голубое эмалированное ведро и прицелился им аккурат под влажное, темнеющее от воды стропило.',
-    sprites: protagonistSprite('neutral', 'обычный · слой спрайта'),
+    sprites: atticProtagonistSprite('neutral', 'обычный · слой спрайта'),
     nextStepId: 'scene-6-3-place-bucket',
   },
   'scene-6-3-place-bucket': {

@@ -124,7 +124,7 @@ const GameBackdropLayers = memo(function GameBackdropLayers({
             aria-label={hotspot.label}
           >
             <span className="game-hotspot__pulse" aria-hidden="true" />
-            <span className="game-hotspot__label">{hotspot.label}</span>
+            {!hotspot.hideTooltip && <span className="game-hotspot__label">{hotspot.label}</span>}
           </button>
         ))}
       </div>
@@ -312,7 +312,9 @@ export function GameStage({
                     <img
                       src={getPreloadedAssetUrl(sprite.src)}
                       alt={sprite.moodLabel ? `${sprite.name} (${sprite.moodLabel})` : sprite.name}
-                      className="game-sprite__image"
+                      className={`game-sprite__image ${
+                        sprite.flipX ? 'game-sprite__image--flipped' : ''
+                      }`}
                       decoding="sync"
                       loading="eager"
                       draggable={false}

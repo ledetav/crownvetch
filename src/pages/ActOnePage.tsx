@@ -83,6 +83,12 @@ import type {
 } from '../types/game';
 import '../styles/gameStage.css';
 
+/** Длительность кинематографичной паузы после интерактивного действия перед переходом к следующей реплике (мс) */
+const ACT_ONE_ACTION_PAUSE_MS = 2300;
+
+/** Длительность паузы после визуального сдвига объекта / смены состояния фона (сундук, ведро, свёрток, ноутбук, мс) */
+const ACT_ONE_VISUAL_ACTION_PAUSE_MS = 2500;
+
 /**
  * Рендерит интерактивный прототип Акта I на маршруте /act-1.
  * @returns JSX-разметка страницы прототипа Акта I.
@@ -149,6 +155,8 @@ export function ActOnePage() {
     }>
   >([]);
   const [laptopClosing, setLaptopClosing] = useState(false);
+  const [puddleWiping, setPuddleWiping] = useState(false);
+  const [actionPending, setActionPending] = useState(false);
   const transitionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
@@ -220,7 +228,7 @@ export function ActOnePage() {
   const isHandsPhoto = isHandsPhotoSceneStep(stepId);
   const isDiary = isDiarySceneStep(stepId);
   const isLaptop = isLaptopSceneStep(stepId);
-  const isPuddleWiped = isPuddleWipedStep(stepId);
+  const isPuddleWiped = isPuddleWipedStep(stepId) || puddleWiping;
   const isPickupPhase = stepId === 'scene-4-pickup';
   const isScene3Sequence =
     stepId.startsWith('scene-3-') &&
@@ -351,6 +359,8 @@ export function ActOnePage() {
       setUnwrapProgress(0);
       setUnwrapTransitionDone(false);
       setLaptopClosing(false);
+      setPuddleWiping(false);
+      setActionPending(false);
 
       // При каждом входе в дедукцию Сцены 10 начинаем с чистого графа из двух стартовых узлов
       if (nextId === 'scene-10-deduction') {
@@ -386,87 +396,119 @@ export function ActOnePage() {
     setSeenPhoto(false);
     setSeenDiary(false);
     setLaptopClosing(false);
+    setPuddleWiping(false);
+    setActionPending(false);
     resetDeductionState();
   }, [clearTransitionTimer, resetDeductionState]);
 
-  /** Обрабатывает взятие ведра в Сцене 4: скрывает оверлей и показывает нужный вариант текста */
+  /**
+   * Запускает плавную паузу после выполненного действия, чтобы игрок успел прочувствовать изменение на сцене,
+   * а затем переходит к следующему шагу сценария.
+   * @param nextId Целевой шаг сценария после паузы.
+   * @param delayMs Длительность паузы в миллисекундах.
+   */
+  const scheduleStepAfterAction = useCallback(
+    (nextId: ActOneStepId, delayMs = ACT_ONE_ACTION_PAUSE_MS) => {
+      clearTransitionTimer();
+      setActionPending(true);
+      transitionTimerRef.current = window.setTimeout(() => {
+        transitionTimerRef.current = null;
+        goToStep(nextId);
+      }, delayMs);
+    },
+    [clearTransitionTimer, goToStep],
+  );
+
+  /** Обрабатывает взятие ведра в Сцене 4: скрывает оверлей и после паузы показывает нужный вариант текста */
   const handlePickBucket = useCallback(() => {
+    if (actionPending) {
+      return;
+    }
     const isSecondItem = pickedFlashlight;
     const text = isSecondItem
       ? ACT_ONE_PICKUP_TEXTS.bucket.second
       : ACT_ONE_PICKUP_TEXTS.bucket.first;
 
+    clearTransitionTimer();
     setPickedBucket(true);
-    setPickupDialogueText(text);
-    setStepId('scene-4-pickup-dialogue');
-    appendLogEntry({
-      mode: 'visual_novel',
-      text,
-    });
-  }, [pickedFlashlight, appendLogEntry]);
+    setActionPending(true);
+    transitionTimerRef.current = window.setTimeout(() => {
+      transitionTimerRef.current = null;
+      setActionPending(false);
+      setPickupDialogueText(text);
+      setStepId('scene-4-pickup-dialogue');
+      appendLogEntry({
+        mode: 'visual_novel',
+        text,
+      });
+    }, ACT_ONE_ACTION_PAUSE_MS);
+  }, [actionPending, pickedFlashlight, clearTransitionTimer, appendLogEntry]);
 
-  /** Обрабатывает взятие фонарика в Сцене 4: скрывает оверлей и показывает нужный вариант текста */
+  /** Обрабатывает взятие фонарика в Сцене 4: скрывает оверлей и после паузы показывает нужный вариант текста */
   const handlePickFlashlight = useCallback(() => {
+    if (actionPending) {
+      return;
+    }
     const isSecondItem = pickedBucket;
     const text = isSecondItem
       ? ACT_ONE_PICKUP_TEXTS.flashlight.second
       : ACT_ONE_PICKUP_TEXTS.flashlight.first;
 
-    setPickedFlashlight(true);
-    setPickupDialogueText(text);
-    setStepId('scene-4-pickup-dialogue');
-    appendLogEntry({
-      mode: 'visual_novel',
-      text,
-    });
-  }, [pickedBucket, appendLogEntry]);
-
-  /** Завершает сдвиг сундука в Сцене 6.1: меняет оверлей на сдвинутый сундук с половицей и переходит к 6.2 */
-  const handleChestMoveComplete = useCallback(() => {
     clearTransitionTimer();
-    setChestTransitionDone(true);
-    setChestMoveProgress(1);
+    setPickedFlashlight(true);
+    setActionPending(true);
     transitionTimerRef.current = window.setTimeout(() => {
       transitionTimerRef.current = null;
-      goToStep('scene-6-2-01');
-    }, 480);
-  }, [clearTransitionTimer, goToStep]);
+      setActionPending(false);
+      setPickupDialogueText(text);
+      setStepId('scene-4-pickup-dialogue');
+      appendLogEntry({
+        mode: 'visual_novel',
+        text,
+      });
+    }, ACT_ONE_ACTION_PAUSE_MS);
+  }, [actionPending, pickedBucket, clearTransitionTimer, appendLogEntry]);
 
-  /** Достаёт свёрток из-под приподнятой половицы в Сцене 6.2 и переходит к Сцене 6.3 */
+  /** Завершает сдвиг сундука в Сцене 6.1: меняет оверлей на сдвинутый сундук с половицей и после паузы переходит к 6.2 */
+  const handleChestMoveComplete = useCallback(() => {
+    setChestTransitionDone(true);
+    setChestMoveProgress(1);
+    scheduleStepAfterAction('scene-6-2-01', ACT_ONE_VISUAL_ACTION_PAUSE_MS);
+  }, [scheduleStepAfterAction]);
+
+  /** Достаёт свёрток из-под приподнятой половицы в Сцене 6.2 и после паузы переходит к Сцене 6.3 */
   const handleTakeBundle = useCallback(() => {
-    goToStep('scene-6-3-01');
-  }, [goToStep]);
+    if (actionPending) {
+      return;
+    }
+    scheduleStepAfterAction('scene-6-3-01', ACT_ONE_ACTION_PAUSE_MS);
+  }, [actionPending, scheduleStepAfterAction]);
 
   /** Завершает короткий показ свёртка на затемнённом экране и возвращает диалог со спрайтом на scene-6-3-02 */
   const handleBundleRevealComplete = useCallback(() => {
     goToStep('scene-6-3-02');
   }, [goToStep]);
 
-  /** Включает оверлей поставленного ведра в Сцене 6.3 и после короткой паузы переходит к Сцене 7 */
+  /** Включает оверлей поставленного ведра в Сцене 6.3 и после паузы переходит к Сцене 7 */
   const handlePlaceBucketComplete = useCallback(() => {
-    clearTransitionTimer();
     setBucketTransitionDone(true);
-    transitionTimerRef.current = window.setTimeout(() => {
-      transitionTimerRef.current = null;
-      goToStep('scene-7-01');
-    }, 760);
-  }, [clearTransitionTimer, goToStep]);
+    scheduleStepAfterAction('scene-7-01', ACT_ONE_VISUAL_ACTION_PAUSE_MS);
+  }, [scheduleStepAfterAction]);
 
-  /** Разворачивает холстину свёртка на столе в Сцене 7 и после короткого отклика переходит к Сцене 8 */
+  /** Разворачивает холстину свёртка на столе в Сцене 7 и после паузы переходит к Сцене 8 */
   const handleUnwrapBundleComplete = useCallback(() => {
-    clearTransitionTimer();
     setUnwrapTransitionDone(true);
     setUnwrapProgress(1);
-    transitionTimerRef.current = window.setTimeout(() => {
-      transitionTimerRef.current = null;
-      goToStep('scene-8-01');
-    }, 560);
-  }, [clearTransitionTimer, goToStep]);
+    scheduleStepAfterAction('scene-8-01', ACT_ONE_VISUAL_ACTION_PAUSE_MS);
+  }, [scheduleStepAfterAction]);
 
-  /** Вытаскивает застрявший бланк телеграммы из корешка дневника в Сцене 9.2 и переходит к Сцене 9.3 */
+  /** Вытаскивает застрявший бланк телеграммы из корешка дневника в Сцене 9.2 и после паузы переходит к Сцене 9.3 */
   const handleExtractTelegram = useCallback(() => {
-    goToStep('scene-9-3-01');
-  }, [goToStep]);
+    if (actionPending) {
+      return;
+    }
+    scheduleStepAfterAction('scene-9-3-01', ACT_ONE_ACTION_PAUSE_MS);
+  }, [actionPending, scheduleStepAfterAction]);
 
   /**
    * Добавляет узел дедукции на экран, если он ещё не открыт.
@@ -622,23 +664,25 @@ export function ActOnePage() {
     goToStep('scene-10-07');
   }, [deductionConclusionUnlocked, deductionDialogueQueue.length, goToStep]);
 
-  /** Закрывает крышку ноутбука в конце Сцены 11 и сразу переводит игрока на Акт II */
+  /** Закрывает крышку ноутбука в конце Сцены 11 и после паузы переводит игрока на Акт II */
   const handleCloseLaptop = useCallback(() => {
-    if (laptopClosing) {
+    if (laptopClosing || actionPending) {
       return;
     }
     clearTransitionTimer();
     setLaptopClosing(true);
+    setActionPending(true);
     transitionTimerRef.current = window.setTimeout(() => {
       transitionTimerRef.current = null;
       navigate('/act-2');
-    }, 520);
-  }, [laptopClosing, clearTransitionTimer, navigate]);
+    }, ACT_ONE_VISUAL_ACTION_PAUSE_MS);
+  }, [laptopClosing, actionPending, clearTransitionTimer, navigate]);
 
   // Дублируем клик по приподнятой половице (6.2), уголку телеграммы (9.2) и закрытию ноутбука (11) клавишами E / Space
   useEffect(() => {
     if (
       !actReady ||
+      actionPending ||
       (stepId !== 'scene-6-2-take-bundle' &&
         stepId !== 'scene-9-2-extract' &&
         stepId !== 'scene-11-close')
@@ -667,7 +711,7 @@ export function ActOnePage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [actReady, stepId, handleTakeBundle, handleExtractTelegram, handleCloseLaptop]);
+  }, [actReady, actionPending, stepId, handleTakeBundle, handleExtractTelegram, handleCloseLaptop]);
 
   // Фон: гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
   const backgroundSrc =
@@ -686,7 +730,7 @@ export function ActOnePage() {
         chestMoved={isAtticChestMoved}
         highlightChest={stepId === 'scene-6-1-move-chest' && !chestTransitionDone}
         chestMoveProgress={stepId === 'scene-6-1-move-chest' ? chestMoveProgress : 0}
-        highlightPlank={stepId === 'scene-6-2-take-bundle'}
+        highlightPlank={stepId === 'scene-6-2-take-bundle' && !actionPending}
         bucketPlaced={isAtticBucketPlaced}
       />
     ) : isHandsPhoto ? (
@@ -735,21 +779,31 @@ export function ActOnePage() {
         src: getPreloadedAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight),
         alt: 'Фонарик на полке справа',
         visible: isAfterAtticReturn ? isFlashlightReturnedToShelf : !pickedFlashlight,
-        highlighted: isPickupPhase && !pickedFlashlight,
+        highlighted: isPickupPhase && !actionPending && !pickedFlashlight,
       },
       {
         id: 'overlay-bucket',
         src: getPreloadedAssetUrl(ACT_ONE_LIVING_ROOM_OVERLAYS.bucket),
         alt: 'Ведро за клеткой сурка',
         visible: !pickedBucket && !isAfterAtticReturn,
-        highlighted: isPickupPhase && !pickedBucket,
+        highlighted: isPickupPhase && !actionPending && !pickedBucket,
       },
     ];
-  }, [actReady, isLivingRoom, stepId, isPuddleWiped, pickedFlashlight, pickedBucket, isPickupPhase]);
+  }, [
+    actReady,
+    isLivingRoom,
+    stepId,
+    isPuddleWiped,
+    pickedFlashlight,
+    pickedBucket,
+    isPickupPhase,
+    actionPending,
+  ]);
 
   // Позиционируемые кнопки действий поверх сцены при скрытом диалоговом окне (Сцена 3 и хаб Сцены 8)
-  const sceneActions: GameSceneAction[] =
-    stepId === 'scene-3-actions'
+  const sceneActions: GameSceneAction[] = actionPending
+    ? []
+    : stepId === 'scene-3-actions'
       ? [
           ...(checkedMarmot
             ? []
@@ -761,7 +815,7 @@ export function ActOnePage() {
                   y: 57,
                   onSelect: () => {
                     setCheckedMarmot(true);
-                    goToStep('scene-3-1-01');
+                    scheduleStepAfterAction('scene-3-1-01');
                   },
                 },
               ]),
@@ -773,7 +827,8 @@ export function ActOnePage() {
             onSelect: () => {
               setPickedBucket(false);
               setPickedFlashlight(false);
-              goToStep('scene-4-01');
+              setPuddleWiping(true);
+              scheduleStepAfterAction('scene-4-01');
             },
           },
         ]
@@ -789,7 +844,7 @@ export function ActOnePage() {
                     y: 78,
                     onSelect: () => {
                       setSeenDiary(true);
-                      goToStep('scene-9-2-01');
+                      scheduleStepAfterAction('scene-9-2-01');
                     },
                   },
                 ]),
@@ -803,7 +858,7 @@ export function ActOnePage() {
                     y: 78,
                     onSelect: () => {
                       setSeenPhoto(true);
-                      goToStep('scene-9-1-01');
+                      scheduleStepAfterAction('scene-9-1-01');
                     },
                   },
                 ]),
@@ -832,6 +887,10 @@ export function ActOnePage() {
 
   // Кликабельные зоны без рамок: ведро и фонарик (Сцена 4), половица на чердаке (Сцена 6.2) и уголок телеграммы (Сцена 9.2)
   const hotspots = useMemo<GameHotspot[]>(() => {
+    if (actionPending) {
+      return [];
+    }
+
     if (isPickupPhase) {
       const activeHotspots: GameHotspot[] = [];
       if (!pickedBucket) {
@@ -868,6 +927,7 @@ export function ActOnePage() {
           y: 75.5,
           width: 20.5,
           height: 12.0,
+          hideTooltip: true,
           onClick: handleTakeBundle,
         },
       ];
@@ -889,6 +949,7 @@ export function ActOnePage() {
 
     return [];
   }, [
+    actionPending,
     isPickupPhase,
     pickedBucket,
     pickedFlashlight,
@@ -901,7 +962,7 @@ export function ActOnePage() {
 
   // Дополнительный интерактивный оверлей поверх сцены: удержание (6.1, 6.3, 7), карточка свёртка (6.3) и читалка дневника (9.2)
   const stageOverlaySlot: ReactNode =
-    stepId === 'scene-6-1-move-chest' ? (
+    stepId === 'scene-6-1-move-chest' && !chestTransitionDone ? (
       <GameHoldAction
         key="hold-move-chest"
         label="Отодвинуть сундук"
@@ -922,7 +983,7 @@ export function ActOnePage() {
       />
     ) : isAtticBundleShownStep(stepId) ? (
       <ActOneBundleShowcase onComplete={handleBundleRevealComplete} />
-    ) : stepId === 'scene-6-3-place-bucket' ? (
+    ) : stepId === 'scene-6-3-place-bucket' && !bucketTransitionDone ? (
       <GameHoldAction
         key="hold-place-bucket"
         label="Поставить ведро под течь"
@@ -933,7 +994,7 @@ export function ActOnePage() {
         disabled={bucketTransitionDone}
         onComplete={handlePlaceBucketComplete}
       />
-    ) : stepId === 'scene-7-unwrap' ? (
+    ) : stepId === 'scene-7-unwrap' && !unwrapTransitionDone ? (
       <GameHoldAction
         key="hold-unwrap-bundle"
         label="Развернуть свёрток"

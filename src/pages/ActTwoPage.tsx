@@ -49,6 +49,9 @@ import type {
 } from '../types/game';
 import '../styles/gameStage.css';
 
+/** Длительность паузы после выполненного действия перед переходом к следующей сцене Акта II (мс) */
+const ACT_TWO_ACTION_PAUSE_MS = 2300;
+
 /**
  * Рендерит интерактивный прототип Акта II на маршруте /act-2.
  * @returns JSX-разметка страницы прототипа Акта II.
@@ -73,7 +76,9 @@ export function ActTwoPage() {
   const [epoch, setEpoch] = useState<GameEpochMode>('2026');
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const [whiteoutActive, setWhiteoutActive] = useState(false);
+  const [actionPending, setActionPending] = useState(false);
   const whiteoutTimerRef = useRef<number | null>(null);
+  const actionTimerRef = useRef<number | null>(null);
 
   const [logEntries, setLogEntries] = useState<GameLogEntry[]>(() => {
     if (restoredActTwo && restoredActTwo.logEntries.length > 0) {
@@ -98,12 +103,16 @@ export function ActTwoPage() {
     document.title = 'Акт II — ВЯЗЕЛЬ // ЛИН ВЭЙ';
   }, []);
 
-  // Очищаем таймер ослепительно-белой вспышки при размонтировании страницы
+  // Очищаем таймеры белой вспышки и отложенных переходов при размонтировании страницы
   useEffect(() => {
     return () => {
       if (whiteoutTimerRef.current !== null) {
         window.clearTimeout(whiteoutTimerRef.current);
         whiteoutTimerRef.current = null;
+      }
+      if (actionTimerRef.current !== null) {
+        window.clearTimeout(actionTimerRef.current);
+        actionTimerRef.current = null;
       }
     };
   }, []);
@@ -125,13 +134,18 @@ export function ActTwoPage() {
     setActReady(true);
   }, []);
 
-  /** Сбрасывает активный таймер белой вспышки (например, при прыжке по стенду) */
+  /** Сбрасывает активные таймеры белой вспышки и пауз после действий (например, при прыжке по стенду) */
   const cancelWhiteout = useCallback(() => {
     if (whiteoutTimerRef.current !== null) {
       window.clearTimeout(whiteoutTimerRef.current);
       whiteoutTimerRef.current = null;
     }
+    if (actionTimerRef.current !== null) {
+      window.clearTimeout(actionTimerRef.current);
+      actionTimerRef.current = null;
+    }
     setWhiteoutActive(false);
+    setActionPending(false);
   }, []);
 
   /**
@@ -189,7 +203,7 @@ export function ActTwoPage() {
   const isScene2Dialogue = isLivingRoom && stepId !== 'scene-2-action';
   const isScene4Dialogue = isStudio && stepId !== 'scene-4-action';
 
-  /** Запускает ослепительно-белую вспышку в финале Сцены 5 и переводит игрока напрямую в Акт III */
+  /** Запускает ослепительно-белую вспышку в финале Сцены 5 и после паузы переводит игрока в Акт III */
   const triggerActTwoWhiteoutToActThree = useCallback(() => {
     if (whiteoutActive) {
       return;
@@ -198,8 +212,26 @@ export function ActTwoPage() {
     whiteoutTimerRef.current = window.setTimeout(() => {
       whiteoutTimerRef.current = null;
       navigate('/act-3');
-    }, 1150);
+    }, ACT_TWO_ACTION_PAUSE_MS);
   }, [navigate, whiteoutActive]);
+
+  /**
+   * Запускает паузу после действия игрока в Акте II, скрывая кнопку на 2.3 секунды перед переходом к новой сцене.
+   * @param targetStepId Целевой шаг сценария после паузы.
+   */
+  const scheduleStepAfterAction = useCallback(
+    (targetStepId: ActTwoStepId) => {
+      if (actionPending) {
+        return;
+      }
+      setActionPending(true);
+      actionTimerRef.current = window.setTimeout(() => {
+        actionTimerRef.current = null;
+        goToStep(targetStepId);
+      }, ACT_TWO_ACTION_PAUSE_MS);
+    },
+    [actionPending, goToStep],
+  );
 
   /** Переход к следующему линейному шагу сценария Акта II (или к финальной вспышке на scene-5-02) */
   const handleAdvance = useCallback(() => {
@@ -212,26 +244,27 @@ export function ActTwoPage() {
     }
   }, [currentStep.nextStepId, goToStep, stepId, triggerActTwoWhiteoutToActThree]);
 
-  /** Выполняет действие Сцены 1 — «Пойти в гостиную» → переход к Сцене 2 */
+  /** Выполняет действие Сцены 1 — «Пойти в гостиную» → пауза и переход к Сцене 2 */
   const handleGoToLivingRoom = useCallback(() => {
-    goToStep('scene-2-01');
-  }, [goToStep]);
+    scheduleStepAfterAction('scene-2-01');
+  }, [scheduleStepAfterAction]);
 
-  /** Выполняет действие Сцены 2 — «Отправиться в путь» → переход к Сцене 3 */
+  /** Выполняет действие Сцены 2 — «Отправиться в путь» → пауза и переход к Сцене 3 */
   const handleHeadOut = useCallback(() => {
-    goToStep('scene-3-01');
-  }, [goToStep]);
+    scheduleStepAfterAction('scene-3-01');
+  }, [scheduleStepAfterAction]);
 
-  /** Выполняет действие Сцены 4 — «Протянуть пластинку Лу Гуану» → переход к Сцене 5 */
+  /** Выполняет действие Сцены 4 — «Протянуть пластинку Лу Гуану» → пауза и переход к Сцене 5 */
   const handleHandOverDaguerreotype = useCallback(() => {
-    goToStep('scene-5-01');
-  }, [goToStep]);
+    scheduleStepAfterAction('scene-5-01');
+  }, [scheduleStepAfterAction]);
 
   // Дублируем кнопки одиночных действий Сцен 1, 2 и 4 физическими клавишами Space / KeyE (RU/EN)
   useEffect(() => {
     if (
       !actReady ||
       whiteoutActive ||
+      actionPending ||
       (stepId !== 'scene-1-action' && stepId !== 'scene-2-action' && stepId !== 'scene-4-action')
     ) {
       return undefined;
@@ -265,6 +298,7 @@ export function ActTwoPage() {
   }, [
     actReady,
     whiteoutActive,
+    actionPending,
     stepId,
     handleGoToLivingRoom,
     handleHeadOut,
@@ -318,8 +352,9 @@ export function ActTwoPage() {
   }, [actReady, isLivingRoom]);
 
   // Кнопки действий поверх сцены в конце Сцены 1, Сцены 2 и Сцены 4
-  const sceneActions: GameSceneAction[] =
-    stepId === 'scene-1-action'
+  const sceneActions: GameSceneAction[] = actionPending
+    ? []
+    : stepId === 'scene-1-action'
       ? [
           {
             id: 'act2-action-go-living-room',

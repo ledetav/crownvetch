@@ -397,6 +397,11 @@
   transition: filter 0.24s ease, transform 0.24s ease;
 }
 
+/* Горизонтальное отзеркаливание спрайта (например, Лин Вэй слева на чердаке лицом к центру сцены) */
+.game-sprite__image--flipped {
+  transform: translate3d(0, 0, 0) scaleX(-1);
+}
+
 /* Неактивный спрайт в диалоге приглушается по яркости, оставаясь плотным и непрозрачным */
 .game-sprite--dimmed .game-sprite__image {
   filter: brightness(0.62) saturate(0.86);
