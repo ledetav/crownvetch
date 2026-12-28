@@ -21,9 +21,11 @@ export interface BirthdayCountdownParts {
 }
 
 /**
- * Разбирает ISO-дату формата YYYY-MM-DD и вычисляет остаток времени до локальной полуночи
- * этой даты в днях, часах и минутах. Если дата уже наступила или некорректна, возвращает нули.
- * @param targetIsoDate Целевая дата в формате YYYY-MM-DD (например, «2026-12-29»).
+ * Разбирает ISO-дату формата YYYY-MM-DD или YYYY-MM-DDTHH:mm и вычисляет остаток времени
+ * до локальной отметки даты/времени в днях, часах и минутах.
+ * Если время не указано, используется локальная полночь (00:00).
+ * Если целевая отметка уже наступила или некорректна, возвращает нули.
+ * @param targetIsoDate Целевая дата/время (например, «2026-12-29» или «2026-12-29T19:30»).
  * @param nowMs Текущая отметка времени в миллисекундах (по умолчанию Date.now()).
  * @returns Объект с днями, часами, минутами и правильными русскими склонениями.
  */
@@ -31,7 +33,7 @@ export function calculateBirthdayCountdown(
   targetIsoDate: string,
   nowMs: number = Date.now(),
 ): BirthdayCountdownParts {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(targetIsoDate.trim());
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(targetIsoDate.trim());
   if (!match) {
     return {
       days: 0,
@@ -46,7 +48,9 @@ export function calculateBirthdayCountdown(
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const targetMs = new Date(year, month - 1, day, 0, 0, 0, 0).getTime();
+  const targetHours = match[4] ? Number(match[4]) : 0;
+  const targetMinutes = match[5] ? Number(match[5]) : 0;
+  const targetMs = new Date(year, month - 1, day, targetHours, targetMinutes, 0, 0).getTime();
   const remainingMs = Math.max(0, targetMs - nowMs);
 
   const totalMinutes = Math.floor(remainingMs / (1000 * 60));

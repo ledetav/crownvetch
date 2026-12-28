@@ -10,12 +10,16 @@ import { ComingSoonHourglass } from '../components/comingSoon/ComingSoonHourglas
 import { getTzBlogOverviewDataset } from '../services/projectDataStore';
 import '../styles/darkroomHero.css';
 
+/** Локальное время запуска в день релиза (29-го числа в 19:30) */
+const COMING_SOON_RELEASE_TIME = '19:30';
+
 /**
  * Отрисовывает минималистичную стартовую заглушку «СКОРО» с песочными часами и таймером.
  * @returns JSX-разметка корневого маршрута /.
  */
 export function ComingSoonPage() {
   const { birthdayDate } = getTzBlogOverviewDataset();
+  const targetDateTime = `${birthdayDate}T${COMING_SOON_RELEASE_TIME}`;
 
   useEffect(() => {
     document.title = 'СКОРО';
@@ -42,7 +46,7 @@ export function ComingSoonPage() {
 
           <div className="coming-soon-center">
             <ComingSoonHourglass />
-            <ComingSoonCountdown targetIsoDate={birthdayDate} />
+            <ComingSoonCountdown targetIsoDate={targetDateTime} />
           </div>
         </div>
       </div>
