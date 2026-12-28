@@ -23,7 +23,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActOneAtticBackdrop } from '../components/game/ActOneAtticBackdrop';
-import { ActOneAtticStairsBackdrop } from '../components/game/ActOneAtticStairsBackdrop';
 import { ActOneBundleShowcase } from '../components/game/ActOneBundleShowcase';
 import {
   ActOneDeductionBoard,
@@ -53,6 +52,7 @@ import {
 } from '../data/actOneDeduction';
 import type { LaptopStudioId } from '../data/actOneLaptopReviews';
 import {
+  ACT_ONE_ATTIC_STAIRS_BG,
   ACT_ONE_INTRO_BG,
   ACT_ONE_LIVING_ROOM_BG,
   ACT_ONE_LIVING_ROOM_OVERLAYS,
@@ -671,14 +671,17 @@ export function ActOnePage() {
 
   // Фон: гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
   const backgroundSrc =
-    !actReady || stepId === 'scene-5' || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
+    !actReady || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
       ? undefined
-      : getPreloadedAssetUrl(isLivingRoom ? ACT_ONE_LIVING_ROOM_BG : ACT_ONE_INTRO_BG);
+      : getPreloadedAssetUrl(
+          stepId === 'scene-5'
+            ? ACT_ONE_ATTIC_STAIRS_BG
+            : isLivingRoom
+              ? ACT_ONE_LIVING_ROOM_BG
+              : ACT_ONE_INTRO_BG,
+        );
 
-  const backgroundNode: ReactNode =
-    stepId === 'scene-5' ? (
-      <ActOneAtticStairsBackdrop />
-    ) : isAttic ? (
+  const backgroundNode: ReactNode = isAttic ? (
       <ActOneAtticBackdrop
         chestMoved={isAtticChestMoved}
         highlightChest={stepId === 'scene-6-1-move-chest' && !chestTransitionDone}

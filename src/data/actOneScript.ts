@@ -207,6 +207,9 @@ export const ACT_ONE_LIVING_ROOM_OVERLAYS = {
   bucket: '/assets/aistudio/________44c31f84.png',
 } as const;
 
+/** Готовый 16:9 фон чердачной лестницы в луче фонарика (показывается в Сцене 5 Акта I) */
+export const ACT_ONE_ATTIC_STAIRS_BG = '/assets/aistudio/_________3b9f91b1.png';
+
 /** Готовый 16:9 базовый фон чердака дома Лин Вэя (Сцены 6.1–6.3, без слоя света) */
 export const ACT_ONE_ATTIC_BG = '/assets/aistudio/_______a6571d7f.png';
 

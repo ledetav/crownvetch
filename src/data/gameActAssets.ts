@@ -8,6 +8,7 @@
 import {
   ACT_ONE_ATTIC_BG,
   ACT_ONE_ATTIC_LAYERS,
+  ACT_ONE_ATTIC_STAIRS_BG,
   ACT_ONE_BUNDLE_ITEM_IMAGE,
   ACT_ONE_INTRO_BG,
   ACT_ONE_LIVING_ROOM_BG,
@@ -54,7 +55,12 @@ function collectScriptSpritePaths(steps: Record<string, { sprites: GameSpriteIte
 /** Манифест графических ресурсов для каждого из четырёх актов игры */
 export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> = {
   1: {
-    backgrounds: [ACT_ONE_INTRO_BG, ACT_ONE_LIVING_ROOM_BG, ACT_ONE_ATTIC_BG],
+    backgrounds: [
+      ACT_ONE_INTRO_BG,
+      ACT_ONE_LIVING_ROOM_BG,
+      ACT_ONE_ATTIC_STAIRS_BG,
+      ACT_ONE_ATTIC_BG,
+    ],
     sprites: collectScriptSpritePaths(ACT_ONE_STEPS),
     items: [
       ACT_ONE_LIVING_ROOM_OVERLAYS.puddle,
