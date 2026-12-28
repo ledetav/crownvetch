@@ -137,7 +137,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-1",
           "title": "Сцены 1–2: Катсцена с Вязелем на диване (+ вариант с каплей)",
           "tag": "art",
-          "status": "planned",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -254,7 +254,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-7",
           "title": "Сцена 7: Фон стола со свёртком",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -272,7 +272,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-8",
           "title": "Сцена 8: Фон стола с дневником и дагеротипом",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -290,8 +290,8 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-1",
           "title": "Сцена 9.1: Фон лап с дагеротипом",
           "tag": "art",
-          "status": "planned",
-          "assignee": "Кифри, Серебряное Древо",
+          "status": "in_progress",
+          "assignee": "Кифри, Серебряное Древо и Глумливая Сойка",
           "resultUrl": ""
         },
         {
@@ -317,7 +317,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцены 9.2–9.3: Фон лап с дневником (+ PNG-оверлеи стола гостиной и испорченного бланка телеграммы)",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -380,7 +380,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-11",
           "title": "Сцена 11: Фон экрана ноутбука",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -423,7 +423,7 @@
           "tzUrl": "/tz/blog/acts#act-2-scene-1",
           "title": "Сцена 1: Катсцена 3 (спальня Вязеля)",
           "tag": "art",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
