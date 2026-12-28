@@ -50,7 +50,7 @@ import type {
 import '../styles/gameStage.css';
 
 /** Длительность паузы после выполненного действия перед переходом к следующей сцене Акта II (мс) */
-const ACT_TWO_ACTION_PAUSE_MS = 2300;
+const ACT_TWO_ACTION_PAUSE_MS = 1500;
 
 /**
  * Рендерит интерактивный прототип Акта II на маршруте /act-2.
@@ -216,7 +216,7 @@ export function ActTwoPage() {
   }, [navigate, whiteoutActive]);
 
   /**
-   * Запускает паузу после действия игрока в Акте II, скрывая кнопку на 2.3 секунды перед переходом к новой сцене.
+   * Запускает паузу после действия игрока в Акте II, скрывая кнопку на 1.5 секунды перед переходом к новой сцене.
    * @param targetStepId Целевой шаг сценария после паузы.
    */
   const scheduleStepAfterAction = useCallback(
