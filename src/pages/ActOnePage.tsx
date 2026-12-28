@@ -901,6 +901,7 @@ export function ActOnePage() {
           y: 35.2,
           width: 9.2,
           height: 15.6,
+          hideTooltip: true,
           onClick: handlePickBucket,
         });
       }
@@ -912,6 +913,7 @@ export function ActOnePage() {
           y: 46.5,
           width: 7.4,
           height: 7.0,
+          hideTooltip: true,
           onClick: handlePickFlashlight,
         });
       }
