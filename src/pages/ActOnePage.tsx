@@ -249,7 +249,6 @@ export function ActOnePage() {
     stepId.startsWith('scene-6-2') ||
     stepId.startsWith('scene-6-3') ||
     (stepId === 'scene-6-1-move-chest' && chestTransitionDone);
-  const isAtticBundleInCache = stepId.startsWith('scene-6-2');
   const isAtticBucketPlaced = stepId === 'scene-6-3-place-bucket' && bucketTransitionDone;
   const isDeskBundleUnwrapped =
     stepId.startsWith('scene-8-') ||
@@ -685,7 +684,6 @@ export function ActOnePage() {
         highlightChest={stepId === 'scene-6-1-move-chest' && !chestTransitionDone}
         chestMoveProgress={stepId === 'scene-6-1-move-chest' ? chestMoveProgress : 0}
         highlightPlank={stepId === 'scene-6-2-take-bundle'}
-        bundleInCache={isAtticBundleInCache}
         bucketPlaced={isAtticBucketPlaced}
       />
     ) : isHandsPhoto ? (
@@ -863,10 +861,10 @@ export function ActOnePage() {
         {
           id: 'hotspot-loose-plank',
           label: 'Достать свёрток',
-          x: 42.5,
-          y: 68.5,
-          width: 17.5,
-          height: 10.0,
+          x: 52.0,
+          y: 75.5,
+          width: 20.5,
+          height: 12.0,
           onClick: handleTakeBundle,
         },
       ];
@@ -905,15 +903,15 @@ export function ActOnePage() {
         key="hold-move-chest"
         label="Отодвинуть сундук"
         hint="Удерживайте E или зажмите сундук"
-        x={50}
-        y={84}
+        x={67}
+        y={86}
         durationMs={1150}
         disabled={chestTransitionDone}
         targetZone={{
-          x: 39.5,
-          y: 48.5,
-          width: 21,
-          height: 28,
+          x: 52.5,
+          y: 51.0,
+          width: 29.0,
+          height: 41.5,
           ariaLabel: 'Зажать и отодвинуть тяжёлый сундук',
         }}
         onProgressChange={setChestMoveProgress}
@@ -926,8 +924,8 @@ export function ActOnePage() {
         key="hold-place-bucket"
         label="Поставить ведро под течь"
         hint="Удерживайте E или зажмите кнопку"
-        x={50}
-        y={83}
+        x={59}
+        y={84}
         durationMs={1050}
         disabled={bucketTransitionDone}
         onComplete={handlePlaceBucketComplete}

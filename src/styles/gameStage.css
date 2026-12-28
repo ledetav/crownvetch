@@ -1825,6 +1825,43 @@
   animation: none;
 }
 
+/* Многослойный 16:9 чердак (Сцена 6): изолированный контекст смешивания света (hard-light) с фоном и половицей */
+.act-attic-backdrop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0c0a09;
+}
+
+.act-attic-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.24s ease;
+}
+
+/* Слой освещения и контуров чердака смешивается с базовым фоном и подложенной половицей через hard-light */
+.act-attic-layer--light {
+  mix-blend-mode: hard-light;
+}
+
+/* При сдвиге сундука отключаем задержку transition, чтобы перемещение шло синхронно с удержанием */
+.act-attic-layer--chest-moving {
+  transition: none;
+}
+
+.act-attic-layer--hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .act-attic-bucket-enter,
 .act-desk-unwrapped-enter {
   animation: gameStepFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
