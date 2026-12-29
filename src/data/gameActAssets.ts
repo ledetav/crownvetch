@@ -23,6 +23,7 @@ import {
   ACT_TWO_LIVING_ROOM_BG,
   ACT_TWO_STEPS,
   ACT_TWO_STREET_BG,
+  ACT_TWO_STUDIO_BG,
 } from './actTwoScript';
 import type { GameSpriteItem } from '../types/game';
 
@@ -95,7 +96,7 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
   // Перед запуском Акта II неиспользуемые материалы Акта I (ночная гостиная, лужа, ведро, свёрток)
   // выгружаются из памяти, а оверлей фонарика на полке сохраняется в кэше и используется поверх дневной гостиной.
   2: {
-    backgrounds: [ACT_TWO_BEDROOM_BG, ACT_TWO_LIVING_ROOM_BG, ACT_TWO_STREET_BG],
+    backgrounds: [ACT_TWO_BEDROOM_BG, ACT_TWO_LIVING_ROOM_BG, ACT_TWO_STREET_BG, ACT_TWO_STUDIO_BG],
     sprites: collectScriptSpritePaths(ACT_TWO_STEPS),
     items: [ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight],
   },

@@ -5,7 +5,11 @@
  * спрайты и структура переходов Акта II хранились изолированно.
  */
 import type { GameSceneMode, GameSpriteItem } from '../types/game';
-import { getLinWeiSpriteSrc, getLuGuangSpriteSrc } from './gameCharacterSprites';
+import {
+  getLinWeiSpriteSrc,
+  getLuGuangSpriteSrc,
+  getXiaoShiSpriteSrc,
+} from './gameCharacterSprites';
 
 /** Готовая 16:9 катсцена пробуждения Лин Вэя в постели (используется в Сцене 1 Акта II) */
 export const ACT_TWO_BEDROOM_BG = '/assets/aistudio/image_e5247d41.png';
@@ -15,6 +19,9 @@ export const ACT_TWO_LIVING_ROOM_BG = '/assets/aistudio/______________84f5f930.p
 
 /** Готовая 16:9 катсцена утренней прогулки Лин Вэя к фотоателье «Время» (используется в Сцене 3 Акта II) */
 export const ACT_TWO_STREET_BG = '/assets/aistudio/image_b7ea5cb8.png';
+
+/** Готовый 16:9 утренний фон интерьера фотоателье «Время» (используется в Сцене 4 Акта II и начале Акта III) */
+export const ACT_TWO_STUDIO_BG = '/assets/aistudio/703.1_41b37b04.png';
 
 /** Идентификатор шага интерактивного прототипа Акта II */
 export type ActTwoStepId =
@@ -118,10 +125,10 @@ const LUGUANG_TITLE = 'Лу Гуан';
 type LinWeiActTwoMood = 'upset' | 'neutral' | 'warm-smirk' | 'thoughtful';
 
 /** Поддерживаемые эмоции Чэн Сяоши в Акте II */
-type XiaoShiActTwoMood = 'neutral' | 'curious' | 'serious' | 'happy';
+type XiaoShiActTwoMood = 'neutral' | 'curious' | 'happy';
 
 /** Поддерживаемые эмоции Лу Гуана в Акте II */
-type LuGuangActTwoMood = 'neutral' | 'thoughtful' | 'sighing' | 'worried';
+type LuGuangActTwoMood = 'neutral' | 'thoughtful' | 'sighing';
 
 /** Человекочитаемые подписи эмоций Лин Вэя для плейсхолдера спрайта */
 const LINWEI_MOOD_LABELS: Record<LinWeiActTwoMood, string> = {
@@ -135,7 +142,6 @@ const LINWEI_MOOD_LABELS: Record<LinWeiActTwoMood, string> = {
 const XIAOSHI_MOOD_LABELS: Record<XiaoShiActTwoMood, string> = {
   neutral: 'обычный · слой спрайта',
   curious: 'заинтересованный · слой спрайта',
-  serious: 'серьёзный · слой спрайта',
   happy: 'радостный · слой спрайта',
 };
 
@@ -144,7 +150,6 @@ const LUGUANG_MOOD_LABELS: Record<LuGuangActTwoMood, string> = {
   neutral: 'обычный · слой спрайта',
   thoughtful: 'задумчивый · слой спрайта',
   sighing: 'вздыхающий · слой спрайта',
-  worried: 'обеспокоенный · слой спрайта',
 };
 
 /**
@@ -187,6 +192,7 @@ function xiaoShiSpriteItem(
   return {
     id: 'xiaoshi-act2',
     name: XIAOSHI_TITLE,
+    src: getXiaoShiSpriteSrc(moodKey),
     moodLabel: XIAOSHI_MOOD_LABELS[moodKey],
     position,
     active,
@@ -194,7 +200,7 @@ function xiaoShiSpriteItem(
 }
 
 /**
- * Создаёт спрайт Лу Гуана для слоя z-index: 30.
+ * Создаёт спрайт Лу Гуана для слоя z-index: 30 (отзеркален по горизонтали лицом к Лин Вэю).
  * @param moodKey Код эмоции персонажа.
  * @param position Позиция спрайта в кадре.
  * @param active Выделен ли персонаж как активный говорящий/фокус кадра.
@@ -212,6 +218,7 @@ function luGuangSpriteItem(
     moodLabel: LUGUANG_MOOD_LABELS[moodKey],
     position,
     active,
+    flipX: true,
   };
 }
 
@@ -522,21 +529,21 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     id: 'scene-4-14',
     mode: 'visual_novel',
     text: 'Бережно Лу Гуан опустил пластинку на стол перед её хозяином.',
-    sprites: studioSceneSprites('neutral', 'neutral', 'thoughtful', 'luguang'),
+    sprites: studioSceneSprites('thoughtful', 'neutral', 'thoughtful', 'luguang'),
     nextStepId: 'scene-4-15',
   },
   'scene-4-15': {
     id: 'scene-4-15',
     mode: 'visual_novel',
     text: 'Упали у Лин Вэя уши на миг, и под рёбрами неприятно кольнуло. Будто захлопнули створку прямо перед носом в самый зной, отсекли свежий ветер. Осела в груди короткая, горьковатая досада, да только долго киснуть кот не умел.',
-    sprites: studioSceneSprites('neutral', 'neutral', 'upset', 'linwei'),
+    sprites: studioSceneSprites('thoughtful', 'neutral', 'upset', 'linwei'),
     nextStepId: 'scene-4-16',
   },
   'scene-4-16': {
     id: 'scene-4-16',
     mode: 'visual_novel',
     text: 'Нахмурился он, кончиками пальцев придвинул тусклую пластинку на сантиметр ближе, лихорадочно прикидывая запасные пути. Съёмка под косым углом. Фильтры разные, чтобы хотя бы образ вытянуть. Знакомых со студенческих кафедр припомнил даже..',
-    sprites: studioSceneSprites('neutral', 'neutral', 'upset', 'linwei'),
+    sprites: studioSceneSprites('thoughtful', 'neutral', 'upset', 'linwei'),
     nextStepId: 'scene-4-17',
   },
   'scene-4-17': {
@@ -545,7 +552,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     speaker: PROTAGONIST_TITLE,
     italic: true,
     text: 'Не может же быть, чтобы совсем не было выхода из этой ситуации. Всегда же был! Надо только поискать хорошенечко!',
-    sprites: studioSceneSprites('neutral', 'neutral', 'upset', 'linwei'),
+    sprites: studioSceneSprites('thoughtful', 'neutral', 'upset', 'linwei'),
     nextStepId: 'scene-4-18',
   },
 
@@ -592,14 +599,14 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     id: 'scene-4-23',
     mode: 'visual_novel',
     text: 'Погасла на миг беззаботная улыбка Сяоши, уступив живому, обжигающе-тёплому участию; пальцы его невольно сжались о гладкий край стойки, а сам пёс так стремительно подался ближе к гостю, что Лин Вэй даже ощутил лёгкую неловкость от такого горячего, беззастенчивого внимания к своей персоне.',
-    sprites: studioSceneSprites('neutral', 'serious', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('neutral', 'curious', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-24',
   },
   'scene-4-24': {
     id: 'scene-4-24',
     mode: 'visual_novel',
     text: 'Коротко скользнул взгляд сиба-ину по раскрытым пожелтевшим страницам, и уши его заметно дрогнули, чуть прижавшись назад, точно от чужой, но донельзя знакомой, саднящей горечи. Слишком уж близко к сердцу принимал он чужие обрывы да недосказанные прощания.',
-    sprites: studioSceneSprites('neutral', 'serious', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('neutral', 'curious', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-25',
   },
   'scene-4-25': {
@@ -607,7 +614,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: XIAOSHI_TITLE,
     text: 'Бросить мечту, когда до цели рукой подать.. До чего же обидно! Эй, Лу Гуан!',
-    sprites: studioSceneSprites('neutral', 'serious', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('neutral', 'curious', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-26',
   },
 
@@ -654,7 +661,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: LUGUANG_TITLE,
     text: 'Чэн Сяоши. Не начинай.',
-    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'luguang'),
+    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'luguang'),
     nextStepId: 'scene-4-32',
   },
   'scene-4-32': {
@@ -662,14 +669,14 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: LUGUANG_TITLE,
     text: 'Пластинка слишком старая и ветхая, ей больше полутора веков. Это тебе не свежая плёнка и не вчерашняя карточка из альбома. Сам знаешь, чем грозит лишний риск. Ошибёмся на шаг, и исправлять будет уже нечего.',
-    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'luguang'),
+    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'luguang'),
     nextStepId: 'scene-4-33',
   },
   'scene-4-33': {
     id: 'scene-4-33',
     mode: 'visual_novel',
     text: 'Не отступил Сяоши ни на миллиметр — только упрямее подался к другу, почти в самую морду дыша, сложил ладони в шутовской, почти умоляющей мольбе и состроил ту самую донельзя невинную, просительную морду, против которой, впрочем, глаза его выдавали совершенно серьёзный, горячий напор.',
-    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-34',
   },
   'scene-4-34': {
@@ -677,7 +684,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: XIAOSHI_TITLE,
     text: 'Да ладно тебе, ну где наша не пропадала! Ты же всегда сначала говоришь, что нет, нельзя, а потом сам же всё равно соглашаешься..',
-    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-35',
   },
   'scene-4-35': {
@@ -685,7 +692,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: XIAOSHI_TITLE,
     text: 'Я обещаю — ни шагу в сторону, всё строго по правилам, ты сам за каждым движением проследишь, как всегда. Разве нам впервой вытаскивать то, на чём все остальные крест поставили?',
-    sprites: studioSceneSprites('worried', 'happy', 'thoughtful', 'xiaoshi'),
+    sprites: studioSceneSprites('sighing', 'happy', 'thoughtful', 'xiaoshi'),
     nextStepId: 'scene-4-36',
   },
   'scene-4-36': {
@@ -753,7 +760,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     id: 'scene-4-44',
     mode: 'visual_novel',
     text: 'Сяоши тут же вскинул обе ладони, чуть ли не перегнувшись через стойку, чтобы перехватить чужое движение.',
-    sprites: studioSceneSprites('neutral', 'happy', 'neutral', 'xiaoshi'),
+    sprites: studioSceneSprites('sighing', 'happy', 'neutral', 'xiaoshi'),
     nextStepId: 'scene-4-45',
   },
   'scene-4-45': {
@@ -761,7 +768,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     speaker: XIAOSHI_TITLE,
     text: 'Эй, погоди-погоди! Мы же еще даже не попробовали ничего сделать!',
-    sprites: studioSceneSprites('neutral', 'happy', 'neutral', 'xiaoshi'),
+    sprites: studioSceneSprites('sighing', 'happy', 'neutral', 'xiaoshi'),
     nextStepId: 'scene-4-46',
   },
 
@@ -835,7 +842,7 @@ export const ACT_TWO_STEPS: Record<ActTwoStepId, ActTwoStep> = {
     mode: 'visual_novel',
     hideDialogue: true,
     text: '',
-    sprites: studioSceneSprites('neutral', 'happy', 'neutral', 'all'),
+    sprites: studioSceneSprites('neutral', 'neutral', 'neutral', 'all'),
   },
 
   /* ===================== СЦЕНА 5: ХЛОПОК ЛАДОНЕЙ И БЕЛАЯ ВСПЫШКА (ФИНАЛ АКТА II) ===================== */

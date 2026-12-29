@@ -67,3 +67,26 @@ export function getLuGuangSpriteSrc(moodKey: string): string | undefined {
   return undefined;
 }
 
+/** Готовые спрайты Чэн Сяоши с прозрачным фоном (PNG) */
+export const XIAOSHI_SPRITE_ASSETS = {
+  /** Обычный: расслабленная поза, рука в кармане брюк, сине-кремовый бомбер */
+  neutral: '/assets/aistudio/image_77a53440.png',
+} as const;
+
+/** Ключ эмоции Чэн Сяоши, для которой уже подключён готовый PNG-спрайт */
+export type ReadyXiaoShiSpriteMood = keyof typeof XIAOSHI_SPRITE_ASSETS;
+
+/**
+ * Возвращает путь к готовому PNG-спрайту Чэн Сяоши по ключу эмоции,
+ * либо undefined, если спрайт для данной эмоции ещё в работе (тогда показывается плейсхолдер).
+ * @param moodKey Код эмоции персонажа из сценария акта.
+ * @returns Путь к PNG-файлу в public/assets/ или undefined.
+ */
+export function getXiaoShiSpriteSrc(moodKey: string): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(XIAOSHI_SPRITE_ASSETS, moodKey)) {
+    return XIAOSHI_SPRITE_ASSETS[moodKey as ReadyXiaoShiSpriteMood];
+  }
+  return undefined;
+}
+
+
