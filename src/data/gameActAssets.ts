@@ -89,6 +89,7 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
       ACT_ONE_DESK_LAYERS.cloth,
       ACT_ONE_DESK_LAYERS.diary,
       ACT_ONE_DESK_LAYERS.daguerreotype,
+      ACT_ONE_DESK_LAYERS.diaryOpen,
     ],
   },
   // Перед запуском Акта II неиспользуемые материалы Акта I (ночная гостиная, лужа, ведро, свёрток)

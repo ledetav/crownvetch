@@ -2064,6 +2064,24 @@
 /* ==========================================================================
    Сцены 9.2–9.3: форзац, интерактивная читалка дневника (4 разворота) и телеграмма
    ========================================================================== */
+
+/* Увеличенный и отцентрированный PNG-разворот дневника поверх стола и холстины */
+.act-diary-spread-layer {
+  transform-origin: 48.85% 52.75%;
+  transform: translate3d(1.15%, -6%, 0) scale(1.22);
+}
+
+/* Прозрачный SVG-слой поверх PNG-разворота для форзаца, декоративных штрихов, уголка и телеграммы */
+.act-diary-overlay-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
 .act-diary-endpaper-text {
   width: 100%;
   height: 100%;
@@ -2073,8 +2091,8 @@
   text-align: center;
   padding: 6px 10px;
   font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
-  font-size: 21px;
-  line-height: 1.55;
+  font-size: 20px;
+  line-height: 1.5;
   color: #362518;
   text-shadow: 0 1px 0 rgba(255, 245, 224, 0.45);
 }
@@ -2104,34 +2122,34 @@
   pointer-events: none;
 }
 
-/* Две текстовые колонки, строго выровненные по координатам левой и правой страниц SVG-дневника */
+/* Две текстовые колонки, строго выровненные по кремовым страницам увеличенного PNG-дневника */
 .act-diary-reader__spread {
   position: absolute;
-  top: 64px;
-  left: 198px;
-  width: 884px;
-  height: 544px;
+  top: 38px;
+  left: 242px;
+  width: 796px;
+  height: 562px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 16px;
+  column-gap: 54px;
   pointer-events: auto;
   animation: gameStepFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .act-diary-reader__page-slot {
   height: 100%;
-  padding: 24px 28px 22px;
+  padding: 18px 20px 18px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(77, 56, 36, 0.42) transparent;
 }
 
 .act-diary-reader__page-slot--left {
-  padding-right: 34px;
+  padding-right: 18px;
 }
 
 .act-diary-reader__page-slot--right {
-  padding-left: 34px;
+  padding-left: 18px;
 }
 
 .act-diary-page {
@@ -2141,15 +2159,15 @@
 
 .act-diary-page--handwritten {
   font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
-  font-size: 15.2px;
-  line-height: 1.46;
+  font-size: 14.4px;
+  line-height: 1.44;
 }
 
 .act-diary-page--printed {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 16.5px;
+  font-size: 15.8px;
   font-weight: 500;
-  line-height: 1.42;
+  line-height: 1.4;
 }
 
 .act-diary-page--shaky {
@@ -2158,11 +2176,11 @@
 }
 
 .act-diary-page__date {
-  margin: 0 0 11px;
-  padding-bottom: 5px;
+  margin: 0 0 10px;
+  padding-bottom: 4px;
   border-bottom: 1px solid rgba(90, 64, 40, 0.34);
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.03em;
@@ -2170,8 +2188,8 @@
 }
 
 .act-diary-page__paragraph {
-  margin: 0 0 10px;
-  text-indent: 16px;
+  margin: 0 0 9px;
+  text-indent: 14px;
 }
 
 .act-diary-page__paragraph:last-child {
@@ -2180,7 +2198,7 @@
 
 .act-diary-page__interrupted {
   margin: 8px 0 0;
-  text-indent: 16px;
+  text-indent: 14px;
   font-style: italic;
   font-weight: 600;
   color: #26160d;
@@ -2188,7 +2206,7 @@
 
 .act-diary-inkblot {
   margin-top: 2px;
-  width: 280px;
+  width: 260px;
   max-width: 100%;
 }
 
@@ -2198,12 +2216,12 @@
   height: auto;
 }
 
-/* Нижняя панель навигации по разворотам дневника (ниже обложки книги, без перекрытия текста) */
+/* Нижняя панель навигации по разворотам дневника (ровно по ширине увеличенной обложки, без перекрытия текста) */
 .act-diary-reader__controls {
   position: absolute;
-  left: 166px;
-  width: 948px;
-  bottom: 18px;
+  left: 185px;
+  width: 910px;
+  bottom: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;

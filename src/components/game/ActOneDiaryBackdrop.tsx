@@ -1,15 +1,18 @@
 /**
- * Процедурный 16:9 фон раскрытого дневника в лапах Лин Вэя для Сцен 9.2 и 9.3 Акта I
- * (до подключения финального PNG-фона «Раскрытый дневник в лапах» + оверлеев стола гостиной
- * и испорченного бланка телеграммы).
- * Поддерживает пять визуальных состояний:
- * - 'endpaper': открыт форзац с владельческой надписью Лин Сюаня на левой странице;
- * - 'preview': форзац перевёрнут, видны убористые выцветшие строчки под диалоговым окном;
- * - 'reading': чистые пожелтевшие страницы под интерактивным слоем читалки ActOneDiaryReader;
+ * Многослойный 16:9 фон раскрытого дневника для Сцен 9.2 и 9.3 Акта I.
+ * Собирает сцену на тех же готовых PNG-слоях стола, развёрнутой холстины, сдвинутых к углам
+ * ноутбука и кружки какао, а поверх выводит увеличенный PNG-разворот дневника,
+ * чтобы все 4 разворота текста свободно помещались на кремовых страницах.
+ * Поддерживает пять визуальных состояний поверх реального PNG-разворота:
+ * - 'endpaper': форзац с владельческой надписью Лин Сюаня на левой странице;
+ * - 'preview': убористые выцветшие строчки под диалоговым окном при перелистывании;
+ * - 'reading': чистые страницы PNG-дневника под интерактивным слоем читалки ActOneDiaryReader;
  * - 'closing': последний разворот с бурой кляксой и (на финальном шаге) торчащим из корешка уголком бумаги;
  * - 'telegram': поверх раскрытого дневника наложен оверлей смятого испорченного бланка телеграммы (Сцена 9.3).
  */
 import { DIARY_ENDPAPER_INSCRIPTION } from '../../data/actOneDiaryContent';
+import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
+import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 
 /** Режим отрисовки раскрытого дневника на фоновом слое */
 export type ActOneDiaryBackdropMode = 'endpaper' | 'preview' | 'reading' | 'closing' | 'telegram';
@@ -25,10 +28,10 @@ export interface ActOneDiaryBackdropProps {
 }
 
 /**
- * Рендерит вид сверху вниз на деревянный стол гостиной с краем ноутбука и кружкой какао,
- * лапы Лин Вэя и раскрытый потёртый дневник XIX века (а также оверлей телеграммы в Сцене 9.3).
+ * Рендерит вид сверху вниз на деревянный стол с развёрнутой холстиной, сдвинутыми ноутбуком и кружкой,
+ * увеличенный PNG-разворот дневника XIX века и динамические слои (форзац, клякса, уголок и телеграмма).
  * @param props Режим разворота и флаги отображения/подсветки застрявшего уголка телеграммы.
- * @returns JSX-разметка фонового 16:9 слоя для Сцен 9.2 и 9.3.
+ * @returns JSX-разметка многослойного 16:9 фона для Сцен 9.2 и 9.3.
  */
 export function ActOneDiaryBackdrop({
   mode,
@@ -37,182 +40,113 @@ export function ActOneDiaryBackdrop({
 }: ActOneDiaryBackdropProps) {
   const ariaLabel =
     mode === 'telegram'
-      ? 'Раскрытый дневник в лапах Лин Вэя с разложенным поверх испорченным бланком телеграммы'
+      ? 'Раскрытый дневник на столе с разложенным поверх испорченным бланком телеграммы'
       : mode === 'endpaper'
-        ? 'Раскрытый дневник в лапах Лин Вэя: форзац с именем владельца Лин Сюань'
-        : 'Раскрытый потёртый дневник XIX века на столе в лапах Лин Вэя';
+        ? 'Раскрытый дневник на столе: форзац с именем владельца Лин Сюань'
+        : 'Раскрытый потёртый дневник XIX века на столе';
+
+  const hasDynamicSvgOverlay = mode !== 'reading' || showPeekingCorner;
 
   return (
-    <div className="act-stage-backdrop act-diary-backdrop" aria-label={ariaLabel}>
-      <svg
-        className="act-stage-backdrop__svg"
-        viewBox="0 0 1280 720"
-        preserveAspectRatio="xMidYMid slice"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        <defs>
-          {/* Тёплая деревянная столешница гостиной */}
-          <linearGradient id="diary-wood-base" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1b1410" />
-            <stop offset="50%" stopColor="#2a2019" />
-            <stop offset="100%" stopColor="#140f0c" />
-          </linearGradient>
+    <div className="act-stage-backdrop act-desk-backdrop act-diary-backdrop" aria-label={ariaLabel}>
+      {/* 1. Базовый 16:9 фон деревянного стола */}
+      <img
+        src={getPreloadedAssetUrl(ACT_ONE_DESK_BG)}
+        alt="Поверхность деревянного стола сверху вниз"
+        className="act-desk-layer act-desk-layer--base"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
 
-          {/* Мягкий тёплый свет с кухни / настольной лампы */}
-          <radialGradient id="diary-lamp-glow" cx="56%" cy="34%" r="62%">
-            <stop offset="0%" stopColor="#f3cc7e" stopOpacity="0.28" />
-            <stop offset="48%" stopColor="#b9833d" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#080605" stopOpacity="0.58" />
-          </radialGradient>
+      {/* 2. Развёрнутая льняная холстина под дневником */}
+      <img
+        src={getPreloadedAssetUrl(ACT_ONE_DESK_LAYERS.cloth)}
+        alt="Развёрнутая ветхая льняная холстина на столе"
+        className="act-desk-layer"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
 
-          {/* Холодный синеватый отсвет открытого ноутбука в левом верхнем углу */}
-          <radialGradient id="diary-laptop-glow" cx="8%" cy="12%" r="28%">
-            <stop offset="0%" stopColor="#4ec4d8" stopOpacity="0.24" />
-            <stop offset="62%" stopColor="#1c4954" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#080b0e" stopOpacity="0" />
-          </radialGradient>
+      {/* 3. Ноутбук в левом верхнем углу — сдвинут точно так же, как при развёрнутом свёртке */}
+      <img
+        src={getPreloadedAssetUrl(ACT_ONE_DESK_LAYERS.laptop)}
+        alt="Отодвинутый к краю стола ноутбук"
+        className="act-desk-layer act-desk-layer--laptop-shifted"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
 
-          {/* Потёртый кожаный переплёт дневника XIX века */}
-          <linearGradient id="diary-cover-leather" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#583325" />
-            <stop offset="52%" stopColor="#3c2016" />
-            <stop offset="100%" stopColor="#24120c" />
-          </linearGradient>
+      {/* 4. Кружка с какао в правом верхнем углу — сдвинута точно так же, как при развёрнутом свёртке */}
+      <img
+        src={getPreloadedAssetUrl(ACT_ONE_DESK_LAYERS.mug)}
+        alt="Отодвинутая к краю стола кружка с какао"
+        className="act-desk-layer act-desk-layer--mug-shifted"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
 
-          {/* Пожелтевшая от времени бумага левой и правой страниц */}
-          <linearGradient id="diary-page-left" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#d8c39b" />
-            <stop offset="78%" stopColor="#e5d4b2" />
-            <stop offset="95%" stopColor="#bfa67e" />
-            <stop offset="100%" stopColor="#856e4d" />
-          </linearGradient>
-          <linearGradient id="diary-page-right" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#836c4b" />
-            <stop offset="6%" stopColor="#c4ac83" />
-            <stop offset="26%" stopColor="#e7d6b4" />
-            <stop offset="100%" stopColor="#d2bc93" />
-          </linearGradient>
+      {/* 5. Увеличенный PNG-разворот дневника XIX века */}
+      <img
+        src={getPreloadedAssetUrl(ACT_ONE_DESK_LAYERS.diaryOpen)}
+        alt="Раскрытый разворот старого кожаного дневника с пожелтевшими страницами"
+        className="act-desk-layer act-diary-spread-layer"
+        data-diary-part="open-spread"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
 
-          {/* Смятый потемневший телеграфный бланк XIX века */}
-          <linearGradient id="diary-telegram-paper" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#d7c59d" />
-            <stop offset="46%" stopColor="#cbb58a" />
-            <stop offset="100%" stopColor="#a89066" />
-          </linearGradient>
+      {/* 6. Прозрачный SVG-слой поверх PNG-страниц для форзаца, декоративных строк, уголка и телеграммы */}
+      {hasDynamicSvgOverlay && (
+        <svg
+          className="act-diary-overlay-svg"
+          viewBox="0 0 1280 720"
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            {/* Смятый потемневший телеграфный бланк XIX века */}
+            <linearGradient id="diary-telegram-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#d7c59d" />
+              <stop offset="46%" stopColor="#cbb58a" />
+              <stop offset="100%" stopColor="#a89066" />
+            </linearGradient>
 
-          {/* Сырое чернильное размытие на нижней части бланка телеграммы */}
-          <radialGradient id="diary-telegram-stain" cx="48%" cy="56%" r="54%">
-            <stop offset="0%" stopColor="#1b1411" stopOpacity="0.9" />
-            <stop offset="42%" stopColor="#2b211a" stopOpacity="0.82" />
-            <stop offset="74%" stopColor="#4c3c2e" stopOpacity="0.54" />
-            <stop offset="100%" stopColor="#776148" stopOpacity="0" />
-          </radialGradient>
+            {/* Сырое чернильное размытие на нижней части бланка телеграммы */}
+            <radialGradient id="diary-telegram-stain" cx="48%" cy="56%" r="54%">
+              <stop offset="0%" stopColor="#1b1411" stopOpacity="0.9" />
+              <stop offset="42%" stopColor="#2b211a" stopOpacity="0.82" />
+              <stop offset="74%" stopColor="#4c3c2e" stopOpacity="0.54" />
+              <stop offset="100%" stopColor="#776148" stopOpacity="0" />
+            </radialGradient>
 
-          {/* Мех лап Лин Вэя */}
-          <linearGradient id="diary-paw-left" x1="0%" y1="0%" x2="100%" y2="80%">
-            <stop offset="0%" stopColor="#836b5d" />
-            <stop offset="52%" stopColor="#bda490" />
-            <stop offset="100%" stopColor="#ded0be" />
-          </linearGradient>
-          <linearGradient id="diary-paw-right" x1="100%" y1="0%" x2="0%" y2="80%">
-            <stop offset="0%" stopColor="#947866" />
-            <stop offset="50%" stopColor="#ccb39c" />
-            <stop offset="100%" stopColor="#e8dac8" />
-          </linearGradient>
+            {/* Мягкое янтарное свечение для интерактивного уголка телеграммы */}
+            <filter id="diary-corner-glow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="7" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
 
-          {/* Мягкое янтарное свечение для интерактивного уголка телеграммы */}
-          <filter id="diary-corner-glow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="7" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-
-          <filter id="diary-book-shadow" x="-10%" y="-10%" width="120%" height="125%">
-            <feDropShadow dx="0" dy="18" stdDeviation="16" floodColor="#050404" floodOpacity="0.72" />
-          </filter>
-          <filter id="diary-soft-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="3.4" />
-          </filter>
-        </defs>
-
-        {/* ===================== БАЗОВЫЙ ФОН СТОЛА ГОСТИНОЙ ===================== */}
-        <rect width="1280" height="720" fill="url(#diary-wood-base)" />
-        <g stroke="#120d0a" strokeOpacity="0.62" strokeWidth="2">
-          <line x1="0" y1="126" x2="1280" y2="126" />
-          <line x1="0" y1="268" x2="1280" y2="268" />
-          <line x1="0" y1="414" x2="1280" y2="414" />
-          <line x1="0" y1="564" x2="1280" y2="564" />
-        </g>
-
-        {/* Оверлей стола гостиной: край открытого ноутбука слева сверху */}
-        <g transform="rotate(-14 96 62)" opacity="0.88">
-          <rect x="-42" y="-36" width="232" height="144" rx="10" fill="#182026" stroke="#31414a" strokeWidth="2" />
-          <rect x="-24" y="-18" width="196" height="106" rx="4" fill="#10252d" />
-          <line x1="-8" y1="14" x2="132" y2="14" stroke="#4ec4d8" strokeOpacity="0.34" strokeWidth="3" />
-          <line x1="-8" y1="34" x2="108" y2="34" stroke="#4ec4d8" strokeOpacity="0.22" strokeWidth="2.5" />
-          <line x1="-8" y1="54" x2="146" y2="54" stroke="#4ec4d8" strokeOpacity="0.2" strokeWidth="2.5" />
-        </g>
-
-        {/* Оверлей стола гостиной: кружка с остывшим какао справа сверху */}
-        <g transform="translate(1168 118)" opacity="0.92">
-          <ellipse cx="6" cy="10" rx="58" ry="58" fill="#090706" opacity="0.48" />
-          <path d="M44 -14 C72 -16 74 16 44 14" fill="none" stroke="#9d8d78" strokeWidth="11" strokeLinecap="round" />
-          <circle cx="0" cy="0" r="52" fill="#b4a38c" stroke="#7d6e5b" strokeWidth="3" />
-          <circle cx="0" cy="0" r="41" fill="#3a2319" />
-          <ellipse cx="-10" cy="-10" rx="16" ry="9" fill="#5e3d2c" opacity="0.52" transform="rotate(-24 -10 -10)" />
-        </g>
-
-        <rect width="1280" height="720" fill="url(#diary-lamp-glow)" />
-        <rect width="1280" height="720" fill="url(#diary-laptop-glow)" />
-
-        {/* ===================== РАСКРЫТЫЙ ДНЕВНИК XIX ВЕКА ===================== */}
-        <g filter="url(#diary-book-shadow)">
-          {/* Обложка из потёртой кожи с оббитыми углами */}
-          <rect
-            x="166"
-            y="42"
-            width="948"
-            height="588"
-            rx="12"
-            fill="url(#diary-cover-leather)"
-            stroke="#6a4332"
-            strokeOpacity="0.52"
-            strokeWidth="2.5"
-          />
-          {/* Стопка пожелтевших страниц под верхним разворотом */}
-          <rect x="184" y="54" width="912" height="564" rx="6" fill="#9f8965" />
-          <rect x="190" y="58" width="900" height="556" rx="5" fill="#b59d76" />
-
-          {/* Левая страница */}
-          <path
-            d="M196 62 L636 62 C638 62 640 66 640 72 L640 604 C640 608 638 610 634 610 L196 610 Z"
-            fill="url(#diary-page-left)"
-          />
-          {/* Правая страница */}
-          <path
-            d="M640 72 C640 66 642 62 644 62 L1084 62 L1084 610 L646 610 C642 610 640 608 640 604 Z"
-            fill="url(#diary-page-right)"
-          />
-
-          {/* Лёгкие пятна сырости и старины по углам бумаги */}
-          <ellipse cx="236" cy="108" rx="66" ry="44" fill="#8b6f47" opacity="0.16" filter="url(#diary-soft-blur)" />
-          <ellipse cx="1032" cy="560" rx="74" ry="52" fill="#7c603c" opacity="0.2" filter="url(#diary-soft-blur)" />
-          <ellipse cx="640" cy="596" rx="110" ry="34" fill="#6f5536" opacity="0.16" filter="url(#diary-soft-blur)" />
-
-          {/* Сгиб корешка по центру */}
-          <line x1="640" y1="62" x2="640" y2="610" stroke="#4d3b27" strokeOpacity="0.6" strokeWidth="2.5" />
+            <filter id="diary-soft-blur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3.4" />
+            </filter>
+          </defs>
 
           {/* Содержимое страниц в режиме форзаца (scene-9-2-01..03) */}
           {mode === 'endpaper' && (
             <g>
               {/* Изящная старинная рамка форзаца на левой странице */}
               <rect
-                x="236"
-                y="112"
-                width="354"
+                x="266"
+                y="96"
+                width="320"
                 height="282"
                 rx="4"
                 fill="none"
@@ -221,9 +155,9 @@ export function ActOneDiaryBackdrop({
                 strokeWidth="1.5"
               />
               <rect
-                x="244"
-                y="120"
-                width="338"
+                x="274"
+                y="104"
+                width="304"
                 height="266"
                 rx="2"
                 fill="none"
@@ -233,56 +167,54 @@ export function ActOneDiaryBackdrop({
               />
               {/* Тонкая астрономическая звёздочка-виньетка сверху */}
               <g stroke="#5b432b" strokeOpacity="0.48" strokeWidth="1.2">
-                <line x1="413" y1="142" x2="413" y2="166" />
-                <line x1="401" y1="154" x2="425" y2="154" />
-                <line x1="405" y1="146" x2="421" y2="162" />
-                <line x1="421" y1="146" x2="405" y2="162" />
+                <line x1="426" y1="126" x2="426" y2="150" />
+                <line x1="414" y1="138" x2="438" y2="138" />
+                <line x1="418" y1="130" x2="434" y2="146" />
+                <line x1="434" y1="130" x2="418" y2="146" />
               </g>
-              <foreignObject x="256" y="182" width="314" height="190">
+              <foreignObject x="284" y="164" width="284" height="194">
                 <div className="act-diary-endpaper-text">{DIARY_ENDPAPER_INSCRIPTION}</div>
               </foreignObject>
 
               {/* На правой странице — чистый обветшалый титульный лист с едва заметной разметкой */}
               <circle
-                cx="862"
-                cy="252"
-                r="76"
+                cx="854"
+                cy="244"
+                r="74"
                 fill="none"
                 stroke="#6e5638"
-                strokeOpacity="0.16"
+                strokeOpacity="0.18"
                 strokeWidth="1.2"
                 strokeDasharray="4 5"
               />
               <circle
-                cx="862"
-                cy="252"
-                r="42"
+                cx="854"
+                cy="244"
+                r="40"
                 fill="none"
                 stroke="#6e5638"
-                strokeOpacity="0.14"
+                strokeOpacity="0.16"
                 strokeWidth="1"
               />
-              <line x1="772" y1="252" x2="952" y2="252" stroke="#6e5638" strokeOpacity="0.14" strokeWidth="1" />
-              <line x1="862" y1="162" x2="862" y2="342" stroke="#6e5638" strokeOpacity="0.14" strokeWidth="1" />
+              <line x1="766" y1="244" x2="942" y2="244" stroke="#6e5638" strokeOpacity="0.16" strokeWidth="1" />
+              <line x1="854" y1="156" x2="854" y2="332" stroke="#6e5638" strokeOpacity="0.16" strokeWidth="1" />
             </g>
           )}
 
           {/* Декоративная вязь убористых строк при перелистывании форзаца (scene-9-2-04..05) */}
           {mode === 'preview' && (
-            <g stroke="#4a3827" strokeOpacity="0.42" strokeWidth="2.1" fill="none" strokeLinecap="round">
-              {/* Левая страница: заголовок даты и частые росчерки */}
-              <path d="M242 114 Q306 106 382 114" strokeWidth="2.8" strokeOpacity="0.54" />
+            <g stroke="#4a3827" strokeOpacity="0.4" strokeWidth="2" fill="none" strokeLinecap="round">
+              <path d="M276 98 Q336 90 408 98" strokeWidth="2.6" strokeOpacity="0.52" />
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((idx) => (
                 <path
                   key={`prev-l-${idx}`}
-                  d={`M236 ${146 + idx * 28} Q330 ${138 + idx * 28} 432 ${147 + idx * 28} T594 ${144 + idx * 28}`}
+                  d={`M272 ${130 + idx * 28} Q354 ${122 + idx * 28} 444 ${131 + idx * 28} T584 ${128 + idx * 28}`}
                 />
               ))}
-              {/* Правая страница: частые убористые строчки и мини-эскиз угла на полях */}
               {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((idx) => (
                 <path
                   key={`prev-r-${idx}`}
-                  d={`M682 ${126 + idx * 28} Q782 ${134 + idx * 28} 892 ${124 + idx * 28} T1042 ${129 + idx * 28}`}
+                  d={`M696 ${112 + idx * 28} Q782 ${120 + idx * 28} 878 ${110 + idx * 28} T1008 ${115 + idx * 28}`}
                 />
               ))}
             </g>
@@ -291,30 +223,29 @@ export function ActOneDiaryBackdrop({
           {/* Последний разворот с бурой кляксой и обрывком записи (scene-9-2-06..10 и scene-9-2-extract) */}
           {mode === 'closing' && (
             <g>
-              {/* Выцветшие строчки 24 ноября на левой странице */}
               <g stroke="#4a3827" strokeOpacity="0.38" strokeWidth="2" fill="none" strokeLinecap="round">
-                <path d="M242 112 Q314 104 396 112" strokeWidth="2.8" strokeOpacity="0.52" />
+                <path d="M276 96 Q344 88 420 96" strokeWidth="2.6" strokeOpacity="0.52" />
                 {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
                   <path
                     key={`close-l-${idx}`}
-                    d={`M236 ${146 + idx * 26} Q334 ${139 + idx * 26} 434 ${148 + idx * 26} T594 ${145 + idx * 26}`}
+                    d={`M272 ${130 + idx * 26} Q358 ${123 + idx * 26} 446 ${132 + idx * 26} T584 ${129 + idx * 26}`}
                   />
                 ))}
               </g>
               {/* Жирная буро-чёрная клякса под оборванной строкой слева */}
               <g filter="url(#diary-soft-blur)" opacity="0.88">
-                <ellipse cx="424" cy="396" rx="92" ry="30" transform="rotate(-7 424 396)" fill="#241812" />
-                <ellipse cx="468" cy="410" rx="52" ry="20" transform="rotate(8 468 410)" fill="#312017" />
-                <circle cx="332" cy="404" r="16" fill="#2b1c14" />
-                <circle cx="526" cy="382" r="10" fill="#2b1c14" />
+                <ellipse cx="430" cy="382" rx="88" ry="28" transform="rotate(-7 430 382)" fill="#241812" />
+                <ellipse cx="472" cy="396" rx="48" ry="18" transform="rotate(8 472 396)" fill="#312017" />
+                <circle cx="342" cy="390" r="15" fill="#2b1c14" />
+                <circle cx="528" cy="368" r="9" fill="#2b1c14" />
               </g>
               {/* Короткая угловатая прощальная запись 25 ноября на правой странице */}
-              <g stroke="#39281d" strokeOpacity="0.54" strokeWidth="2.3" fill="none" strokeLinecap="round">
-                <path d="M692 124 L832 121" strokeWidth="2.8" />
-                <path d="M692 164 L768 162" strokeWidth="2.6" />
-                <path d="M692 204 L1018 201" />
-                <path d="M692 232 L1002 235" />
-                <path d="M692 260 L962 258" />
+              <g stroke="#39281d" strokeOpacity="0.54" strokeWidth="2.2" fill="none" strokeLinecap="round">
+                <path d="M704 112 L836 109" strokeWidth="2.6" />
+                <path d="M704 152 L776 150" strokeWidth="2.4" />
+                <path d="M704 192 L994 189" />
+                <path d="M704 220 L982 223" />
+                <path d="M704 248 L948 246" />
               </g>
             </g>
           )}
@@ -427,45 +358,8 @@ export function ActOneDiaryBackdrop({
               </g>
             </g>
           )}
-        </g>
-
-        {/* ===================== ЛАПЫ ЛИН ВЭЯ ПО КРАЯМ ДНЕВНИКА ===================== */}
-        {/* Левая лапа, придерживающая нижний левый край раскрытого дневника */}
-        <g opacity="0.94">
-          <path
-            d="M46 650 L152 468 C172 444 206 436 222 454 C236 470 226 512 204 548 L138 692 Z"
-            fill="url(#diary-paw-left)"
-            stroke="#2a1f19"
-            strokeOpacity="0.55"
-            strokeWidth="2"
-          />
-          <path
-            d="M178 468 C198 450 224 456 226 476 C228 494 212 518 194 522 C176 526 164 504 178 468 Z"
-            fill="#e5d7c6"
-            stroke="#5a473b"
-            strokeOpacity="0.38"
-            strokeWidth="1.5"
-          />
-        </g>
-
-        {/* Правая лапа, придерживающая правый край раскрытого дневника */}
-        <g opacity="0.94">
-          <path
-            d="M1234 646 L1128 464 C1108 440 1074 432 1058 450 C1044 466 1054 508 1076 544 L1142 688 Z"
-            fill="url(#diary-paw-right)"
-            stroke="#2a1f19"
-            strokeOpacity="0.55"
-            strokeWidth="2"
-          />
-          <path
-            d="M1102 464 C1082 446 1056 452 1054 472 C1052 490 1068 514 1086 518 C1104 522 1116 500 1102 464 Z"
-            fill="#ede1d0"
-            stroke="#5a473b"
-            strokeOpacity="0.38"
-            strokeWidth="1.5"
-          />
-        </g>
-      </svg>
+        </svg>
+      )}
     </div>
   );
 }
