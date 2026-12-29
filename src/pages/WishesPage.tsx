@@ -1,10 +1,10 @@
 /**
- * Отдельная страница поздравлений по маршруту /wishes (подключена после постскриптума Акта IV).
+ * Отдельная страница поздравлений по маршруту /wishes.
  * Объединяет:
- * - компактную верхнюю панель с возвратом к постскриптуму, управлением звуком и кнопкой
+ * - компактную верхнюю панель с возвратом на главную, управлением звуком и кнопкой
  *   включения/отключения медленного автоскролла;
  * - плотную бесшовную плитку поздравлений (WishesMasonryGrid) с 1px обводкой без скруглений;
- * - зацикленную вторую часть музыкальной темы (wishes-theme.mp3, с 1:34 до конца);
+ * - зацикленную вторую часть музыкальной темы (wishes-theme.mp3);
  * - полноэкранный лайтбокс для просмотра сжатых иллюстраций.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -51,7 +51,7 @@ export function WishesPage() {
   const [lightboxImage, setLightboxImage] = useState<ActiveLightboxImage | null>(null);
   const manualPauseUntilRef = useRef<number>(0);
 
-  // Используем уже предзагруженный Blob URL (например, из постскриптума Акта IV) или догружаем в Blob на входе
+  // Используем уже предзагруженный Blob URL или догружаем аудио в Blob на входе
   const [audioSrc, setAudioSrc] = useState<string | null>(() => getCachedWishesAudioUrl());
   const { isMuted, autoplayBlocked, startFromGesture, toggleMute } = useLoopingAudio({
     src: audioSrc,
@@ -187,9 +187,9 @@ export function WishesPage() {
       {/* Компактная верхняя панель навигации и управления автоскроллом и музыкой */}
       <header className="wishes-topbar">
         <div className="wishes-topbar__inner">
-          <Link to="/act-4?scene=postscript" className="wishes-topbar__back">
+          <Link to="/" className="wishes-topbar__back">
             <span aria-hidden="true">←</span>
-            <span>Постскриптум</span>
+            <span>На главную</span>
           </Link>
 
           <h1 className="wishes-topbar__title">ПОЗДРАВЛЕНИЯ</h1>
