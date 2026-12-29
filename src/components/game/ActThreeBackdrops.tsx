@@ -161,9 +161,13 @@ function DiaryHoldBackdrop({ holdReadProgress = 0 }: { holdReadProgress?: number
         draggable={false}
       />
 
-      {/* 3. Настоящий случайный разворот дневника Лин Сюаня поверх PNG-страниц */}
+      {/* 3. Настоящий случайный разворот дневника Лин Сюаня поверх PNG-страниц (под общим размытием фокусировки) */}
       {randomSpread && (
-        <div className="act-diary-preview-spread" aria-hidden="true">
+        <div
+          className="act-diary-preview-spread"
+          style={{ filter: `blur(${(blurStrength * 5).toFixed(2)}px)` }}
+          aria-hidden="true"
+        >
           <div className="act-diary-reader__page-slot act-diary-reader__page-slot--left">
             <HoldDiarySpreadPage page={randomSpread.leftPage} keyPrefix="hold-left" />
           </div>
