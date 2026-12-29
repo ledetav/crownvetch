@@ -1388,7 +1388,7 @@ export const ACT_ONE_STEPS: Record<ActOneStepId, ActOneStep> = {
     mode: 'visual_novel',
     text: 'Хотел было Лин Вэй уже захлопнуть ветхий переплёт, да взгляд вдруг зацепился за глубокий сгиб у корешка. Меж последних страниц предательски топорщился смятый, потемневший по краям уголок чужой, более тонкой бумаги.',
     sprites: [],
-    nextStepId: 'scene-9-2-extract',
+    nextStepId: 'scene-9-3-01',
   },
   'scene-9-2-extract': {
     id: 'scene-9-2-extract',

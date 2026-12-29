@@ -3438,15 +3438,32 @@
 }
 
 /* ==========================================================================
-   Сцена 5 Акта II: ослепительно-белая вспышка при переходе к Акту III
+   Сцена 5 Акта II: ослепительно-белая вспышка с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ»
    ========================================================================== */
 .act2-whiteout-overlay {
   position: absolute;
   inset: 0;
   z-index: 85;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: auto;
   background: radial-gradient(circle at 38% 48%, #ffffff 0%, #f7faff 52%, #ffffff 100%);
   animation: act2WhiteoutBloom 1.15s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+}
+
+.act2-whiteout-overlay__label {
+  margin: 0;
+  padding: 0 32px;
+  text-align: center;
+  font-family: var(--font-serif-display, 'Playfair Display', Georgia, serif);
+  font-size: clamp(28px, 3.6vw, 46px);
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #141c22;
+  opacity: 0;
+  animation: act2WhiteoutLabelIn 1.1s ease 0.85s forwards;
 }
 
 @keyframes act2WhiteoutBloom {
@@ -3465,6 +3482,17 @@
   100% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes act2WhiteoutLabelIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -4164,11 +4192,16 @@
   .act-deduction-cloud--tutorial-target::after,
   .act-laptop-studio-detail,
   .act2-whiteout-overlay,
+  .act2-whiteout-overlay__label,
   .act3-glitch-overlay,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
     animation: none;
+  }
+
+  .act2-whiteout-overlay__label {
+    opacity: 1;
   }
 
   .game-choice-btn,

@@ -38,7 +38,6 @@ import { ActOneLaptopBackdrop } from '../components/game/ActOneLaptopBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameHoldAction } from '../components/game/GameHoldAction';
 import { GameStage } from '../components/game/GameStage';
-import { GameWatchWidget } from '../components/game/GameWatchWidget';
 import {
   DEDUCTION_COMPREHENSION_STEPS,
   DEDUCTION_INITIAL_NODE_IDS,
@@ -58,7 +57,6 @@ import {
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_PICKUP_TEXTS,
   ACT_ONE_STEPS,
-  ACT_THREE_TIME_PRESETS,
   isAtticBundleShownStep,
   isAtticSceneStep,
   isDeskSceneStep,
@@ -69,17 +67,14 @@ import {
   isPuddleWipedStep,
   resolveInitialActOneStep,
   type ActOneStepId,
-  type ActThreeTimePreset,
 } from '../data/actOneScript';
 import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
 import { loadGameProgress, saveActOneProgress } from '../services/gameProgressStore';
 import type {
-  GameEpochMode,
   GameHotspot,
   GameLogEntry,
   GameOverlayLayer,
   GameSceneAction,
-  GameWatchState,
 } from '../types/game';
 import '../styles/gameStage.css';
 
@@ -108,9 +103,6 @@ export function ActOnePage() {
 
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActOneStepId>(initialStepId);
-  const [watchOverride, setWatchOverride] = useState<ActThreeTimePreset | null>(null);
-  const [epoch, setEpoch] = useState<GameEpochMode>('2026');
-  const [sandboxOpen, setSandboxOpen] = useState(false);
   const [checkedMarmot, setCheckedMarmot] = useState(() => restoredActOne?.checkedMarmot ?? false);
   const [pickedBucket, setPickedBucket] = useState(() => restoredActOne?.pickedBucket ?? false);
   const [pickedFlashlight, setPickedFlashlight] = useState(
@@ -230,25 +222,6 @@ export function ActOnePage() {
   const isLaptop = isLaptopSceneStep(stepId);
   const isPuddleWiped = isPuddleWipedStep(stepId) || puddleWiping;
   const isPickupPhase = stepId === 'scene-4-pickup';
-  const isScene3Sequence =
-    stepId.startsWith('scene-3-') &&
-    stepId !== 'scene-3-actions' &&
-    !stepId.startsWith('scene-3-1-');
-  const isScene31Sequence = stepId.startsWith('scene-3-1-');
-  const isScene4Dialogue =
-    stepId.startsWith('scene-4-') &&
-    stepId !== 'scene-4-pickup' &&
-    stepId !== 'scene-4-pickup-dialogue';
-  const isScene61Dialogue = stepId.startsWith('scene-6-1-') && stepId !== 'scene-6-1-move-chest';
-  const isScene62Dialogue = stepId.startsWith('scene-6-2-') && stepId !== 'scene-6-2-take-bundle';
-  const isScene63Dialogue = stepId.startsWith('scene-6-3-') && stepId !== 'scene-6-3-place-bucket';
-  const isScene7Dialogue = stepId.startsWith('scene-7-') && stepId !== 'scene-7-unwrap';
-  const isScene8Dialogue = stepId.startsWith('scene-8-') && stepId !== 'scene-8-hub';
-  const isScene91Sequence = stepId.startsWith('scene-9-1-');
-  const isScene92Sequence = stepId.startsWith('scene-9-2-') && stepId !== 'scene-9-2-read';
-  const isScene93Sequence = stepId.startsWith('scene-9-3-');
-  const isScene10Dialogue = stepId.startsWith('scene-10-') && stepId !== 'scene-10-deduction';
-  const isScene11Sequence = stepId.startsWith('scene-11-');
   const isDeductionStep = stepId === 'scene-10-deduction';
   const activeDeductionDialogue = isDeductionStep ? deductionDialogueQueue[0] ?? null : null;
 
@@ -264,18 +237,17 @@ export function ActOnePage() {
     stepId === 'scene-9-3-06' ||
     (stepId === 'scene-7-unwrap' && unwrapTransitionDone);
 
+  // Телеграмма в Сцене 9.3 пока подаётся только текстом поверх открытого дневника без кнопки и SVG-бланка
   const diaryBackdropMode: ActOneDiaryBackdropMode =
-    stepId.startsWith('scene-9-3-')
-      ? 'telegram'
-      : stepId === 'scene-9-2-read'
-        ? 'reading'
-        : stepId === 'scene-9-2-01' || stepId === 'scene-9-2-02' || stepId === 'scene-9-2-03'
-          ? 'endpaper'
-          : stepId === 'scene-9-2-04' || stepId === 'scene-9-2-05'
-            ? 'preview'
-            : 'closing';
-  const showDiaryPeekingCorner = stepId === 'scene-9-2-10' || stepId === 'scene-9-2-extract';
-  const highlightDiaryPeekingCorner = stepId === 'scene-9-2-extract';
+    stepId === 'scene-9-2-read'
+      ? 'reading'
+      : stepId === 'scene-9-2-01' || stepId === 'scene-9-2-02' || stepId === 'scene-9-2-03'
+        ? 'endpaper'
+        : stepId === 'scene-9-2-04' || stepId === 'scene-9-2-05'
+          ? 'preview'
+          : 'closing';
+  const showDiaryPeekingCorner = false;
+  const highlightDiaryPeekingCorner = false;
 
   // Производное состояние экрана ноутбука в Сцене 11: до «ФотоМига» экран пустой, далее выводятся отзывы
   const laptopActiveStudioId: LaptopStudioId | null =
@@ -295,9 +267,6 @@ export function ActOnePage() {
               stepId === 'scene-11-close'
             ? 'time-studio'
             : null;
-
-  // В Акте I плашка времени скрыта по умолчанию; в стенде можно включить превью HUD для Акта III
-  const activeTimeHud: GameWatchState | null = watchOverride ? watchOverride.state : null;
 
   /** Сбрасывает активный таймер отложенного автоперехода */
   const clearTransitionTimer = useCallback(() => {
@@ -372,26 +341,6 @@ export function ActOnePage() {
     },
     [appendLogEntry, clearTransitionTimer, resetDeductionState],
   );
-
-  /** Сбрасывает интерактивные флаги Акта I (сурок, ведро, фонарик, осмотр находок, дедукцию) при новом проходе */
-  const resetActFlags = useCallback(() => {
-    clearTransitionTimer();
-    setCheckedMarmot(false);
-    setPickedBucket(false);
-    setPickedFlashlight(false);
-    setPickupDialogueText('');
-    setChestMoveProgress(0);
-    setChestTransitionDone(false);
-    setBucketTransitionDone(false);
-    setUnwrapProgress(0);
-    setUnwrapTransitionDone(false);
-    setSeenPhoto(false);
-    setSeenDiary(false);
-    setLaptopClosing(false);
-    setPuddleWiping(false);
-    setActionPending(false);
-    resetDeductionState();
-  }, [clearTransitionTimer, resetDeductionState]);
 
   /**
    * Запускает плавную паузу после выполненного действия, чтобы игрок успел прочувствовать изменение на сцене,
@@ -493,14 +442,6 @@ export function ActOnePage() {
     setUnwrapProgress(1);
     scheduleStepAfterAction('scene-8-01', ACT_ONE_VISUAL_ACTION_PAUSE_MS);
   }, [scheduleStepAfterAction]);
-
-  /** Вытаскивает застрявший бланк телеграммы из корешка дневника в Сцене 9.2 и после паузы переходит к Сцене 9.3 */
-  const handleExtractTelegram = useCallback(() => {
-    if (actionPending) {
-      return;
-    }
-    scheduleStepAfterAction('scene-9-3-01', ACT_ONE_ACTION_PAUSE_MS);
-  }, [actionPending, scheduleStepAfterAction]);
 
   /**
    * Добавляет узел дедукции на экран, если он ещё не открыт.
@@ -670,14 +611,12 @@ export function ActOnePage() {
     }, ACT_ONE_VISUAL_ACTION_PAUSE_MS);
   }, [laptopClosing, actionPending, clearTransitionTimer, navigate]);
 
-  // Дублируем клик по приподнятой половице (6.2), уголку телеграммы (9.2) и закрытию ноутбука (11) клавишами E / Space
+  // Дублируем клик по приподнятой половице (6.2) и закрытию ноутбука (11) клавишами E / Space
   useEffect(() => {
     if (
       !actReady ||
       actionPending ||
-      (stepId !== 'scene-6-2-take-bundle' &&
-        stepId !== 'scene-9-2-extract' &&
-        stepId !== 'scene-11-close')
+      (stepId !== 'scene-6-2-take-bundle' && stepId !== 'scene-11-close')
     ) {
       return undefined;
     }
@@ -692,8 +631,6 @@ export function ActOnePage() {
       event.preventDefault();
       if (stepId === 'scene-6-2-take-bundle') {
         handleTakeBundle();
-      } else if (stepId === 'scene-9-2-extract') {
-        handleExtractTelegram();
       } else {
         handleCloseLaptop();
       }
@@ -703,7 +640,7 @@ export function ActOnePage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [actReady, actionPending, stepId, handleTakeBundle, handleExtractTelegram, handleCloseLaptop]);
+  }, [actReady, actionPending, stepId, handleTakeBundle, handleCloseLaptop]);
 
   // Текстовые блоки 1–3 на диване с ноутбуком: персонаж расположен справа, поэтому текст выносим на левую сторону
   const isCouchIntroStep =
@@ -844,27 +781,17 @@ export function ActOnePage() {
             },
           },
         ]
-      : stepId === 'scene-9-2-extract'
-          ? [
-              {
-                id: 'action-extract-telegram',
-                label: 'Вытащить',
-                x: 52,
-                y: 66,
-                onSelect: handleExtractTelegram,
-              },
-            ]
-          : stepId === 'scene-11-close' && !laptopClosing
-            ? [
-                {
-                  id: 'action-close-laptop',
-                  label: 'Закрыть ноутбук',
-                  x: 50,
-                  y: 84,
-                  onSelect: handleCloseLaptop,
-                },
-              ]
-            : [];
+      : stepId === 'scene-11-close' && !laptopClosing
+        ? [
+            {
+              id: 'action-close-laptop',
+              label: 'Закрыть ноутбук',
+              x: 50,
+              y: 84,
+              onSelect: handleCloseLaptop,
+            },
+          ]
+        : [];
 
   // Кликабельные зоны без рамок: ведро и фонарик (Сцена 4), половица на чердаке (Сцена 6.2) и уголок телеграммы (Сцена 9.2)
   const hotspots = useMemo<GameHotspot[]>(() => {
@@ -951,20 +878,6 @@ export function ActOnePage() {
       return hubHotspots;
     }
 
-    if (stepId === 'scene-9-2-extract') {
-      return [
-        {
-          id: 'hotspot-peeking-telegram',
-          label: 'Вытащить застрявший листок',
-          x: 47.5,
-          y: 39.5,
-          width: 9.5,
-          height: 18.0,
-          onClick: handleExtractTelegram,
-        },
-      ];
-    }
-
     return [];
   }, [
     actionPending,
@@ -978,7 +891,6 @@ export function ActOnePage() {
     seenPhoto,
     scheduleStepAfterAction,
     handleTakeBundle,
-    handleExtractTelegram,
   ]);
 
   // Дополнительный интерактивный оверлей поверх сцены: удержание (6.1, 6.3, 7), карточка свёртка (6.3) и читалка дневника (9.2)
@@ -1132,344 +1044,6 @@ export function ActOnePage() {
     ? activeDeductionDialogue === null
     : currentStep.hideDialogue;
 
-  // Сворачиваемый стенд для быстрой проверки шагов Акта I, плашки Акта III и фильтра 1859
-  const sandboxSlot = (
-    <div className="act-sandbox-wrap">
-      <button
-        type="button"
-        className={`act-sandbox-toggle ${sandboxOpen ? 'act-sandbox-toggle--open' : ''}`}
-        aria-expanded={sandboxOpen}
-        onClick={() => setSandboxOpen((prev) => !prev)}
-      >
-        <span>Стенд · Акт I</span>
-        <span aria-hidden="true">{sandboxOpen ? '−' : '+'}</span>
-      </button>
-
-      {sandboxOpen && (
-        <aside className="act-sandbox-panel" aria-label="Панель проверки прототипа">
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Шаги Акта I</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 'intro' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  resetActFlags();
-                  goToStep('intro');
-                }}
-              >
-                Пролог
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 'block-1' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('block-1')}
-              >
-                Блок 1
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 'block-2' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('block-2')}
-              >
-                Блок 2
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 'block-3' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('block-3')}
-              >
-                Блок 3
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene3Sequence ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  resetActFlags();
-                  goToStep('scene-3-01');
-                }}
-              >
-                Сц. 3
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-3-actions' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => {
-                  resetActFlags();
-                  goToStep('scene-3-actions');
-                }}
-              >
-                3 · Действия
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene31Sequence ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setCheckedMarmot(true);
-                  setPickedBucket(false);
-                  setPickedFlashlight(false);
-                  goToStep('scene-3-1-01');
-                }}
-              >
-                Сц. 3.1
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene4Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setPickedBucket(false);
-                  setPickedFlashlight(false);
-                  goToStep('scene-4-01');
-                }}
-              >
-                Сц. 4
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-4-pickup' || stepId === 'scene-4-pickup-dialogue'
-                    ? 'act-sandbox-btn--active'
-                    : ''
-                }`}
-                onClick={() => {
-                  setPickedBucket(false);
-                  setPickedFlashlight(false);
-                  goToStep('scene-4-pickup');
-                }}
-              >
-                4 · Предметы
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 'scene-5' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-5')}
-              >
-                Сц. 5
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene61Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-6-1-01')}
-              >
-                Сц. 6.1
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-6-1-move-chest' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-6-1-move-chest')}
-              >
-                6.1 · Сундук
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene62Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-6-2-01')}
-              >
-                Сц. 6.2
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-6-2-take-bundle' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-6-2-take-bundle')}
-              >
-                6.2 · Половица
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene63Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-6-3-01')}
-              >
-                Сц. 6.3
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-6-3-place-bucket' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-6-3-place-bucket')}
-              >
-                6.3 · Ведро
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene7Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-7-01')}
-              >
-                Сц. 7
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-7-unwrap' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-7-unwrap')}
-              >
-                7 · Свёрток
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene8Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setSeenPhoto(false);
-                  setSeenDiary(false);
-                  goToStep('scene-8-01');
-                }}
-              >
-                Сц. 8
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-8-hub' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => {
-                  setSeenPhoto(false);
-                  setSeenDiary(false);
-                  goToStep('scene-8-hub');
-                }}
-              >
-                8 · Хаб
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene91Sequence ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setSeenPhoto(true);
-                  goToStep('scene-9-1-01');
-                }}
-              >
-                Сц. 9.1
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene92Sequence ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setSeenDiary(true);
-                  goToStep('scene-9-2-01');
-                }}
-              >
-                Сц. 9.2
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-9-2-read' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => {
-                  setSeenDiary(true);
-                  goToStep('scene-9-2-read');
-                }}
-              >
-                9.2 · Чтение
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene93Sequence ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setSeenDiary(true);
-                  goToStep('scene-9-3-01');
-                }}
-              >
-                Сц. 9.3
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene10Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setSeenPhoto(true);
-                  setSeenDiary(true);
-                  goToStep('scene-10-01');
-                }}
-              >
-                Сц. 10
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isDeductionStep ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setSeenPhoto(true);
-                  setSeenDiary(true);
-                  goToStep('scene-10-deduction');
-                }}
-              >
-                10 · Дедукция
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene11Sequence ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => {
-                  setSeenPhoto(true);
-                  setSeenDiary(true);
-                  goToStep('scene-11-01');
-                }}
-              >
-                Сц. 11
-              </button>
-              <button
-                type="button"
-                className="act-sandbox-btn"
-                onClick={() => navigate('/act-2')}
-              >
-                → Акт II
-              </button>
-            </div>
-          </div>
-
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Плашка времени (Акт III · z-70)</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${watchOverride === null ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => setWatchOverride(null)}
-              >
-                Скрыта (Акт I)
-              </button>
-              {ACT_THREE_TIME_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={`act-sandbox-btn ${
-                    watchOverride?.id === preset.id ? 'act-sandbox-btn--active' : ''
-                  }`}
-                  onClick={() => setWatchOverride(preset)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Фильтр эпохи (z-40)</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${epoch === '2026' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => setEpoch('2026')}
-              >
-                2026 (чистый)
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${epoch === '1859' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => setEpoch('1859')}
-              >
-                1859 (виньетка + сепия)
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
-    </div>
-  );
-
   const backgroundAlt =
     stepId === 'block-3'
       ? 'Лин Вэй за ноутбуком на диване с холодной каплей воды на носу'
@@ -1482,9 +1056,7 @@ export function ActOnePage() {
             : isHandsPhoto
               ? 'Пластинка дагеротипа в лапах Лин Вэя'
               : isDiary
-                ? stepId.startsWith('scene-9-3-')
-                  ? 'Испорченный бланк телеграммы поверх раскрытого дневника'
-                  : 'Раскрытый дневник Лин Сюаня в лапах Лин Вэя'
+                ? 'Раскрытый дневник Лин Сюаня в лапах Лин Вэя'
                 : isLaptop
                   ? 'Экран ноутбука Лин Вэя с отзывами городских фотоателье'
                   : isDesk
@@ -1494,7 +1066,7 @@ export function ActOnePage() {
   return (
     <GameStage
       mode={currentStep.mode}
-      epoch={epoch}
+      epoch="2026"
       backgroundKey={backgroundKey}
       backgroundSrc={backgroundSrc}
       backgroundAlt={backgroundAlt}
@@ -1511,10 +1083,9 @@ export function ActOnePage() {
       advanceLabel={advanceLabel}
       onAdvance={handleAdvance}
       logEntries={logEntries}
-      watchNode={activeTimeHud ? <GameWatchWidget watch={activeTimeHud} /> : undefined}
-      topLeftSlot={sandboxSlot}
       stageOverlaySlot={stageOverlaySlot}
       preloaderOverlay={!actReady ? <GameActPreloader actId={1} onReady={handleActReady} /> : undefined}
+      hidePauseMenuButton
     />
   );
 }

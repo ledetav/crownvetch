@@ -54,6 +54,16 @@ export function HeaderStartButton({
           <span className="blog-header-start-btn__word">{label}</span>
         </span>
       </Link>
+
+      {/* Второстепенные ссылки шапки: прямой переход к поздравлениям и титрам */}
+      <nav className="blog-header-sublinks" aria-label="Дополнительные разделы">
+        <Link to="/wishes" className="blog-header-sub-btn">
+          Поздравления
+        </Link>
+        <Link to="/credits" className="blog-header-sub-btn">
+          Кредиты
+        </Link>
+      </nav>
     </div>
   );
 }

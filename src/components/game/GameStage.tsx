@@ -104,6 +104,8 @@ export interface GameStageProps {
   stageOverlaySlot?: ReactNode;
   /** Экран предзагрузки ресурсов акта (z-index: 90, перекрывает сцену до 100% готовности) */
   preloaderOverlay?: ReactNode;
+  /** Скрывает кнопку «Меню» в верхней левой панели быстрых действий (для релизной сборки актов) */
+  hidePauseMenuButton?: boolean;
 }
 
 /**
@@ -136,6 +138,7 @@ export function GameStage({
   topLeftSlot,
   stageOverlaySlot,
   preloaderOverlay,
+  hidePauseMenuButton = false,
 }: GameStageProps) {
   const { isPortraitBlocked, scale, renderedWidth, renderedHeight } = useGameStageScale();
   const [systemMenu, setSystemMenu] = useState<SystemMenuKind>('none');
@@ -273,13 +276,15 @@ export function GameStage({
                     >
                       Лог
                     </button>
-                    <button
-                      type="button"
-                      className="game-quick-btn"
-                      onClick={() => setSystemMenu('pause')}
-                    >
-                      Меню
-                    </button>
+                    {!hidePauseMenuButton && (
+                      <button
+                        type="button"
+                        className="game-quick-btn"
+                        onClick={() => setSystemMenu('pause')}
+                      >
+                        Меню
+                      </button>
+                    )}
                   </div>
                 )}
 

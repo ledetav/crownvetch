@@ -46,7 +46,7 @@ export function App() {
       <div className="app-shell">
         <main className="app-content">
           <Routes>
-            {/* Корневой адрес открывает минималистичную стартовую заглушку «СКОРО» */}
+            {/* Корневой адрес открывает предзагрузку с часами -> «Нажмите любую кнопку» -> шапку с музыкой */}
             <Route path="/" element={<LandingHeaderPage />} />
             <Route path="/soon" element={<ComingSoonPage />} />
             <Route path="/tz" element={<TzPage />}>
@@ -71,9 +71,9 @@ export function App() {
             <Route path="/wishes" element={<WishesPage />} />
             <Route path="/congratulations" element={<Navigate to="/wishes" replace />} />
             <Route path="/credits" element={<CreditsPage />} />
-            <Route path="/game" element={<GamePlaceholderPage />} />
             <Route path="/header" element={<HeaderPreviewPage />} />
-            {/* Любые неизвестные маршруты ведут на стартовую заглушку */}
+            <Route path="/game" element={<GamePlaceholderPage />} />
+            {/* Любые неизвестные маршруты ведут на стартовую страницу */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

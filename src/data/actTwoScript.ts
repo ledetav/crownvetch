@@ -192,7 +192,8 @@ function xiaoShiSpriteItem(
   return {
     id: 'xiaoshi-act2',
     name: XIAOSHI_TITLE,
-    src: getXiaoShiSpriteSrc(moodKey),
+    // Пока загружен только обычный спрайт Чэн Сяоши, используем его для всех эмоций без плейсхолдера
+    src: getXiaoShiSpriteSrc(moodKey) ?? getXiaoShiSpriteSrc('neutral'),
     moodLabel: XIAOSHI_MOOD_LABELS[moodKey],
     position,
     active,

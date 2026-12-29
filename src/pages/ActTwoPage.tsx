@@ -16,15 +16,9 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ActTwoClapCutsceneBackdrop } from '../components/game/ActTwoClapCutsceneBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
-import { GameWatchWidget } from '../components/game/GameWatchWidget';
-import {
-  ACT_ONE_LIVING_ROOM_OVERLAYS,
-  ACT_THREE_TIME_PRESETS,
-  type ActThreeTimePreset,
-} from '../data/actOneScript';
+import { ACT_ONE_LIVING_ROOM_OVERLAYS } from '../data/actOneScript';
 import {
   ACT_TWO_BEDROOM_BG,
   ACT_TWO_LIVING_ROOM_BG,
@@ -40,20 +34,19 @@ import {
 } from '../data/actTwoScript';
 import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
 import { loadGameProgress, saveActTwoProgress } from '../services/gameProgressStore';
+import { preloadWishesAudio } from '../services/wishesAudioPreloader';
 import type {
-  GameEpochMode,
   GameLogEntry,
   GameOverlayLayer,
   GameSceneAction,
-  GameWatchState,
 } from '../types/game';
 import '../styles/gameStage.css';
 
 /** Длительность паузы после выполненного действия перед переходом к следующей сцене Акта II (мс) */
 const ACT_TWO_ACTION_PAUSE_MS = 500;
 
-/** Длительность финальной ослепительно-белой вспышки в Сцене 5 перед переходом на Акт III (мс) */
-const ACT_TWO_WHITEOUT_DURATION_MS = 1200;
+/** Длительность финального белого экрана с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» перед переходом к поздравлениям (мс) */
+const ACT_TWO_WHITEOUT_DURATION_MS = 4200;
 
 /**
  * Рендерит интерактивный прототип Акта II на маршруте /act-2.
@@ -75,9 +68,6 @@ export function ActTwoPage() {
 
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActTwoStepId>(initialStepId);
-  const [watchOverride, setWatchOverride] = useState<ActThreeTimePreset | null>(null);
-  const [epoch, setEpoch] = useState<GameEpochMode>('2026');
-  const [sandboxOpen, setSandboxOpen] = useState(false);
   const [whiteoutActive, setWhiteoutActive] = useState(false);
   const [actionPending, setActionPending] = useState(false);
   const whiteoutTimerRef = useRef<number | null>(null);
@@ -203,18 +193,24 @@ export function ActTwoPage() {
   const isStreet = isActTwoStreetStep(stepId);
   const isStudio = isActTwoStudioStep(stepId);
   const isClimax = isActTwoClimaxStep(stepId);
-  const isScene2Dialogue = isLivingRoom && stepId !== 'scene-2-action';
-  const isScene4Dialogue = isStudio && stepId !== 'scene-4-action';
 
-  /** Запускает ослепительно-белую вспышку в финале Сцены 5 и после паузы переводит игрока в Акт III */
-  const triggerActTwoWhiteoutToActThree = useCallback(() => {
+  // Заранее прогреваем MP3-тему поздравлений при входе в финальную сцену Акта II
+  useEffect(() => {
+    if (isClimax) {
+      void preloadWishesAudio();
+    }
+  }, [isClimax]);
+
+  /** Запускает белый экран с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» и после паузы открывает /wishes */
+  const triggerActTwoWhiteoutToWishes = useCallback(() => {
     if (whiteoutActive) {
       return;
     }
+    void preloadWishesAudio();
     setWhiteoutActive(true);
     whiteoutTimerRef.current = window.setTimeout(() => {
       whiteoutTimerRef.current = null;
-      navigate('/act-3');
+      navigate('/wishes');
     }, ACT_TWO_WHITEOUT_DURATION_MS);
   }, [navigate, whiteoutActive]);
 
@@ -239,13 +235,13 @@ export function ActTwoPage() {
   /** Переход к следующему линейному шагу сценария Акта II (или к финальной вспышке на scene-5-02) */
   const handleAdvance = useCallback(() => {
     if (stepId === 'scene-5-02') {
-      triggerActTwoWhiteoutToActThree();
+      triggerActTwoWhiteoutToWishes();
       return;
     }
     if (currentStep.nextStepId) {
       goToStep(currentStep.nextStepId);
     }
-  }, [currentStep.nextStepId, goToStep, stepId, triggerActTwoWhiteoutToActThree]);
+  }, [currentStep.nextStepId, goToStep, stepId, triggerActTwoWhiteoutToWishes]);
 
   /** Выполняет действие Сцены 1 — «Пойти в гостиную» → пауза и переход к Сцене 2 */
   const handleGoToLivingRoom = useCallback(() => {
@@ -308,9 +304,7 @@ export function ActTwoPage() {
     handleHandOverDaguerreotype,
   ]);
 
-  const activeTimeHud: GameWatchState | undefined = watchOverride?.state;
-
-  // Стабильный ключ фонового кадра/локации для плавного кроссфейда при смене сцен Акта II
+  // Стабильный ключ фонового кадра/локации: вместо отдельной катсцены хлопка в Сцене 5 оставляем фон фотоателье
   const backgroundKey = !actReady
     ? undefined
     : isLivingRoom
@@ -319,31 +313,22 @@ export function ActTwoPage() {
         ? 'act2-bedroom'
         : isStreet
           ? 'act2-street'
-          : isStudio
+          : isStudio || isClimax
             ? 'act2-studio'
-            : isClimax
-              ? 'act2-climax'
-              : undefined;
+            : undefined;
 
-  // Фон: утренняя спальня (Сцена 1 и под тёмной завесой пролога), дневная гостиная (Сцена 2), улочка (Сцена 3), фотоателье (Сцена 4), хлопок (Сцена 5)
+  // Фон: утренняя спальня (Сцена 1 и под тёмной завесой пролога), дневная гостиная (Сцена 2), улочка (Сцена 3), фотоателье (Сцены 4 и 5)
   const backgroundSrc = !actReady
     ? undefined
     : isLivingRoom
       ? getPreloadedAssetUrl(ACT_TWO_LIVING_ROOM_BG)
       : isStreet
         ? getPreloadedAssetUrl(ACT_TWO_STREET_BG)
-        : isStudio
+        : isStudio || isClimax
           ? getPreloadedAssetUrl(ACT_TWO_STUDIO_BG)
           : isBedroom || stepId === 'intro'
             ? getPreloadedAssetUrl(ACT_TWO_BEDROOM_BG)
             : undefined;
-
-  const backgroundNode: ReactNode =
-    !actReady || isLivingRoom || isStreet || isStudio || isBedroom || stepId === 'intro'
-      ? undefined
-      : isClimax
-        ? <ActTwoClapCutsceneBackdrop climaxActive={stepId === 'scene-5-02'} />
-        : undefined;
 
   const backgroundAlt = isBedroom
     ? 'Утренняя спальня Лин Вэя в золотистом солнечном луче'
@@ -351,11 +336,9 @@ export function ActTwoPage() {
       ? 'Гостиная дома Лин Вэя утром в лучах солнца'
       : isStreet
         ? 'Утренняя улочка старого района после дождя по пути к фотоателье «Время»'
-        : isStudio
+        : isStudio || isClimax
           ? 'Интерьер фотоателье «Время» в утреннем свете'
-          : isClimax
-            ? 'Крупный план стойки фотоателье в момент хлопка ладоней над дагеротипом и дневником'
-            : 'Тёмный фон вступления Акта II';
+          : 'Тёмный фон вступления Акта II';
 
   // Оверлей фонарика на полке справа поверх дневной гостиной (Сцена 2 и её финальное действие)
   const overlays = useMemo<GameOverlayLayer[]>(() => {
@@ -407,174 +390,22 @@ export function ActTwoPage() {
             ]
           : [];
 
-  // Оверлей ослепительно-белой вспышки при завершении Акта II
+  // Оверлей ослепительно-белой вспышки с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» перед переходом к поздравлениям
   const stageOverlaySlot: ReactNode = whiteoutActive ? (
-    <div className="act2-whiteout-overlay" aria-hidden="true" />
-  ) : undefined;
-
-  // Сворачиваемый стенд для быстрого переключения сцен Акта II, плашки Акта III и фильтра 1859 (как в Акте I)
-  const sandboxSlot = (
-    <div className="act-sandbox-wrap">
-      <button
-        type="button"
-        className={`act-sandbox-toggle ${sandboxOpen ? 'act-sandbox-toggle--open' : ''}`}
-        aria-expanded={sandboxOpen}
-        onClick={() => setSandboxOpen((prev) => !prev)}
-      >
-        <span>Стенд · Акт II</span>
-        <span aria-hidden="true">{sandboxOpen ? '−' : '+'}</span>
-      </button>
-
-      {sandboxOpen && (
-        <aside className="act-sandbox-panel" aria-label="Панель проверки прототипа Акта II">
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Шаги Акта II</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 'intro' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('intro')}
-              >
-                Пролог
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 'block-1' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('block-1')}
-              >
-                Блок 1
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-1-action' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-1-action')}
-              >
-                1 · Действие
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene2Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-2-01')}
-              >
-                Сц. 2
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-2-action' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-2-action')}
-              >
-                2 · Действие
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isStreet ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-3-01')}
-              >
-                Сц. 3
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isScene4Dialogue ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-4-01')}
-              >
-                Сц. 4
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${
-                  stepId === 'scene-4-action' ? 'act-sandbox-btn--active' : ''
-                }`}
-                onClick={() => goToStep('scene-4-action')}
-              >
-                4 · Действие
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${isClimax ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('scene-5-01')}
-              >
-                Сц. 5
-              </button>
-              <button
-                type="button"
-                className="act-sandbox-btn"
-                onClick={() => navigate('/act-3')}
-              >
-                → Акт III
-              </button>
-              <button
-                type="button"
-                className="act-sandbox-btn"
-                onClick={() => navigate('/act-1')}
-              >
-                ← Акт I
-              </button>
-            </div>
-          </div>
-
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Плашка времени (Акт III · z-70)</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${watchOverride === null ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => setWatchOverride(null)}
-              >
-                Скрыта (Акт II)
-              </button>
-              {ACT_THREE_TIME_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={`act-sandbox-btn ${
-                    watchOverride?.id === preset.id ? 'act-sandbox-btn--active' : ''
-                  }`}
-                  onClick={() => setWatchOverride(preset)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Фильтр эпохи (z-40)</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${epoch === '2026' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => setEpoch('2026')}
-              >
-                2026 (чистый)
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${epoch === '1859' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => setEpoch('1859')}
-              >
-                1859 (виньетка + сепия)
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
+    <div className="act2-whiteout-overlay" role="status" aria-live="polite">
+      <p className="act2-whiteout-overlay__label">Продолжение следует</p>
     </div>
-  );
+  ) : undefined;
 
   const canAdvanceCurrentStep = !whiteoutActive && (Boolean(currentStep.nextStepId) || stepId === 'scene-5-02');
 
   return (
     <GameStage
       mode={currentStep.mode}
-      epoch={epoch}
+      epoch="2026"
       backgroundKey={backgroundKey}
       backgroundSrc={backgroundSrc}
       backgroundAlt={backgroundAlt}
-      backgroundNode={backgroundNode}
       overlays={overlays}
       sprites={currentStep.sprites}
       speaker={currentStep.speaker}
@@ -585,10 +416,9 @@ export function ActTwoPage() {
       advanceLabel={canAdvanceCurrentStep ? 'Далее' : undefined}
       onAdvance={canAdvanceCurrentStep ? handleAdvance : undefined}
       logEntries={logEntries}
-      watchNode={activeTimeHud ? <GameWatchWidget watch={activeTimeHud} /> : undefined}
-      topLeftSlot={sandboxSlot}
       stageOverlaySlot={stageOverlaySlot}
       preloaderOverlay={!actReady ? <GameActPreloader actId={2} onReady={handleActReady} /> : undefined}
+      hidePauseMenuButton
     />
   );
 }

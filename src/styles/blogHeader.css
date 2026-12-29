@@ -224,14 +224,59 @@
     );
 }
 
-/* 7. Центральная глитч-кнопка «НАЧАТЬ» в стиле фирменных заголовков ТЗ */
+/* 7. Центральная глитч-кнопка «НАЧАТЬ» и вспомогательные кнопки под ней */
 .blog-header-cta-anchor {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 52%;
   transform: translate(-50%, -50%);
   z-index: 24;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   pointer-events: auto;
+}
+
+.blog-header-sublinks {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.blog-header-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 16px;
+  border: 1px solid rgba(234, 226, 208, 0.34);
+  border-radius: 0;
+  background: rgba(6, 11, 15, 0.72);
+  color: #eae2d0;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.78);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.blog-header-sub-btn:hover {
+  border-color: rgba(232, 190, 103, 0.85);
+  background: rgba(14, 24, 31, 0.88);
+  color: #f8f2e4;
+  transform: translateY(-1px);
+}
+
+.blog-header-sub-btn:focus-visible {
+  outline: 2px solid var(--accent-amber, #e8be67);
+  outline-offset: 2px;
 }
 
 .blog-header-start-btn {
@@ -648,7 +693,8 @@
 
   .landing-header-stage,
   .landing-gate-overlay,
-  .landing-gate-progress__fill {
+  .landing-gate-progress__fill,
+  .blog-header-sub-btn {
     transition: none;
   }
 }
