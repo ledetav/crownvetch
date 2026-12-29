@@ -100,8 +100,27 @@ export type ActThreeStepId =
   | 's2-24'
   // Сцена 3 — Долгое нажатие «Удерживать, чтобы вчитаться»
   | 's3-01'
+  | 's3-01b'
+  | 's3-01c'
+  | 's3-01d'
+  | 's3-01e'
+  | 's3-01f'
+  | 's3-01g'
+  | 's3-01h'
+  | 's3-01i'
+  | 's3-01j'
+  | 's3-01k'
   | 's3-hold'
   | 's3-02'
+  | 's3-02b'
+  | 's3-02c'
+  | 's3-02d'
+  | 's3-02e'
+  | 's3-02f'
+  | 's3-02g'
+  | 's3-02h'
+  | 's3-02i'
+  | 's3-02j'
   // Сцена 4 — Правило 12 часов, осмотр мансарды, дедукция #2, появление таймера
   | 's4-01'
   | 's4-02'
@@ -927,11 +946,156 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     backdrop: 'studio-morning',
     watch: null,
     sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Опустились лапы Лин Вэя обратно на шершавую, истёртую бумагу, подальше от обложки. Далёкое, приглушённое сопение Чэн Сяоши в голове вновь сделалось достаточно различимым, чтобы быть противным и раздражающим в какой-то своей мере, точно кто-то нащупал в помехах ускользающую радиоволну.',
+    nextStepId: 's3-01b',
+  },
+  's3-01b': {
+    id: 's3-01b',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Лу Гуан не упустил этого. Взгляд белого кота, острый и холодный, скользнул с потемневшей серебряной пластинки на чужие пальцы, вцепившиеся в край переплёта, и брови его едва заметно сдвинулись.',
+    nextStepId: 's3-01c',
+  },
+  's3-01c': {
+    id: 's3-01c',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
       luGuang('thoughtful', 'задумчивый', 'left', true),
       linWei('thoughtful', 'задумчивый', 'right', false),
     ],
     speaker: 'Лу Гуан',
-    text: '— Стоило тебе ослабить лапы на страницах, как канал сразу просел. Не просто держись за бумагу — вчитайся в записи. Мне нужно проверить, стабилизирует ли это связь.',
+    text: 'Снова стабильно..',
+    nextStepId: 's3-01d',
+  },
+  's3-01d': {
+    id: 's3-01d',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Произнёс он негромко, скорее для самого себя, сверяя что-то за гранью видимого. Светлые уши его чуть дрогнули вслед за возникшей в голове мыслью.',
+    nextStepId: 's3-01e',
+  },
+  's3-01e': {
+    id: 's3-01e',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Выходит, не совпадение. Стоило вам сдвинуть руки на страницах ближе к краям — и связь между нами тут же просела, а у Чэн Сяоши пошло.. Какое-то отторжение.',
+    nextStepId: 's3-01f',
+  },
+  's3-01f': {
+    id: 's3-01f',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Ваш дневник сейчас держит его там не хуже самой пластинки.',
+    nextStepId: 's3-01g',
+  },
+  's3-01g': {
+    id: 's3-01g',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Но одного касания явно мало. Не просто держите лапы на бумаге. Вчитайтесь в строки. Прямо сейчас.',
+    nextStepId: 's3-01h',
+  },
+  's3-01h': {
+    id: 's3-01h',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Лин Вэй моргнул, глядя на белого кота поверх раскрытой тетради, и в груди поверх недавнего ледяного испуга вдруг ворохнулось привычное, почти упрямое студенческое недоверие. Вчитаться? Как будто старая бумага — это какой-то усилитель сигнала, причем еще и волшебный.',
+    nextStepId: 's3-01i',
+  },
+  's3-01i': {
+    id: 's3-01i',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Но проверять, как работает непонятный доселе механизм, он умел куда лучше, чем паниковать.',
+    nextStepId: 's3-01j',
+  },
+  's3-01j': {
+    id: 's3-01j',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'Ладно.. Допустим. Проверим как гипотезу. Есть ли тут вообще какая-то закономерность? Если отведу взгляд, то станет хуже? Насколько?',
+    nextStepId: 's3-01k',
+  },
+  's3-01k': {
+    id: 's3-01k',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Глубоко вдохнув, кот склонил голову ниже над разворотом.',
     nextStepId: 's3-hold',
   },
   's3-hold': {
@@ -941,10 +1105,10 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     epoch: '2026',
     backdrop: 'diary-hold',
     watch: null,
-    sprites: [luGuang('thoughtful', 'задумчивый', 'left', true)],
+    sprites: [luGuang('worried', 'обеспокоенный', 'left', true)],
     speaker: 'Лу Гуан',
     interactive: 'hold-read',
-    text: '— Не отводи взгляд и не отпускай страницы. Вчитывайся в почерк — держи контакт, пока картинка не перестанет плыть.',
+    text: 'Не отпускайте. Вернитесь к строкам. Кажется, еще недостаточно..',
   },
   's3-02': {
     id: 's3-02',
@@ -954,12 +1118,145 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     backdrop: 'studio-morning',
     watch: null,
     sprites: [
-      luGuang('neutral', 'обычный', 'left', false),
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Едва лишь взгляд Лин Вэя перестал скользить по крючкам букв впустую, отвергая саму возможность того, что помочь чтение хоть сколько-то может в сложившейся ситуации, и зацепился за смысл, зыбко-радужная муть по краям взора дрогнула и растаяла.',
+    nextStepId: 's3-02b',
+  },
+  's3-02b': {
+    id: 's3-02b',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши (в голове)',
+    italic: true,
+    text: 'Ого.. Эй, Лу Гуан, отпустило! Немножко..',
+    nextStepId: 's3-02c',
+  },
+  's3-02c': {
+    id: 's3-02c',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Выдохнул сквозь зубы и сам Лу Гуан; плечи белого кота едва заметно опустились, когда помехи перед его глазами сменились ровной, пусть и неполной, ясностью насчет событий того времени.',
+    nextStepId: 's3-02d',
+  },
+  's3-02d': {
+    id: 's3-02d',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Не отводите взгляд. Кажется, получилось..',
+    nextStepId: 's3-02e',
+  },
+  's3-02e': {
+    id: 's3-02e',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Лин Вэй невольно сжал пальцами сухой край страницы, вглядываясь в убористый почерк предка уже совсем иными глазами. Эксперимент сработал с пугающей, почти лабораторной точностью, в которую верить отчаянно не хотелось, но результат был перед глазами.',
+    nextStepId: 's3-02f',
+  },
+  's3-02f': {
+    id: 's3-02f',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Точнее, внутри головы и скребся чужим голосом по барабанным перепонкам.',
+    nextStepId: 's3-02g',
+  },
+  's3-02g': {
+    id: 's3-02g',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
       linWei('thoughtful', 'задумчивый', 'right', true),
     ],
     speaker: 'Лин Вэй',
     italic: true,
-    text: 'Размытие со страниц полностью ушло, и гул в висках стих. Как учёный я обязан признать воспроизводимый результат: моя связь держится через личные рукописи — чем глубже я вникаю в ход мыслей автора, тем устойчивее канал. Ещё предстоит разобраться, как именно это работает.',
+    text: 'Значит, вот как это устроено.. Дело не в бумаге самой по себе. Связь держится через личные рукописи.',
+    nextStepId: 's3-02h',
+  },
+  's3-02h': {
+    id: 's3-02h',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'Чем глубже я вникаю в мысли и состояние того, кто их выводил, тем чище и крепче становится.. канал. Ну или хотя бы пока читаю их про себя..',
+    nextStepId: 's3-02i',
+  },
+  's3-02i': {
+    id: 's3-02i',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Кот чуть нахмурился, отгоняя рой новых, слишком уж громких вопросов. Откуда у него вообще взялась такая способность? Почему она молчала всю жизнь и проснулась именно сейчас?',
+    nextStepId: 's3-02j',
+  },
+  's3-02j': {
+    id: 's3-02j',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'Разбираться в природе этого явления будем потом. Сначала надо вытащить второго парня..',
     nextStepId: 's4-01',
   },
 

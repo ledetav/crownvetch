@@ -120,9 +120,9 @@ export function ActThreeHoldReadOverlay({
     }
     isHoldingRef.current = false;
     setIsHolding(false);
-    // Если отпустили кнопку раньше 100%, Лу Гуан коротко осаживает
+    // Если отпустили кнопку раньше 100%, Лу Гуан просит вернуться к строкам
     if (!completedRef.current && progressRef.current > 0.03) {
-      setWarningText('Лу Гуан: «Не отпускай!»');
+      setWarningText('Лу Гуан: «Не отпускайте. Вернитесь к строкам. Кажется, еще недостаточно..»');
     }
     ensureLoop();
   }, [ensureLoop]);
