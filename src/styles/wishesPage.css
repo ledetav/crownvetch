@@ -283,23 +283,15 @@
   padding: 16px 18px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.wishes-footer__meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(234, 226, 208, 0.62);
 }
 
 .wishes-footer__actions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 /* Острые углы лайтбокса в тон плиткам страницы поздравлений */

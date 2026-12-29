@@ -48,7 +48,6 @@ export function WishesPage() {
 
   // По умолчанию автоскролл включён (кроме режима сниженного движения в ОС)
   const [autoScrollEnabled, setAutoScrollEnabled] = useState(!prefersReducedMotion);
-  const [reachedBottom, setReachedBottom] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<ActiveLightboxImage | null>(null);
   const manualPauseUntilRef = useRef<number>(0);
 
@@ -106,10 +105,6 @@ export function WishesPage() {
 
     const pauseBriefly = () => {
       manualPauseUntilRef.current = performance.now() + MANUAL_SCROLL_PAUSE_MS;
-      const maxScrollTop = document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY < maxScrollTop - 8) {
-        setReachedBottom(false);
-      }
     };
 
     window.addEventListener('wheel', pauseBriefly, { passive: true });
@@ -156,9 +151,6 @@ export function WishesPage() {
             fractionalCarry -= wholePixels;
             window.scrollBy(0, wholePixels);
           }
-          setReachedBottom(false);
-        } else if (maxScrollTop > 2) {
-          setReachedBottom(true);
         }
       }
 
@@ -182,10 +174,9 @@ export function WishesPage() {
     });
   }, []);
 
-  /** Возвращает страницу в самое начало и снимает отметку достижения низа */
+  /** Возвращает страницу в самое начало */
   const handleScrollToTop = useCallback(() => {
     manualPauseUntilRef.current = performance.now() + 700;
-    setReachedBottom(false);
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   }, [prefersReducedMotion]);
 
@@ -264,19 +255,15 @@ export function WishesPage() {
         <WishesMasonryGrid items={WISH_CARDS} onSelectImage={handleSelectImage} />
       </main>
 
-      {/* Лаконичный нижний колонтитул с возвратом наверх и на главную */}
+      {/* Лаконичный нижний колонтитул с возвратом наверх и переходом к титрам */}
       <footer className="wishes-footer">
         <div className="wishes-footer__inner">
-          <span className="wishes-footer__meta">
-            {reachedBottom ? 'Конец стены поздравлений' : `Всего плиток: ${WISH_CARDS.length}`}
-          </span>
-
           <div className="wishes-footer__actions">
             <button type="button" className="wishes-ctrl-btn" onClick={handleScrollToTop}>
               Наверх ↑
             </button>
-            <Link to="/" className="wishes-ctrl-btn">
-              На главную
+            <Link to="/credits" className="wishes-ctrl-btn">
+              Кредиты →
             </Link>
           </div>
         </div>
