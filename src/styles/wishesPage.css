@@ -157,7 +157,7 @@
 .wishes-masonry {
   display: grid;
   gap: 0;
-  align-items: start;
+  align-items: stretch;
   width: 100%;
   margin: 0 auto;
   border-left: 1px solid rgba(234, 226, 208, 0.22);
@@ -166,6 +166,7 @@
 .wishes-masonry__col {
   display: flex;
   flex-direction: column;
+  height: 100%;
   gap: 0;
   min-width: 0;
 }
@@ -182,9 +183,19 @@
   transition: background-color 180ms ease;
 }
 
+/* Текстовые плитки без картинок и последняя плитка в колонке мягко дотягивают остаток высоты до ровной линии стыка */
+.wishes-masonry__col > .wish-tile--flexible,
+.wishes-masonry__col > .wish-tile:last-child {
+  flex: 1 0 auto;
+}
+
 .wish-tile--full {
   width: 100%;
   border-left: 1px solid rgba(234, 226, 208, 0.22);
+}
+
+.wishes-wall > .wish-tile--full:first-child {
+  border-top: 1px solid rgba(234, 226, 208, 0.22);
 }
 
 .wish-tile--full .wish-tile__body {
