@@ -1,6 +1,6 @@
 /**
  * Плотная кирпичная (masonry) сетка плиток поздравлений без пустых пространств.
- * Распределяет карточки по адаптивным колонкам (1..4 в зависимости от ширины экрана)
+ * Распределяет карточки по адаптивным колонкам (1..3 в зависимости от ширины экрана)
  * по алгоритму «в самую короткую колонку», используя точные пропорции сжатых изображений
  * и объём текста, благодаря чему высота каждой плитки строго соответствует её содержимому,
  * а между плитками нет пустых дыр и скруглений — только тонкая 1px обводка.
@@ -18,15 +18,12 @@ export interface WishesMasonryGridProps {
 }
 
 /**
- * Вычисляет число колонок сетки в зависимости от ширины окна браузера.
+ * Вычисляет число колонок сетки в зависимости от ширины окна браузера (максимум 3 колонки).
  * @param viewportWidth Текущая ширина окна в пикселях.
- * @returns Количество колонок от 1 до 4.
+ * @returns Количество колонок от 1 до 3.
  */
 function resolveColumnCount(viewportWidth: number): number {
-  if (viewportWidth >= 1280) {
-    return 4;
-  }
-  if (viewportWidth >= 920) {
+  if (viewportWidth >= 900) {
     return 3;
   }
   if (viewportWidth >= 580) {
@@ -98,7 +95,8 @@ export function WishesMasonryGrid({ items, onSelectImage }: WishesMasonryGridPro
   const columns = useMemo(() => {
     const cols: WishCardItem[][] = Array.from({ length: columnCount }, () => []);
     const heights = new Array<number>(columnCount).fill(0);
-    const approxColumnWidth = Math.max(260, Math.min(420, viewportWidth / columnCount));
+    const gridWidth = Math.min(1180, viewportWidth);
+    const approxColumnWidth = Math.max(260, Math.min(400, gridWidth / columnCount));
 
     for (const item of items) {
       let shortestIndex = 0;

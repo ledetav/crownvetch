@@ -27,6 +27,7 @@ import {
 } from '../data/actOneScript';
 import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
 import { loadGameProgress, saveActFourProgress } from '../services/gameProgressStore';
+import { preloadWishesAudio } from '../services/wishesAudioPreloader';
 import type { GameLogEntry, GameOverlayLayer, GameSceneAction } from '../types/game';
 import '../styles/gameStage.css';
 
@@ -94,6 +95,13 @@ export function ActFourPage() {
     }
     saveActFourProgress({ stepId, logEntries });
   }, [sceneQueryParam, stepId, logEntries]);
+
+  // На экране постскриптума заранее буферизуем музыку страницы поздравлений (/wishes) в Blob URL
+  useEffect(() => {
+    if (stepId === 's4-postscript') {
+      void preloadWishesAudio();
+    }
+  }, [stepId]);
 
   /** Снимает экран предзагрузки после подготовки ресурсов Акта IV */
   const handleActReady = useCallback(() => {

@@ -11,13 +11,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BlogImageLightbox } from '../components/tz/BlogImageLightbox';
 import { WishesMasonryGrid } from '../components/wishes/WishesMasonryGrid';
-import {
-  WISHES_THEME_AUDIO_PATH,
-  WISH_CARDS,
-  type WishCardImage,
-} from '../data/wishesData';
+import { WISH_CARDS, type WishCardImage } from '../data/wishesData';
 import { useLoopingAudio } from '../hooks/useLoopingAudio';
-import { resolveAssetUrl } from '../utils/assetUrl';
+import {
+  getCachedWishesAudioUrl,
+  preloadWishesAudio,
+} from '../services/wishesAudioPreloader';
 import '../styles/darkroomHero.css';
 import '../styles/wishesPage.css';
 
@@ -53,12 +52,28 @@ export function WishesPage() {
   const [lightboxImage, setLightboxImage] = useState<ActiveLightboxImage | null>(null);
   const manualPauseUntilRef = useRef<number>(0);
 
-  const audioSrc = useMemo(() => resolveAssetUrl(WISHES_THEME_AUDIO_PATH), []);
+  // Используем уже предзагруженный Blob URL (например, из постскриптума Акта IV) или догружаем в Blob на входе
+  const [audioSrc, setAudioSrc] = useState<string | null>(() => getCachedWishesAudioUrl());
   const { isMuted, autoplayBlocked, startFromGesture, toggleMute } = useLoopingAudio({
     src: audioSrc,
-    active: true,
+    active: audioSrc !== null,
     volume: 0.78,
   });
+
+  useEffect(() => {
+    if (audioSrc) {
+      return undefined;
+    }
+    let cancelled = false;
+    void preloadWishesAudio().then((readyUrl) => {
+      if (!cancelled) {
+        setAudioSrc(readyUrl);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [audioSrc]);
 
   useEffect(() => {
     document.title = 'Поздравления — ВЯЗЕЛЬ // ЛИН ВЭЙ';
