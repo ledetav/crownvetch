@@ -55,7 +55,12 @@ function applyPolaroidMotion(
   // Лёгкая модуляция масштаба по вертикали орбиты усиливает ощущение глубины воронки
   const depthScale = 0.92 + ((Math.sin(orbitAngle) + 1) * 0.08);
 
-  node.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${rotateZ.toFixed(2)}deg) rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg) scale(${depthScale.toFixed(3)})`;
+  // На верхней и средней дугах вихря карточки всегда проходят позади лиц и рук персонажей (z-index: 8),
+  // а карточки слоя 'front' выходят на передний план (z-index: 16) только на нижней внешней дуге у краёв кадра
+  const isForegroundArc = card.layer === 'front' && Math.sin(orbitAngle) > 0.58;
+  node.style.zIndex = isForegroundArc ? '16' : '8';
+
+  node.style.transform = `perspective(980px) translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${rotateZ.toFixed(2)}deg) rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg) scale(${depthScale.toFixed(3)})`;
 }
 
 /**

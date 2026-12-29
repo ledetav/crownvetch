@@ -149,21 +149,11 @@
   display: block;
 }
 
-/* 3. Вихрь парящих полароид-карточек */
+/* 3. Вихрь парящих полароид-карточек (без собственного z-index на обёртке, чтобы карточки свободно огибали персонажей по глубине) */
 .blog-header-vortex {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  perspective: 980px;
-  transform-style: preserve-3d;
-}
-
-.blog-header-vortex--back {
-  z-index: 8;
-}
-
-.blog-header-vortex--front {
-  z-index: 16;
 }
 
 .blog-header-polaroid {
