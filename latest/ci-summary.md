@@ -6,6 +6,7 @@
 | Маршрут | Экран | Разрешение | HTTP | Гориз. скролл | Ошибки | Скриншот |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
 | `/` | desktop | 1440x900 | 200 | `False` | 0 | `home_desktop.png` |
+| `/header` | desktop | 1440x900 | 200 | `False` | 0 | `header_desktop.png` |
 | `/tz/character` | desktop | 1440x900 | 200 | `False` | 0 | `tz_desktop.png` |
 | `/tz/owner` | desktop | 1440x900 | 200 | `False` | 0 | `owner_desktop.png` |
 | `/tz/blog/overview` | desktop | 1440x900 | 200 | `False` | 0 | `blog_desktop.png` |
@@ -15,6 +16,7 @@
 | `/tz/blog/acts` | desktop | 1440x900 | 200 | `False` | 0 | `acts_desktop.png` |
 | `/game` | desktop | 1440x900 | 200 | `False` | 0 | `game_desktop.png` |
 | `/` | mobile | 390x844 | 200 | `False` | 0 | `home_mobile.png` |
+| `/header` | mobile | 390x844 | 200 | `False` | 0 | `header_mobile.png` |
 | `/tz/character` | mobile | 390x844 | 200 | `False` | 0 | `tz_mobile.png` |
 | `/tz/owner` | mobile | 390x844 | 200 | `False` | 0 | `owner_mobile.png` |
 | `/tz/blog/overview` | mobile | 390x844 | 200 | `False` | 0 | `blog_mobile.png` |
