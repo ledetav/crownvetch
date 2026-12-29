@@ -34,7 +34,6 @@ import {
   type ActOneDiaryBackdropMode,
 } from '../components/game/ActOneDiaryBackdrop';
 import { ActOneDiaryReader } from '../components/game/ActOneDiaryReader';
-import { ActOneHandsPhotoBackdrop } from '../components/game/ActOneHandsPhotoBackdrop';
 import { ActOneLaptopBackdrop } from '../components/game/ActOneLaptopBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameHoldAction } from '../components/game/GameHoldAction';
@@ -261,17 +260,9 @@ export function ActOnePage() {
   const isAtticBucketPlaced = stepId === 'scene-6-3-place-bucket' && bucketTransitionDone;
   const isDeskBundleUnwrapped =
     stepId.startsWith('scene-8-') ||
-    stepId === 'scene-9-1-10' ||
+    stepId.startsWith('scene-9-1-') ||
     stepId === 'scene-9-3-06' ||
     (stepId === 'scene-7-unwrap' && unwrapTransitionDone);
-  const isPhotoTilted =
-    isHandsPhoto && stepId !== 'scene-9-1-01' && stepId !== 'scene-9-1-02';
-  const isPhotoSilhouetteRevealed =
-    isHandsPhoto &&
-    stepId !== 'scene-9-1-01' &&
-    stepId !== 'scene-9-1-02' &&
-    stepId !== 'scene-9-1-03';
-  const isPhotoTightGrip = stepId === 'scene-9-1-08' || stepId === 'scene-9-1-09';
 
   const diaryBackdropMode: ActOneDiaryBackdropMode =
     stepId.startsWith('scene-9-3-')
@@ -723,25 +714,23 @@ export function ActOnePage() {
     ? undefined
     : isAttic
       ? 'act1-attic'
-      : isHandsPhoto
-        ? 'act1-hands-photo'
-        : isDiary
-          ? 'act1-diary'
-          : isLaptop
-            ? 'act1-laptop'
-            : isDesk
-              ? 'act1-desk'
-              : stepId === 'scene-5'
-                ? 'act1-attic-stairs'
-                : isLivingRoom
-                  ? 'act1-living-room'
-                  : stepId === 'block-3'
-                    ? 'act1-couch-drop'
-                    : 'act1-couch-typing';
+      : isDiary
+        ? 'act1-diary'
+        : isLaptop
+          ? 'act1-laptop'
+          : isDesk
+            ? 'act1-desk'
+            : stepId === 'scene-5'
+              ? 'act1-attic-stairs'
+              : isLivingRoom
+                ? 'act1-living-room'
+                : stepId === 'block-3'
+                  ? 'act1-couch-drop'
+                  : 'act1-couch-typing';
 
-  // Фон: катсцены дивана (блоки 1–2 и капля в блоке 3), гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8), пластинка (9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
+  // Фон: катсцены дивана (блоки 1–2 и капля в блоке 3), гостиная (3–4, вступление 7, 10), лестница (5), чердак (6), стол (7–8 и осмотр дагеротипа 9.1), дневник/телеграмма (9.2–9.3), ноутбук (11)
   const backgroundSrc =
-    !actReady || isAttic || isDesk || isHandsPhoto || isDiary || isLaptop
+    !actReady || isAttic || isDesk || isDiary || isLaptop
       ? undefined
       : getPreloadedAssetUrl(
           stepId === 'scene-5'
@@ -761,12 +750,6 @@ export function ActOnePage() {
         highlightPlank={stepId === 'scene-6-2-take-bundle' && !actionPending}
         bucketPlaced={isAtticBucketPlaced}
       />
-    ) : isHandsPhoto ? (
-      <ActOneHandsPhotoBackdrop
-        plateTilted={isPhotoTilted}
-        silhouetteRevealed={isPhotoSilhouetteRevealed}
-        tightGrip={isPhotoTightGrip}
-      />
     ) : isDiary ? (
       <ActOneDiaryBackdrop
         mode={diaryBackdropMode}
@@ -782,6 +765,7 @@ export function ActOnePage() {
         unwrapProgress={stepId === 'scene-7-unwrap' ? unwrapProgress : 0}
         highlightDiary={stepId === 'scene-8-hub' && !seenDiary}
         highlightPhoto={stepId === 'scene-8-hub' && !seenPhoto}
+        inspectingPhoto={isHandsPhoto}
       />
     ) : undefined;
 
@@ -868,8 +852,8 @@ export function ActOnePage() {
                   {
                     id: 'action-inspect-diary',
                     label: 'Осмотреть дневник',
-                    x: 38.5,
-                    y: 78,
+                    x: 42.5,
+                    y: 86,
                     onSelect: () => {
                       setSeenDiary(true);
                       scheduleStepAfterAction('scene-9-2-01');
@@ -883,7 +867,7 @@ export function ActOnePage() {
                     id: 'action-inspect-photo',
                     label: 'Осмотреть фотографию',
                     x: 63.5,
-                    y: 78,
+                    y: 74,
                     onSelect: () => {
                       setSeenPhoto(true);
                       scheduleStepAfterAction('scene-9-1-01');
@@ -963,6 +947,41 @@ export function ActOnePage() {
       ];
     }
 
+    if (stepId === 'scene-8-hub') {
+      const hubHotspots: GameHotspot[] = [];
+      if (!seenDiary) {
+        hubHotspots.push({
+          id: 'hotspot-desk-diary',
+          label: 'Осмотреть дневник',
+          x: 29.5,
+          y: 23,
+          width: 26,
+          height: 59,
+          hideTooltip: true,
+          onClick: () => {
+            setSeenDiary(true);
+            scheduleStepAfterAction('scene-9-2-01');
+          },
+        });
+      }
+      if (!seenPhoto) {
+        hubHotspots.push({
+          id: 'hotspot-desk-photo',
+          label: 'Осмотреть фотографию',
+          x: 55.6,
+          y: 36.5,
+          width: 15,
+          height: 31.5,
+          hideTooltip: true,
+          onClick: () => {
+            setSeenPhoto(true);
+            scheduleStepAfterAction('scene-9-1-01');
+          },
+        });
+      }
+      return hubHotspots;
+    }
+
     if (stepId === 'scene-9-2-extract') {
       return [
         {
@@ -986,6 +1005,9 @@ export function ActOnePage() {
     handlePickBucket,
     handlePickFlashlight,
     stepId,
+    seenDiary,
+    seenPhoto,
+    scheduleStepAfterAction,
     handleTakeBundle,
     handleExtractTelegram,
   ]);
