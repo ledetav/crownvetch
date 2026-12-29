@@ -21,6 +21,7 @@ import { BlogPage } from './pages/BlogPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { GamePlaceholderPage } from './pages/GamePlaceholderPage';
 import { TzPage } from './pages/TzPage';
+import { WishesPage } from './pages/WishesPage';
 import { getTzHeroDataset } from './services/projectDataStore';
 
 /**
@@ -63,6 +64,8 @@ export function App() {
             <Route path="/act-2" element={<ActTwoPage />} />
             <Route path="/act-3" element={<ActThreePage />} />
             <Route path="/act-4" element={<ActFourPage />} />
+            <Route path="/wishes" element={<WishesPage />} />
+            <Route path="/congratulations" element={<Navigate to="/wishes" replace />} />
             <Route path="/game" element={<GamePlaceholderPage />} />
             {/* Любые неизвестные маршруты ведут на стартовую заглушку */}
             <Route path="*" element={<Navigate to="/" replace />} />

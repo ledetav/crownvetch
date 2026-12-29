@@ -113,6 +113,8 @@ export function ActFourOrionidsBackdrop() {
 
 /** Свойства экрана-постскриптума Сцены 4 Акта IV */
 export interface ActFourPostscriptOverlayProps {
+  /** Переход к странице поздравлений (/wishes) сразу после постскриптума */
+  onOpenWishes?: () => void;
   /** Переход в начало истории (Акт I) */
   onReplayActOne: () => void;
   /** Возврат к началу Акта IV */
@@ -128,6 +130,7 @@ export interface ActFourPostscriptOverlayProps {
  * @returns JSX-разметка эпилога-постскриптума Акта IV.
  */
 export function ActFourPostscriptShowcase({
+  onOpenWishes,
   onReplayActOne,
   onReplayActFour,
   onGoHome,
@@ -198,9 +201,18 @@ export function ActFourPostscriptShowcase({
           </div>
 
           <div className="act4-postscript__actions">
+            {onOpenWishes && (
+              <button
+                type="button"
+                className="game-pause-action game-pause-action--primary"
+                onClick={onOpenWishes}
+              >
+                Поздравления →
+              </button>
+            )}
             <button
               type="button"
-              className="game-pause-action game-pause-action--primary"
+              className={`game-pause-action ${!onOpenWishes ? 'game-pause-action--primary' : ''}`.trim()}
               onClick={onReplayActOne}
             >
               Начать с Акта I
