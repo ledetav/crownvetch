@@ -13,7 +13,6 @@ import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import {
   ACT_THREE_DEDUCTION_INITIAL_NODES,
   ACT_THREE_DEDUCTION_NODES,
-  ACT_THREE_DEDUCTION_QUESTION,
   ACT_THREE_DIARY_SPREAD_CHOICES,
   findActThreeDeductionMatch,
   getActThreeDeductionPairKey,
@@ -171,12 +170,6 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
         <rect width="1280" height="720" fill="url(#act3DeductionGlow)" />
       </svg>
 
-      {/* Верхний вопрос дедукции */}
-      <div className="act3-deduction-question" role="heading" aria-level={2}>
-        <span className="act3-deduction-question__tag">Дедукция · 1859 ↔ 2026</span>
-        <span className="act3-deduction-question__text">{ACT_THREE_DEDUCTION_QUESTION}</span>
-      </div>
-
       {/* Спрайт Лин Вэя в центре */}
       <div className={`act-deduction-sprite ${conclusionUnlocked ? 'act-deduction-sprite--idea' : ''}`}>
         <img
@@ -239,19 +232,10 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
         })}
       </div>
 
-      {/* Нижняя строка комментариев и подсказок дедукции */}
+      {/* Нижняя строка комментариев и подсказок дедукции (финальный вывод подаётся кликом по верхнему золотому облачку) */}
       <div className={`act3-deduction-feedback act3-deduction-feedback--${feedback.tone}`} role="status" aria-live="polite">
         <span className="act3-deduction-feedback__speaker">{feedback.speaker}</span>
         <p className="act3-deduction-feedback__text">{feedback.text}</p>
-        {conclusionUnlocked && (
-          <button
-            type="button"
-            className="act3-deduction-submit"
-            onClick={onComplete}
-          >
-            Подать вывод →
-          </button>
-        )}
       </div>
 
       {/* Отдельная полноэкранная сцена раскрытого PNG-дневника с 4 разворотами и кнопкой выбора */}

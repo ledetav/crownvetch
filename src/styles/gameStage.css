@@ -3508,6 +3508,7 @@
 .act3-lens-blur {
   position: absolute;
   inset: 0;
+  z-index: 12;
   pointer-events: none;
   background:
     radial-gradient(
@@ -3620,18 +3621,21 @@
 }
 
 .act3-deduction-cloud {
-  max-width: 290px;
-  padding: 14px 20px;
+  width: auto;
+  min-width: 150px;
+  max-width: 225px;
+  padding: 9px 14px;
 }
 
 .act3-deduction-cloud__title {
-  font-size: 16.5px;
-  line-height: 1.25;
+  font-size: 13.5px;
+  line-height: 1.22;
 }
 
 .act3-deduction-cloud--conclusion {
-  width: 470px;
-  max-width: none;
+  width: auto;
+  max-width: 400px;
+  padding: 11px 20px;
 }
 
 .act3-deduction-feedback {
