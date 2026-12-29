@@ -1,0 +1,1247 @@
+/**
+ * Сценарные шаги и структура всех 12 сцен Акта III (включая подшаги 5.1–5.5 и 8.1–8.2).
+ * Реализует переключение эпох (2026 / 1859), точное расписание 12-часового таймера HUD
+ * (скрыт в Сценах 1–3, появляется после дедукции в Сцене 4 и доходит до 00:05 → 00:00 в Сцене 12),
+ * спрайты Лин Вэя, Лу Гуана, Чэн Сяоши и Лин Сюаня, а также точки входа во все интерактивы Акта III.
+ */
+import type {
+  GameEpochMode,
+  GameSceneMode,
+  GameSpriteItem,
+  GameSpritePosition,
+  GameWatchState,
+} from '../types/game';
+import { getLinWeiSpriteSrc, getLuGuangSpriteSrc } from './gameCharacterSprites';
+
+/** Тип фоновой декорации для каждого шага Акта III */
+export type ActThreeBackdropKind =
+  | 'studio-morning'
+  | 'studio-evening'
+  | 'cutscene-6'
+  | 'diary-hold'
+  | 'attic-closed'
+  | 'attic-open'
+  | 'workbench-cluttered'
+  | 'workbench-clean'
+  | 'workbench-diary'
+  | 'workbench-spilled'
+  | 'workbench-smudged'
+  | 'cutscene-7'
+  | 'cutscene-8';
+
+/** Тип специального интерактивного состояния на шаге Акта III */
+export type ActThreeInteractiveKind =
+  | 'none'
+  | 'action-close-eyes'
+  | 'hold-read'
+  | 'deduction'
+  | 'hold-inspect-workbench'
+  | 'hold-clear-workbench'
+  | 'minigame-vernier'
+  | 'minigame-prism'
+  | 'minigame-screw'
+  | 'qte-eyepiece'
+  | 'action-write-diary'
+  | 'qte-cassette'
+  | 'action-snatch-papers'
+  | 'minigame-ink-smudge';
+
+/** Идентификатор каждого шага сценария Акта III */
+export type ActThreeStepId =
+  // Сцена 1 — Пробуждение в фотоателье, голос Сяоши в голове
+  | 's1-01'
+  | 's1-02'
+  | 's1-03'
+  | 's1-04'
+  | 's1-action'
+  // Сцена 2 — Катсцена 6 (1859 POV), глитч-срыв, «Стоять. Оба.»
+  | 's2-01'
+  | 's2-02'
+  | 's2-03-glitch'
+  | 's2-04'
+  | 's2-05'
+  // Сцена 3 — Долгое нажатие «Удерживать, чтобы вчитаться»
+  | 's3-01'
+  | 's3-hold'
+  | 's3-02'
+  // Сцена 4 — Правило 12 часов, осмотр мансарды, дедукция #2, появление таймера
+  | 's4-01'
+  | 's4-02'
+  | 's4-deduction'
+  | 's4-03'
+  | 's4-04'
+  // Сцена 5.1 — Подготовка прибора, переход к верстаку
+  | 's5-1-01'
+  | 's5-1-02'
+  | 's5-1-action'
+  // Сцена 5.2 — Захламлённый верстак, телесные детали, тишина внизу
+  | 's5-2-01'
+  | 's5-2-02'
+  | 's5-2-03'
+  | 's5-2-action'
+  // Сцена 5.3 — Калибровка нониуса (#3А)
+  | 's5-3-01'
+  | 's5-3-minigame'
+  | 's5-3-02'
+  // Сцена 5.4 — Пятнашки 3×3 «Оптический уловитель» (#3Б)
+  | 's5-4-01'
+  | 's5-4-minigame'
+  | 's5-4-02'
+  // Сцена 5.5 — Закручивание прижимного винта по кругу (#3В)
+  | 's5-5-01'
+  | 's5-5-minigame'
+  | 's5-5-02'
+  | 's5-5-03'
+  // Сцена 6 — Ночные пробы, окрик Лу Гуана, QTE #4А «Поймать окуляр!»
+  | 's6-01'
+  | 's6-02'
+  | 's6-03'
+  | 's6-qte'
+  | 's6-caught'
+  | 's6-missed'
+  | 's6-04'
+  // Сцена 7 — Полночная поправка, запись в дневнике, срыв зубцов привода
+  | 's7-01'
+  | 's7-02'
+  | 's7-action'
+  | 's7-03'
+  // Сцена 8.1 — Кассета вылетает, QTE #4Б «Перехватить кассету!», разлитые чернила
+  | 's8-1-01'
+  | 's8-1-qte'
+  | 's8-1-caught'
+  | 's8-1-missed'
+  | 's8-1-02'
+  // Сцена 8.2 — Слепое пятно Лу Гуана, спасение писем
+  | 's8-2-01'
+  | 's8-2-02'
+  | 's8-2-action'
+  // Сцена 9 — Катсцена 7 (телеграмма), срыв Сяоши, тихое прозрение Вязеля
+  | 's9-01'
+  | 's9-02'
+  | 's9-03'
+  | 's9-04'
+  // Сцена 10 — Интерактив #5А «Чернильная черта» и прощальная приписка
+  | 's10-01'
+  | 's10-smudge'
+  | 's10-02'
+  // Сцена 11 — Текстовый блок: уборка чертежей и закладка тайника под 3-й половицей
+  | 's11-text'
+  // Сцена 12 — Катсцена 8 (рассвет у окна), таймер 00:05 → 00:00 → белая вспышка в Акт IV
+  | 's12-text'
+  | 's12-final';
+
+/** Описание одного шага сценария Акта III */
+export interface ActThreeStep {
+  /** Идентификатор шага */
+  id: ActThreeStepId;
+  /** Номер и подпись сцены (для стенда и доступности) */
+  sceneLabel: string;
+  /** Режим отображения игровой сцены */
+  mode: GameSceneMode;
+  /** Эпоха сцены (2026 — чистый кадр, 1859 — сепия/виньетка/зерно) */
+  epoch: GameEpochMode;
+  /** Тип фонового слоя */
+  backdrop: ActThreeBackdropKind;
+  /** Состояние HUD-часов (null означает скрытый таймер в Сценах 1–3) */
+  watch: GameWatchState | null;
+  /** Спрайты персонажей на слое z-30 */
+  sprites: GameSpriteItem[];
+  /** Имя говорящего (для визуальной новеллы) */
+  speaker?: string;
+  /** Курсив для мыслей или внутренних голосов */
+  italic?: boolean;
+  /** Скрывать ли нижнее диалоговое окно */
+  hideDialogue?: boolean;
+  /** Выводить ли короткий визуальный эффект глитча канала */
+  glitchEffect?: boolean;
+  /** Активный интерактив на данном шаге */
+  interactive?: ActThreeInteractiveKind;
+  /** Текст реплики или текстового блока */
+  text: string;
+  /** Следующий линейный шаг (если переход не управляется интерактивом) */
+  nextStepId?: ActThreeStepId;
+}
+
+/**
+ * Создаёт спрайт Лин Вэя (Вязеля) для Акта III.
+ * @param moodKey Код эмоции персонажа.
+ * @param moodLabel Подпись эмоции.
+ * @param position Позиция на сцене.
+ * @param active Подсветка активного говорящего.
+ * @returns Объект спрайта GameSpriteItem.
+ */
+function linWei(
+  moodKey: string,
+  moodLabel: string,
+  position: GameSpritePosition,
+  active: boolean,
+): GameSpriteItem {
+  return {
+    id: 'linwei-act3',
+    name: 'Лин Вэй',
+    src: getLinWeiSpriteSrc(moodKey),
+    moodLabel,
+    position,
+    active,
+    flipX: position === 'left' || position === 'left-outer' || position === 'left-inner',
+  };
+}
+
+/**
+ * Создаёт спрайт Лу Гуана для Акта III.
+ * @param moodKey Код эмоции персонажа.
+ * @param moodLabel Подпись эмоции.
+ * @param position Позиция на сцене.
+ * @param active Подсветка активного говорящего.
+ * @returns Объект спрайта GameSpriteItem.
+ */
+function luGuang(
+  moodKey: string,
+  moodLabel: string,
+  position: GameSpritePosition,
+  active: boolean,
+): GameSpriteItem {
+  return {
+    id: 'luguang-act3',
+    name: 'Лу Гуан',
+    src: getLuGuangSpriteSrc(moodKey),
+    moodLabel,
+    position,
+    active,
+    flipX: position === 'left' || position === 'left-outer' || position === 'left-inner',
+  };
+}
+
+/**
+ * Создаёт спрайт-заготовку Лин Сюаня (1859, под управлением Сяоши) для Акта III.
+ * @param moodLabel Подпись эмоции.
+ * @param position Позиция на сцене.
+ * @param active Подсветка активного говорящего.
+ * @returns Объект спрайта GameSpriteItem.
+ */
+function linXuan(
+  moodLabel: string,
+  position: GameSpritePosition,
+  active: boolean,
+): GameSpriteItem {
+  return {
+    id: 'linxuan-act3',
+    name: 'Лин Сюань (Сяоши)',
+    moodLabel,
+    position,
+    active,
+    flipX: position === 'left' || position === 'left-outer' || position === 'left-inner',
+  };
+}
+
+/**
+ * Создаёт объект состояния HUD-таймера для Акта III.
+ * @param time Игровое время в 1859 году (например, '18:10').
+ * @param countdown Оставшееся время до рассвета (например, '11:35').
+ * @param date Дата эпохи (по умолчанию '1859.11.24').
+ * @param mode Визуальный режим табло (по умолчанию 'normal').
+ * @returns Объект GameWatchState.
+ */
+function watch1859(
+  time: string,
+  countdown: string,
+  date = '1859.11.24',
+  mode: GameWatchState['mode'] = 'normal',
+): GameWatchState {
+  return { time, date, countdown, mode };
+}
+
+/** Карта всех шагов сценария Акта III */
+export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
+  // =========================================================================
+  // СЦЕНА 1 — Пробуждение в фотоателье, голос Сяоши в голове
+  // =========================================================================
+  's1-01': {
+    id: 's1-01',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'Вязкая тяжесть в голове отпускает не сразу. Одна лапа намертво вцепилась в край стойки, другая прижимает раскрытый дневник предка. Лу Гуан напротив замер, его взгляд мечется между дагеротипом и мной.',
+    nextStepId: 's1-02',
+  },
+  's1-02': {
+    id: 's1-02',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Я перевёл взгляд туда, где секунду назад стоял второй парень — там пустой воздух и тихо покачивающийся стул.\n— К-куда он делся?!',
+    nextStepId: 's1-03',
+  },
+  's1-03': {
+    id: 's1-03',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши (в голове)',
+    italic: true,
+    text: '— Лу Гуан? Эй, Лу Гуан! Я, кажись, в фотку случайно попал..',
+    nextStepId: 's1-04',
+  },
+  's1-04': {
+    id: 's1-04',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— В какую ещё «фотку»?! — вырвалось у меня вслух. В ту же секунду голос в голове шарахнулся и взвизгнул: «А-а-а! Ты кто вообще?! Почему ты у меня в башке?!»',
+    nextStepId: 's1-action',
+  },
+  's1-action': {
+    id: 's1-action',
+    sceneLabel: 'Сцена 1 · Действие',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    hideDialogue: true,
+    interactive: 'action-close-eyes',
+    text: '',
+  },
+
+  // =========================================================================
+  // СЦЕНА 2 — Катсцена 6 (1859 POV), глитч-срыв, «Стоять. Оба.»
+  // =========================================================================
+  's2-01': {
+    id: 's2-01',
+    sceneLabel: 'Сцена 2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'cutscene-6',
+    watch: null,
+    sprites: [],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Едва я зажмурился, перед глазами проступила полутёмная мансарда, оплывшие свечи, ворох чертежей — и чужие испачканные в чернилах лапы, надевающие латунную крышку на объектив камеры на штативе прямо перед собой.\n— Погоди… камера прямо передо мной?! Это был автопортрет?!',
+    nextStepId: 's2-02',
+  },
+  's2-02': {
+    id: 's2-02',
+    sceneLabel: 'Сцена 2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'cutscene-6',
+    watch: null,
+    sprites: [],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— У меня лапы все в чернилах, и тело какое-то тяжёлое, гудит, будто вытолкнуть меня пытается! Лу Гуан, я сейчас хлопну и вылезу обратно!',
+    nextStepId: 's2-03-glitch',
+  },
+  's2-03-glitch': {
+    id: 's2-03-glitch',
+    sceneLabel: 'Сцена 2 · Сбой канала',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    glitchEffect: true,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Я резко распахнул глаза и отшатнулся от стойки, почти срывая лапы с дневника:\n— Четыре дня без сна, кофе натощак… Нет, это галлюцинация. Микроинсульт. Куда вы дели второго парня?!\nВ тот же миг Сяоши в 1859 вскинул ладони — и воздух между нами рвануло жёстким визуальным шумом.',
+    nextStepId: 's2-04',
+  },
+  's2-04': {
+    id: 's2-04',
+    sceneLabel: 'Сцена 2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: '— Стоять. Оба. Лапы на дневник — немедленно. Чэн Сяоши, опусти руки!',
+    nextStepId: 's2-05',
+  },
+  's2-05': {
+    id: 's2-05',
+    sceneLabel: 'Сцена 2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: '— Слушай внимательно. Мой напарник сейчас внутри этого дагеротипа, а ветхая 160-летняя пластина не выдержит аварийного разрыва — отдача ударит прямо по нему. И сразу условие: ни одна живая душа не узнает о случившемся. Даже Цяо Лин. Понятно?',
+    nextStepId: 's3-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 3 — Интерактив #1 (удержание «Удерживать, чтобы вчитаться»)
+  // =========================================================================
+  's3-01': {
+    id: 's3-01',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: '— Стоило тебе ослабить лапы на страницах, как канал сразу просел. Не просто держись за бумагу — вчитайся в записи. Мне нужно проверить, стабилизирует ли это связь.',
+    nextStepId: 's3-hold',
+  },
+  's3-hold': {
+    id: 's3-hold',
+    sceneLabel: 'Сцена 3 · Интерактив #1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'diary-hold',
+    watch: null,
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'hold-read',
+    text: '',
+  },
+  's3-02': {
+    id: 's3-02',
+    sceneLabel: 'Сцена 3',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'Размытие со страниц полностью ушло, и гул в висках стих. Как учёный я обязан признать воспроизводимый результат: моя связь держится через личные рукописи — чем глубже я вникаю в ход мыслей автора, тем устойчивее канал. Ещё предстоит разобраться, как именно это работает.',
+    nextStepId: 's4-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 4 — Правило 12 часов, осмотр мансарды, дедукция #2, старт таймера
+  // =========================================================================
+  's4-01': {
+    id: 's4-01',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('sighing', 'вздыхающий', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: '— У нас максимум двенадцать часов. Прошлое я сейчас вижу не целиком, а лишь тремя обрывками впереди: какой-то оптический прибор, чистое звёздное небо и разлитые чернила. Я оставляю тебя в канале строго ради того, чтобы безопасно вывести Сяоши. Чэн Сяоши, осмотрись вокруг.',
+    nextStepId: 's4-02',
+  },
+  's4-02': {
+    id: 's4-02',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('задумчивый', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— Так… за узким слуховым окном темно. На верстаке закрытая крышкой камера на штативе, рядом чугунная ртутная баня над спиртовкой — до сих пор тёплая! У окна стоит нетронутый латунный прибор, на столе карманные часы с откинутой крышкой — ровно 5:45, — стопка нераспечатанных писем и та самая записная книжка.',
+    nextStepId: 's4-deduction',
+  },
+  's4-deduction': {
+    id: 's4-deduction',
+    sceneLabel: 'Сцена 4 · Дедукция #2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'deduction',
+    text: '',
+  },
+  's4-03': {
+    id: 's4-03',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('idea', 'поймавший идею', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— Значит, точка входа — около 17:45 вечера 24 ноября 1859 года. Впереди двенадцать часов до рассвета в 05:45. Двадцать пять минут уже ушли на панику, калибровку и расчёт — осталось 11 часов 35 минут.',
+    nextStepId: 's4-04',
+  },
+  's4-04': {
+    id: 's4-04',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('sighing', 'вздыхающий', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Поняв, что просидеть за прилавком придётся до самого позднего вечера, Лу Гуан молча придвинул ко мне второй жёсткий деревянный стул.\n— Садись. До рассвета в 1859-м мы никуда не отойдём.',
+    nextStepId: 's5-1-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 5.1 — Подготовка прибора, осмотр верстака (−15 мин → 11:20)
+  // =========================================================================
+  's5-1-01': {
+    id: 's5-1-01',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:25', '11:20'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linXuan('недовольный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— Бр-р, дубак-то какой под этой крышей! Лу Гуан говорит подготовить прибор к ночным наблюдениям, чтобы не поломать прошлое — да я в этих телескопах и формулах вообще ничего не смыслю! Обычный фотик я ещё настрою, а тут шкалы какие-то, градусы…',
+    nextStepId: 's5-1-02',
+  },
+  's5-1-02': {
+    id: 's5-1-02',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:25', '11:20'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— Спокойно, я переведу формулы из дневника в простые шаги. Лу Гуан всё равно сквозь остаточный шум мелких делений не различает. Подойди поближе к верстаку, мне нужно видеть, с чем мы имеем дело.',
+    nextStepId: 's5-1-action',
+  },
+  's5-1-action': {
+    id: 's5-1-action',
+    sceneLabel: 'Сцена 5.1 · Действие',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:25', '11:20'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'hold-inspect-workbench',
+    text: '',
+  },
+
+  // =========================================================================
+  // СЦЕНА 5.2 — Захламлённый верстак, телесные детали (−15 мин → 11:05)
+  // =========================================================================
+  's5-2-01': {
+    id: 's5-2-01',
+    sceneLabel: 'Сцена 5.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-cluttered',
+    watch: watch1859('18:40', '11:05'),
+    sprites: [linXuan('недовольный', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— Уф, как тут въедливо пахнет реактивами… Кружка вон ледяная, спину тянет так, будто я сутки не разгибался, и все лапы в старых чернилах. Слушай… а что внизу такая мёртвая тишина? Он тут вообще один, что ли, живёт?',
+    nextStepId: 's5-2-02',
+  },
+  's5-2-02': {
+    id: 's5-2-02',
+    sceneLabel: 'Сцена 5.2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:40', '11:05'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'Я смотрю на его ручной инструмент сквозь чужие глаза и невольно сравниваю со своим тёплым диваном, ноутбуком и графиками курсовой. В XIX веке астрофотография и астрофизика только делали первые шаги — и всё это предок тащил голыми лапами.',
+    nextStepId: 's5-2-03',
+  },
+  's5-2-03': {
+    id: 's5-2-03',
+    sceneLabel: 'Сцена 5.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-cluttered',
+    watch: watch1859('18:40', '11:05'),
+    sprites: [linWei('neutral', 'обычный', 'left', true)],
+    speaker: 'Лин Вэй',
+    text: '— В таком завале ни шкалу не выставить, ни линзы не перебрать. Освободи центр верстака — сдвинь черновики, склянки и тряпки в сторону и сними кожух с оптического узла.',
+    nextStepId: 's5-2-action',
+  },
+  's5-2-action': {
+    id: 's5-2-action',
+    sceneLabel: 'Сцена 5.2 · Действие',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-cluttered',
+    watch: watch1859('18:40', '11:05'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'hold-clear-workbench',
+    text: '',
+  },
+
+  // =========================================================================
+  // СЦЕНА 5.3 — Калибровка нониуса #3А (−30 мин → 10:35)
+  // =========================================================================
+  's5-3-01': {
+    id: 's5-3-01',
+    sceneLabel: 'Сцена 5.3',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:10', '10:35'),
+    sprites: [
+      linWei('idea', 'поймавший идею', 'left', true),
+      linXuan('задумчивый', 'right', false),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— Отлично, стол чистый. Теперь выставляем угол склонения на латунном нониусе по формуле с третьего разворота: 42° 30\' плюс поправка на атмосферную рефракцию 2° 15\'. Итого нужно поймать ровно 44° 45\'.',
+    nextStepId: 's5-3-minigame',
+  },
+  's5-3-minigame': {
+    id: 's5-3-minigame',
+    sceneLabel: 'Сцена 5.3 · Нониус #3А',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:10', '10:35'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'minigame-vernier',
+    text: '',
+  },
+  's5-3-02': {
+    id: 's5-3-02',
+    sceneLabel: 'Сцена 5.3',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:10', '10:35'),
+    sprites: [
+      linWei('thoughtful', 'задумчивый', 'left', true),
+      linXuan('недовольный', 'right', false),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— Щёлкнуло! Угол 44° 45\' зафиксирован. Но прежде чем открывать створку окна, надо выставить подвижные призмы в латунной обойме — иначе звёзды разъедутся.\n— Да сколько тут ещё мелких винтиков?! — бурчит Сяоши.',
+    nextStepId: 's5-4-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 5.4 — Пятнашки 3×3 «Оптический уловитель» #3Б (−25 мин → 10:10)
+  // =========================================================================
+  's5-4-01': {
+    id: 's5-4-01',
+    sceneLabel: 'Сцена 5.4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:35', '10:10'),
+    sprites: [
+      linWei('thoughtful', 'задумчивый', 'left', true),
+      linXuan('задумчивый', 'right', false),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— Снимай кассету и откидывай крышку. Видишь восемь стеклянных призменных модулей с римскими цифрами I–VIII? Собери оптическую схему по порядку, чтобы лучи сошлись без зазоров.',
+    nextStepId: 's5-4-minigame',
+  },
+  's5-4-minigame': {
+    id: 's5-4-minigame',
+    sceneLabel: 'Сцена 5.4 · Призмы #3Б',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:35', '10:10'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'minigame-prism',
+    text: '',
+  },
+  's5-4-02': {
+    id: 's5-4-02',
+    sceneLabel: 'Сцена 5.4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:35', '10:10'),
+    sprites: [
+      linWei('idea', 'поймавший идею', 'left', true),
+      linXuan('недовольный', 'right', false),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— Последний модуль встал в паз идеально! Захлопывай крышку… стой, при наклоне она чуть люфтит. Если на морозе призма собьётся, вся сборка насмарку — нужно намертво затянуть прижимной винт.',
+    nextStepId: 's5-5-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 5.5 — Закручивание винта по кругу #3В (−15 мин → 09:55)
+  // =========================================================================
+  's5-5-01': {
+    id: 's5-5-01',
+    sceneLabel: 'Сцена 5.5',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [linXuan('задумчивый', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— Ох и тугая же резьба на старой смазке… Ладно, перехвачу поудобнее и докручу до упора!',
+    nextStepId: 's5-5-minigame',
+  },
+  's5-5-minigame': {
+    id: 's5-5-minigame',
+    sceneLabel: 'Сцена 5.5 · Винт #3В',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'minigame-screw',
+    text: '',
+  },
+  's5-5-02': {
+    id: 's5-5-02',
+    sceneLabel: 'Сцена 5.5',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      linWei('warm-smirk', 'с тёплой усмешкой', 'left', false),
+      linXuan('воодушевлённый', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— Готово! Сидит как влитой! И знаешь… тело больше вообще не сопротивляется. Даже теплее как-то стало.',
+    nextStepId: 's5-5-03',
+  },
+  's5-5-03': {
+    id: 's5-5-03',
+    sceneLabel: 'Сцена 5.5',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('warm-smirk', 'с тёплой усмешкой', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: '— Резонанс вышел на максимум, туман перед глазами заметно рассеялся. Хорошая работа. Теперь открывай створку — начинаются ночные наблюдения.',
+    nextStepId: 's6-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 6 — Ночные пробы на морозе, QTE #4А «Поймать окуляр!» (−3ч 15м → 06:40)
+  // =========================================================================
+  's6-01': {
+    id: 's6-01',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('23:05', '06:40'),
+    sprites: [
+      linWei('upset', 'расстроенный', 'left', false),
+      linXuan('недовольный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Створка под крышей распахнута в морозную безлунную ночь. За три часа пробы одна за другой идут под откос: тепловые потоки в остывающей трубе размазывают звёзды, масло в приводе вязнет, а мокроколлодионные пластины пересыхают быстрее, чем слабый свет оставляет на них след.',
+    nextStepId: 's6-02',
+  },
+  's6-02': {
+    id: 's6-02',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('23:05', '06:40'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linXuan('испуганный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'На посеребрённое зеркало моментально садится конденсат. Сяоши на рефлексе тянет рукав к стеклу — и Лу Гуан резко рявкает прямо в голову:\n— Не смей! Поцарапаешь покрытие — изменишь прошлое!',
+    nextStepId: 's6-03',
+  },
+  's6-03': {
+    id: 's6-03',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('23:05', '06:40'),
+    sprites: [linXuan('испуганный', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'От окрика закоченевшие пальцы дёргаются — и сменный стеклянный окуляр в латунной оправе выскальзывает из второй лапы и летит прямо к полу!',
+    nextStepId: 's6-qte',
+  },
+  's6-qte': {
+    id: 's6-qte',
+    sceneLabel: 'Сцена 6 · QTE #4А',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('23:05', '06:40'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'qte-eyepiece',
+    text: '',
+  },
+  's6-caught': {
+    id: 's6-caught',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('23:05', '06:40'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linXuan('испуганный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'В акробатическом броске Сяоши перехватывает окуляр в паре сантиметров от досок, все трое судорожно выдыхают — и тут он опускает взгляд на брошенный на пол толстый шерстяной плед.\n— …Серьёзно? Он бы и так на мягкое упал!',
+    nextStepId: 's6-04',
+  },
+  's6-missed': {
+    id: 's6-missed',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('23:05', '06:40'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linXuan('задумчивый', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Все трое замирают в ужасе, ожидая звона стекла — но раздаётся глухой мягкий шлепок. Целёхонький окуляр закатывается в складки старого тёплого пальто у ног.\n— Фух… повезло, что он тут вещи по полу раскидал.',
+    nextStepId: 's6-04',
+  },
+  's6-04': {
+    id: 's6-04',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('23:05', '06:40'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('upset', 'расстроенный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'За витриной ателье в 2026-м уже сгущаются сумерки и зажигаются фонари. Я прикрываю глаза и ловлю горькое прозрение: предок не ошибся в формулах — он просто попытался в одиночку прыгнуть выше потолка технологий своего века.',
+    nextStepId: 's7-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 7 — Полночная поправка, запись в дневнике (−55 мин → 05:45)
+  // =========================================================================
+  's7-01': {
+    id: 's7-01',
+    sceneLabel: 'Сцена 7',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [
+      linWei('idea', 'поймавший идею', 'left', true),
+      linXuan('воодушевлённый', 'right', false),
+    ],
+    speaker: 'Лин Вэй',
+    text: '— Погоди… Около полуночи влажность упала ещё сильнее! В таблице рефракции действительно есть крошечный сдвиг — буквально те самые две угловые секунды!',
+    nextStepId: 's7-02',
+  },
+  's7-02': {
+    id: 's7-02',
+    sceneLabel: 'Сцена 7',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linXuan('воодушевлённый', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Подхваченный лихорадочным упрямством носителя, Сяоши бросается к верстаку:\n— Так значит, всё сошлось?! Срочно записываю в дневник и запускаю привод ещё раз!',
+    nextStepId: 's7-action',
+  },
+  's7-action': {
+    id: 's7-action',
+    sceneLabel: 'Сцена 7 · Действие',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-clean',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'action-write-diary',
+    text: '',
+  },
+  's7-03': {
+    id: 's7-03',
+    sceneLabel: 'Сцена 7',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('воодушевлённый', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Сам, без всякой диктовки, он торопливо выводит на четвёртом развороте: «Расчёты сошлись! Сегодня я наконец-то смогу завершить—» и тянется запустить часовой привод. В ту же секунду раздаётся резкий металлический скрежет сорванных зубцов!',
+    nextStepId: 's8-1-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 8.1 — QTE #4Б «Перехватить кассету!» и разлитые чернила (−5 мин → 05:40)
+  // =========================================================================
+  's8-1-01': {
+    id: 's8-1-01',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linXuan('испуганный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Загустевшее на морозе масло окончательно срывает зубцы привода — тяжёлая оптическая кассета вылетает из паза прямо к краю верстака!',
+    nextStepId: 's8-1-qte',
+  },
+  's8-1-qte': {
+    id: 's8-1-qte',
+    sceneLabel: 'Сцена 8.1 · QTE #4Б',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'qte-cassette',
+    text: '',
+  },
+  's8-1-caught': {
+    id: 's8-1-caught',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      linWei('scared', 'испуганный', 'left', false),
+      linXuan('испуганный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Сяоши в последний миг перехватывает тяжёлую кассету на лету и выдыхает — но резким разворотом локтя сбивает открытую чернильницу, и та с глухим стуком валится на бок!',
+    nextStepId: 's8-1-02',
+  },
+  's8-1-missed': {
+    id: 's8-1-missed',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      linWei('scared', 'испуганный', 'left', false),
+      linXuan('испуганный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Кассета тяжело падает на стопку черновиков и кожаный футляр — стекло цело, но ударом отшвыривает открытую чернильницу, и та кувырком катится по верстаку!',
+    nextStepId: 's8-1-02',
+  },
+  's8-1-02': {
+    id: 's8-1-02',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'Густая буро-чёрная волна заливает свежую восторженную строчку в дневнике и стремительно ползёт к стопке нераспечатанных писем с 18 ноября.',
+    nextStepId: 's8-2-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 8.2 — Слепое пятно Лу Гуана, спасение писем (−5 мин → 05:35)
+  // =========================================================================
+  's8-2-01': {
+    id: 's8-2-01',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:10', '05:35', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: '— Не трогай ничего! Не лезь! Я не вижу, что дальше на этом стыке — не смей менять прошлое!',
+    nextStepId: 's8-2-02',
+  },
+  's8-2-02': {
+    id: 's8-2-02',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:10', '05:35', '1859.11.25'),
+    sprites: [linXuan('недовольный', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— Да чернила сейчас всю пачку писем сожрут! К чёрту, я их выдерну!',
+    nextStepId: 's8-2-action',
+  },
+  's8-2-action': {
+    id: 's8-2-action',
+    sceneLabel: 'Сцена 8.2 · Действие',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:10', '05:35', '1859.11.25'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'action-snatch-papers',
+    text: '',
+  },
+
+  // =========================================================================
+  // СЦЕНА 9 — Катсцена 7 (телеграмма), срыв Сяоши (−15 мин → 05:20)
+  // =========================================================================
+  's9-01': {
+    id: 's9-01',
+    sceneLabel: 'Сцена 9',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'cutscene-7',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Из стопки на центр верстака вылетает заляпанный по краям телеграфный бланк со штампом 22 ноября. Лу Гуан уже набирает воздух, чтобы отчитать напарника — но осекается, когда Сяоши читает вслух:\n«Кому: г-ну Лин Сюаню… малыш сегодня сделал свои первые шаги… тянулся к окну… очень ждём тебя…»',
+    nextStepId: 's9-02',
+  },
+  's9-02': {
+    id: 's9-02',
+    sceneLabel: 'Сцена 9',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('расстроенный', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: '— Два дня… Она два дня лежала у него под локтем, пока он тут гонялся за светом звёзд, а семья уехала полмесяца назад! Нет, я не могу — я прямо сейчас брошу это железо, добегу до станции, отправлю ответ, чтобы малыш не ждал напрасно!',
+    nextStepId: 's9-03',
+  },
+  's9-03': {
+    id: 's9-03',
+    sceneLabel: 'Сцена 9',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [
+      luGuang('sighing', 'вздыхающий', 'left', true),
+      linWei('upset', 'расстроенный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: '— Чэн Сяоши, остановись. — В голосе Лу Гуана нет ни капли упрёка, только твёрдое знание, какую именно рану задели эти строчки. — Ты сам знаешь: правила времени нарушать нельзя.',
+    nextStepId: 's9-04',
+  },
+  's9-04': {
+    id: 's9-04',
+    sceneLabel: 'Сцена 9',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Я смотрю на раскрытую последнюю страницу дневника под своими лапами и тихо выдыхаю:\n— Погодите… ничего не сломано. Он действительно сам закрыл проект в ту ночь.',
+    nextStepId: 's10-01',
+  },
+
+  // =========================================================================
+  // СЦЕНА 10 — Интерактив #5А «Чернильная черта» (−20 мин → 05:00)
+  // =========================================================================
+  's10-01': {
+    id: 's10-01',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:45', '05:00', '1859.11.25'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linXuan('расстроенный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Успокоив дыхание, Сяоши возвращается к залитому чернилами верстаку. Пора закрыть последний узел этой ночи — перечеркнуть недописанную строчку.',
+    nextStepId: 's10-smudge',
+  },
+  's10-smudge': {
+    id: 's10-smudge',
+    sceneLabel: 'Сцена 10 · Чернильная черта #5А',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:45', '05:00', '1859.11.25'),
+    sprites: [],
+    hideDialogue: true,
+    interactive: 'minigame-ink-smudge',
+    text: '',
+  },
+  's10-02': {
+    id: 's10-02',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-smudged',
+    watch: watch1859('00:45', '05:00', '1859.11.25'),
+    sprites: [
+      linWei('thoughtful', 'задумчивый', 'left', false),
+      linXuan('обычный', 'right', true),
+    ],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Жирная бурая полоса закрывает прерванную строчку. Дрожащей от холода и потрясения рукой Сяоши выводит внизу ту самую прощальную приписку из Акта I: «Это того не стоит.. Чертежи я спрятал, чтобы никто не наступил на те же грабли, что и я, проект закрыт навсегда».',
+    nextStepId: 's11-text',
+  },
+
+  // =========================================================================
+  // СЦЕНА 11 — Текстовый блок: уборка чертежей и тайник (−2ч 45м → 02:15)
+  // =========================================================================
+  's11-text': {
+    id: 's11-text',
+    sceneLabel: 'Сцена 11',
+    mode: 'text_quest',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('03:30', '02:15', '1859.11.25'),
+    sprites: [],
+    text: 'Дальше всё складывалось само собой — тихо и без споров, будто каждый из троих уже точно знал свою часть дела. По подсказке Лу Гуана Сяоши аккуратно убрал папку с расчётами и чертежами оптического прибора в потайное двойное дно секретера у стены — туда, где её не найдут случайно, но сможет отыскать тот, кто поймёт, где искать.\n\nЗатем сложил заляпанную по краям телеграмму (сырые чернила окончательно съели рукописные строки адреса, оставив лишь шапку и имя), вложил её между последними страницами дневника и вместе с остывшей серебряной пластинкой автопортрета плотно завернул в чистую льняную холстину.\n\nВ 2026 году Вязель, прикрыв глаза, на миг замер, узнавая знакомые тёмные стропила: мансарда предка была тем самым верхним этажом прямо над его гостиной. По его тихой наводке Сяоши прошёл вглубь под скошенный скат крыши, приподнял третью доску у стропильной балки — там, где спустя полтора века встанет тяжёлый покатый сундук, — и бережно опустил свёрток в сухое подполье.',
+    nextStepId: 's12-text',
+  },
+
+  // =========================================================================
+  // СЦЕНА 12 — Катсцена 8 (рассвет у окна), таймер 00:05 → 00:00 → вспышка
+  // =========================================================================
+  's12-text': {
+    id: 's12-text',
+    sceneLabel: 'Сцена 12',
+    mode: 'text_quest',
+    epoch: '1859',
+    backdrop: 'cutscene-8',
+    watch: watch1859('05:40', '00:05', '1859.11.25', 'flash'),
+    sprites: [],
+    text: 'Дорожный саквояж уже стоял у двери, собранный к первому утреннему дилижансу. Сяоши прикрутил фитиль масляной лампы, оставив в глубине комнаты лишь догорающий огарок свечи, подошёл к распахнутому окну и опёрся сложенными предплечьями о холодный деревянный подоконник. Небо на востоке уже начинало светлеть — глубокая ночная чернота уступала место холодной предрассветной синеве.\n\nВязель смотрел на этот тихий рассвет сквозь чужую память и чувствовал странное облегчение. Предок не сдался и не сломался, просто выбрал живые звёзды, чей свет не видел уже очень и очень давно.',
+    nextStepId: 's12-final',
+  },
+  's12-final': {
+    id: 's12-final',
+    sceneLabel: 'Сцена 12 · Финал',
+    mode: 'text_quest',
+    epoch: '1859',
+    backdrop: 'cutscene-8',
+    watch: watch1859('05:45', '00:00', '1859.11.25', 'flash'),
+    sprites: [],
+    text: 'В голове прозвучал тихий, ровный голос Лу Гуана: «Пять минут». Сяоши лишь едва заметно кивнул предрассветному небу. И почти под самый конец спросил, суждено ли ему встретиться с роднёй. Лу Гуан промолчал.\n\nСтрелка дошла до нуля — и мир снова накрыло слепящее белое полотно, выбрасывая всех троих обратно.',
+  },
+};
+
+/**
+ * Преобразует необязательный URL-параметр `?scene=` в валидный стартовый шаг Акта III.
+ * @param sceneParam Значение query-параметра scene.
+ * @returns Идентификатор шага Акта III.
+ */
+export function resolveInitialActThreeStep(sceneParam: string | null): ActThreeStepId {
+  if (!sceneParam) {
+    return 's1-01';
+  }
+  if (Object.prototype.hasOwnProperty.call(ACT_THREE_STEPS, sceneParam)) {
+    return sceneParam as ActThreeStepId;
+  }
+  const aliases: Record<string, ActThreeStepId> = {
+    '1': 's1-01',
+    '2': 's2-01',
+    '3': 's3-01',
+    '4': 's4-01',
+    deduction: 's4-deduction',
+    '5.1': 's5-1-01',
+    '5.2': 's5-2-01',
+    '5.3': 's5-3-01',
+    vernier: 's5-3-minigame',
+    '5.4': 's5-4-01',
+    prism: 's5-4-minigame',
+    '5.5': 's5-5-01',
+    screw: 's5-5-minigame',
+    '6': 's6-01',
+    '7': 's7-01',
+    '8.1': 's8-1-01',
+    '8.2': 's8-2-01',
+    '9': 's9-01',
+    '10': 's10-01',
+    smudge: 's10-smudge',
+    '11': 's11-text',
+    '12': 's12-text',
+  };
+  return aliases[sceneParam] ?? 's1-01';
+}

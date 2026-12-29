@@ -18,6 +18,7 @@ import {
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_STEPS,
 } from './actOneScript';
+import { ACT_THREE_STEPS } from './actThreeScript';
 import {
   ACT_TWO_BEDROOM_BG,
   ACT_TWO_LIVING_ROOM_BG,
@@ -102,7 +103,7 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
   },
   3: {
     backgrounds: [],
-    sprites: [],
+    sprites: collectScriptSpritePaths(ACT_THREE_STEPS),
     items: [],
   },
   4: {

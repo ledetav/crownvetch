@@ -5,6 +5,7 @@
  * страницы игрок возвращался ровно на ту точку, где остановился.
  */
 import { ACT_ONE_STEPS, type ActOneStepId } from '../data/actOneScript';
+import { ACT_THREE_STEPS, type ActThreeStepId } from '../data/actThreeScript';
 import { ACT_TWO_STEPS, type ActTwoStepId } from '../data/actTwoScript';
 import type { GameActId } from '../data/gameActAssets';
 import type { GameLogEntry } from '../types/game';
@@ -43,6 +44,14 @@ export interface SavedActTwoProgress {
   logEntries: GameLogEntry[];
 }
 
+/** Сохранённое состояние прохождения Акта III */
+export interface SavedActThreeProgress {
+  /** Точный идентификатор шага Акта III (якорь точки остановки) */
+  stepId: ActThreeStepId;
+  /** История пройденных реплик Акта III для системного окна «Лог» */
+  logEntries: GameLogEntry[];
+}
+
 /** Полный снимок автосохранения игры в localStorage */
 export interface SavedGameProgress {
   /** Версия формата сохранения */
@@ -55,6 +64,8 @@ export interface SavedGameProgress {
   actOne?: SavedActOneProgress;
   /** Снимок состояния Акта II (если игрок уже начинал Акт II) */
   actTwo?: SavedActTwoProgress;
+  /** Снимок состояния Акта III (если игрок уже начинал Акт III) */
+  actThree?: SavedActThreeProgress;
 }
 
 /**
@@ -73,6 +84,15 @@ function isValidActOneStepId(value: unknown): value is ActOneStepId {
  */
 function isValidActTwoStepId(value: unknown): value is ActTwoStepId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACT_TWO_STEPS, value);
+}
+
+/**
+ * Проверяет, является ли переданная строка валидным идентификатором шага Акта III.
+ * @param value Проверяемое значение.
+ * @returns true, если шаг существует в ACT_THREE_STEPS.
+ */
+function isValidActThreeStepId(value: unknown): value is ActThreeStepId {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACT_THREE_STEPS, value);
 }
 
 /**
@@ -105,6 +125,7 @@ function sanitizeLogEntries(raw: unknown): GameLogEntry[] {
           : undefined,
       speaker: typeof candidate.speaker === 'string' ? candidate.speaker : undefined,
       italic: typeof candidate.italic === 'boolean' ? candidate.italic : undefined,
+      time: typeof candidate.time === 'string' ? candidate.time : undefined,
     });
   }
 
@@ -179,12 +200,25 @@ export function loadGameProgress(): SavedGameProgress | null {
       }
     }
 
+    let actThree: SavedActThreeProgress | undefined;
+    if (
+      parsed.actThree &&
+      typeof parsed.actThree === 'object' &&
+      isValidActThreeStepId(parsed.actThree.stepId)
+    ) {
+      actThree = {
+        stepId: parsed.actThree.stepId,
+        logEntries: sanitizeLogEntries(parsed.actThree.logEntries),
+      };
+    }
+
     return {
       version: 1,
       actId,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
       actOne,
       actTwo,
+      actThree,
     };
   } catch {
     return null;
@@ -205,7 +239,7 @@ function writeGameProgress(snapshot: SavedGameProgress): void {
 
 /**
  * Сохраняет текущую точку остановки Акта I (точную фразу, флаги и историю лога),
- * не затирая ранее сохранённую точку Акта II.
+ * не затирая ранее сохранённые точки остальных актов.
  * @param actOneState Актуальное состояние прохождения Акта I.
  */
 export function saveActOneProgress(actOneState: SavedActOneProgress): void {
@@ -219,12 +253,13 @@ export function saveActOneProgress(actOneState: SavedActOneProgress): void {
       logEntries: actOneState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
     },
     actTwo: previous?.actTwo,
+    actThree: previous?.actThree,
   });
 }
 
 /**
  * Сохраняет текущую точку остановки Акта II (точную фразу и историю лога),
- * не затирая ранее сохранённую точку Акта I.
+ * не затирая ранее сохранённые точки остальных актов.
  * @param actTwoState Актуальное состояние прохождения Акта II.
  */
 export function saveActTwoProgress(actTwoState: SavedActTwoProgress): void {
@@ -237,6 +272,27 @@ export function saveActTwoProgress(actTwoState: SavedActTwoProgress): void {
     actTwo: {
       ...actTwoState,
       logEntries: actTwoState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
+    },
+    actThree: previous?.actThree,
+  });
+}
+
+/**
+ * Сохраняет текущую точку остановки Акта III (шаг и историю лога),
+ * не затирая ранее сохранённые точки остальных актов.
+ * @param actThreeState Актуальное состояние прохождения Акта III.
+ */
+export function saveActThreeProgress(actThreeState: SavedActThreeProgress): void {
+  const previous = loadGameProgress();
+  writeGameProgress({
+    version: 1,
+    actId: 3,
+    updatedAt: Date.now(),
+    actOne: previous?.actOne,
+    actTwo: previous?.actTwo,
+    actThree: {
+      ...actThreeState,
+      logEntries: actThreeState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
     },
   });
 }
@@ -254,5 +310,6 @@ export function saveCurrentActProgress(actId: GameActId): void {
     updatedAt: Date.now(),
     actOne: previous?.actOne,
     actTwo: previous?.actTwo,
+    actThree: previous?.actThree,
   });
 }

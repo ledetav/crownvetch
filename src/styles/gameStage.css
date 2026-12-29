@@ -3468,6 +3468,629 @@
   }
 }
 
+/* ==========================================================================
+   Акт III: глитч-срыв канала, объективное размытие, дедукция и мини-игры
+   ========================================================================== */
+.act3-lens-blur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, 0) 24%,
+      rgba(56, 198, 214, 0.14) 58%,
+      rgba(232, 166, 78, 0.18) 82%,
+      rgba(10, 14, 18, 0.72) 100%
+    );
+  transition: opacity 0.12s linear;
+}
+
+.act3-glitch-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(56, 206, 224, 0.14) 0px,
+      rgba(56, 206, 224, 0.14) 2px,
+      rgba(214, 54, 56, 0.1) 2px,
+      rgba(0, 0, 0, 0) 6px
+    );
+  mix-blend-mode: screen;
+  animation: act3ChannelGlitch 0.42s steps(2, end) infinite;
+}
+
+@keyframes act3ChannelGlitch {
+  0% {
+    opacity: 0.85;
+    transform: translateX(0);
+  }
+  33% {
+    opacity: 0.45;
+    transform: translateX(-4px);
+  }
+  66% {
+    opacity: 0.9;
+    transform: translateX(4px);
+  }
+  100% {
+    opacity: 0.55;
+    transform: translateX(0);
+  }
+}
+
+.act3-hold-read {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.act3-hold-read__btn {
+  pointer-events: auto;
+}
+
+.act3-hold-read__warning {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  background: rgba(18, 12, 14, 0.92);
+  border: 1px solid rgba(214, 54, 56, 0.78);
+  color: #f7b8b9;
+  font-family: var(--font-condensed);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+}
+
+/* Фонтейнская дедукция Акта III */
+.act3-deduction-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.act3-deduction-question {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 24px;
+  background: rgba(10, 17, 22, 0.88);
+  border: 1px solid rgba(232, 190, 103, 0.36);
+}
+
+.act3-deduction-question__tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--glitch-cyan);
+}
+
+.act3-deduction-question__text {
+  font-family: var(--font-condensed);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: #f5eedf;
+}
+
+.act3-deduction-cloud {
+  max-width: 290px;
+  padding: 14px 20px;
+}
+
+.act3-deduction-cloud__title {
+  font-size: 16.5px;
+  line-height: 1.25;
+}
+
+.act3-deduction-cloud--conclusion {
+  width: 470px;
+  max-width: none;
+}
+
+.act3-deduction-feedback {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 22px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 22px;
+  background: rgba(11, 17, 22, 0.94);
+  border: 1px solid rgba(234, 226, 208, 0.22);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+}
+
+.act3-deduction-feedback--error {
+  border-color: rgba(214, 54, 56, 0.65);
+}
+
+.act3-deduction-feedback--success {
+  border-color: rgba(232, 190, 103, 0.65);
+}
+
+.act3-deduction-feedback__speaker {
+  flex-shrink: 0;
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.act3-deduction-feedback__text {
+  margin: 0;
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #ece4d4;
+}
+
+.act3-deduction-submit {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  background: rgba(232, 190, 103, 0.22);
+  border: 1px solid rgba(232, 190, 103, 0.82);
+  color: #fff6df;
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.act3-deduction-submit:hover,
+.act3-deduction-submit:focus-visible {
+  outline: none;
+  background: rgba(232, 190, 103, 0.34);
+}
+
+/* Модалка выбора нужного разворота дневника в дедукции #2 */
+.act3-diary-picker-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 10, 14, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+.act3-diary-picker {
+  width: 760px;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #14171a;
+  border: 1px solid rgba(232, 190, 103, 0.52);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+.act3-diary-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.act3-diary-picker__title {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+}
+
+.act3-diary-picker__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.act3-diary-picker__tab {
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(234, 226, 208, 0.2);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.act3-diary-picker__tab--active {
+  background: rgba(232, 190, 103, 0.16);
+  border-color: var(--accent-amber);
+  color: #fff4da;
+}
+
+.act3-diary-picker__page {
+  padding: 18px 20px;
+  background: #e1d3b3;
+  color: #261b12;
+  border: 1px solid #8a704c;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.act3-diary-picker__page-title {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-size: 18px;
+  font-weight: 700;
+  color: #3a2716;
+}
+
+.act3-diary-picker__excerpt {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.55;
+  font-style: italic;
+}
+
+.act3-diary-picker__margin {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #5b432b;
+}
+
+.act3-diary-picker__feedback {
+  margin: 0;
+  padding: 10px 14px;
+  background: rgba(214, 54, 56, 0.16);
+  border: 1px solid rgba(214, 54, 56, 0.62);
+  color: #f6b6b7;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.act3-diary-picker__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Общая карточка мини-игр на верстаке 1859 года (#3А, #3Б, #3В, #5А) */
+.act3-minigame-card {
+  width: 660px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  background: rgba(15, 19, 23, 0.95);
+  border: 1px solid rgba(232, 190, 103, 0.56);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.84);
+}
+
+.act3-minigame-card__memo {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.act3-minigame-card__tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--glitch-cyan);
+}
+
+.act3-minigame-card__formula {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #ede5d4;
+}
+
+/* Интерактив #3А: латунный нониус */
+.act3-vernier__readout {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(28, 22, 14, 0.88);
+  border: 1px solid rgba(212, 169, 86, 0.42);
+}
+
+.act3-vernier__value {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #f4d38b;
+}
+
+.act3-vernier__status {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.act3-vernier__status--ok {
+  color: #82e3c2;
+}
+
+.act3-vernier__scale {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  background: linear-gradient(180deg, #634922 0%, #3d2c13 100%);
+  border: 2px solid #b99047;
+  padding: 8px 14px;
+}
+
+.act3-vernier__ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #f3dfb3;
+}
+
+.act3-vernier__target-mark {
+  position: absolute;
+  top: 28px;
+  bottom: 6px;
+  width: 3px;
+  transform: translateX(-50%);
+  background: rgba(120, 224, 198, 0.85);
+}
+
+.act3-vernier__pointer {
+  position: absolute;
+  top: 24px;
+  bottom: 4px;
+  width: 6px;
+  transform: translateX(-50%);
+  background: #f6cf78;
+  box-shadow: 0 0 12px rgba(246, 207, 120, 0.7);
+}
+
+.act3-vernier__pointer--ok {
+  background: #6ee8be;
+  box-shadow: 0 0 16px rgba(110, 232, 190, 0.9);
+}
+
+.act3-vernier__slider {
+  width: 100%;
+  accent-color: #e8be67;
+  cursor: pointer;
+}
+
+.act3-vernier__buttons {
+  display: flex;
+  gap: 14px;
+}
+
+/* Интерактив #3Б: пятнашки 3×3 «Оптический уловитель» */
+.act3-prism {
+  width: 520px;
+}
+
+.act3-prism__grid {
+  width: 324px;
+  height: 324px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 8px;
+  background: linear-gradient(145deg, #5d4520 0%, #2d200e 100%);
+  border: 3px solid #c99f50;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
+}
+
+.act3-prism__slot {
+  background: rgba(8, 10, 12, 0.72);
+  border: 1px dashed rgba(232, 190, 103, 0.24);
+}
+
+.act3-prism__tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(168, 224, 236, 0.24) 0%, rgba(56, 98, 114, 0.42) 100%);
+  border: 1px solid rgba(232, 190, 103, 0.56);
+  color: #f4ead6;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.act3-prism__tile:hover {
+  transform: translateY(-2px);
+  border-color: #f4d282;
+}
+
+.act3-prism__tile--placed {
+  border-color: rgba(124, 228, 194, 0.78);
+  box-shadow: inset 0 0 16px rgba(124, 228, 194, 0.2);
+}
+
+.act3-prism__tile--hint {
+  border-color: #78e8ff;
+  box-shadow: 0 0 20px rgba(120, 232, 255, 0.75);
+}
+
+.act3-prism__roman {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f5d896;
+}
+
+.act3-prism__etch {
+  width: 64px;
+  height: 64px;
+  color: #d4f1f8;
+}
+
+.act3-prism__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Интерактив #3В: круговое закручивание винта */
+.act3-screw {
+  width: 480px;
+}
+
+.act3-screw__dial {
+  width: 240px;
+  height: 240px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.act3-screw__dial--active {
+  cursor: grabbing;
+}
+
+.act3-screw__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Интерактивы #4А / #4Б: QTE-перехват */
+.act3-qte {
+  width: 460px;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: rgba(16, 12, 14, 0.94);
+  border: 1px solid rgba(232, 190, 103, 0.72);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.84);
+}
+
+.act3-qte__timer-track,
+.act3-qte__charge-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.act3-qte__timer-fill {
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #d63638 0%, #f0b254 100%);
+}
+
+.act3-qte__charge-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3bc7d6 0%, #98f2dc 100%);
+  transition: width 0.08s linear;
+}
+
+.act3-qte__btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: rgba(232, 190, 103, 0.18);
+  border: 1px solid rgba(232, 190, 103, 0.8);
+  color: #fff6e0;
+  cursor: pointer;
+}
+
+.act3-qte__btn:active {
+  transform: scale(0.98);
+}
+
+.act3-qte__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.act3-qte__label {
+  font-family: var(--font-condensed);
+  font-size: 21px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.act3-qte__hint {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: #dfd2b8;
+}
+
+/* Интерактив #5А: «Чернильная черта» */
+.act3-smudge__strip {
+  position: relative;
+  width: 100%;
+  padding: 26px 24px;
+  background: #e2d5b7;
+  border: 2px solid #745b3e;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.act3-smudge__strip--drawing {
+  border-color: var(--accent-amber);
+}
+
+.act3-smudge__line-text {
+  position: relative;
+  z-index: 1;
+  display: block;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+  color: #2f1f13;
+}
+
+.act3-smudge__ink {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 26px;
+  transform: translateY(-50%);
+  z-index: 2;
+  background: linear-gradient(90deg, rgba(28, 17, 11, 0.94) 0%, rgba(44, 26, 17, 0.88) 85%, rgba(44, 26, 17, 0.4) 100%);
+  filter: blur(1.4px);
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
   .game-step-enter,
@@ -3501,6 +4124,7 @@
   .act-deduction-cloud--tutorial-target::after,
   .act-laptop-studio-detail,
   .act2-whiteout-overlay,
+  .act3-glitch-overlay,
   .game-watch__colon,
   .game-watch--flash .game-watch__screen-glow,
   .game-watch--glitch .game-watch__digits-group {
@@ -3537,6 +4161,9 @@
   .act-deduction-cloud,
   .act-deduction-cloud::before,
   .act-laptop-lid-curtain,
+  .act3-lens-blur,
+  .act3-prism__tile,
+  .act3-qte__charge-fill,
   .game-preloader,
   .game-preloader__fill {
     transition: none;
