@@ -9,7 +9,11 @@
  *   и записка от Чэн Сяоши с припиской P.S. от Лу Гуана.
  */
 import type { GameSceneMode, GameSpriteItem, GameSpritePosition } from '../types/game';
-import { getLinWeiSpriteSrc, getLuGuangSpriteSrc } from './gameCharacterSprites';
+import {
+  getLinWeiSpriteSrc,
+  getLuGuangSpriteSrc,
+  getXiaoShiSpriteSrc,
+} from './gameCharacterSprites';
 
 /** Тип фоновой декорации для шагов Акта IV */
 export type ActFourBackdropKind =
@@ -115,7 +119,7 @@ function luGuang(
 }
 
 /**
- * Создаёт спрайт-заготовку Чэн Сяоши для Акта IV.
+ * Создаёт спрайт Чэн Сяоши для Акта IV (подставляет готовый арт для нейтральной эмоции).
  * @param moodLabel Подпись эмоции.
  * @param position Позиция на сцене.
  * @param active Подсветка активного говорящего.
@@ -129,6 +133,7 @@ function xiaoShi(
   return {
     id: 'xiaoshi-act4',
     name: 'Чэн Сяоши',
+    src: moodLabel === 'обычный' ? getXiaoShiSpriteSrc('neutral') : undefined,
     moodLabel,
     position,
     active,
