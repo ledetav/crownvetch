@@ -30,6 +30,7 @@ import {
   resolveInitialActThreeStep,
   type ActThreeStepId,
 } from '../data/actThreeScript';
+import { getLuGuangSpriteSrc } from '../data/gameCharacterSprites';
 import { loadGameProgress, saveActThreeProgress } from '../services/gameProgressStore';
 import type { GameLogEntry, GameSceneAction } from '../types/game';
 import '../styles/gameStage.css';
@@ -84,6 +85,7 @@ export function ActThreePage() {
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActThreeStepId>(initialStepId);
   const [holdReadProgress, setHoldReadProgress] = useState(0);
+  const [holdReadEarlyRelease, setHoldReadEarlyRelease] = useState(false);
   const [sandboxOpen, setSandboxOpen] = useState(false);
   const [whiteoutActive, setWhiteoutActive] = useState(false);
   const [actionPending, setActionPending] = useState(false);
@@ -180,6 +182,7 @@ export function ActThreePage() {
     (targetStepId: ActThreeStepId) => {
       clearPendingTimers();
       setHoldReadProgress(0);
+      setHoldReadEarlyRelease(false);
       const targetStep = ACT_THREE_STEPS[targetStepId];
       setStepId(targetStepId);
       if (targetStep.text.trim()) {
@@ -339,6 +342,7 @@ export function ActThreePage() {
       {currentStep.interactive === 'hold-read' && (
         <ActThreeHoldReadOverlay
           onProgressChange={setHoldReadProgress}
+          onEarlyReleaseChange={setHoldReadEarlyRelease}
           onComplete={() => goToStep('s3-02')}
         />
       )}
@@ -447,6 +451,29 @@ export function ActThreePage() {
     !interactiveModal &&
     (Boolean(currentStep.nextStepId) || stepId === 's12-final');
 
+  // При раннем отпускании кнопки удержания в Сцене 3 временно показываем обеспокоенного Лу Гуана и его реплику
+  const showHoldEarlyWarning = stepId === 's3-hold' && holdReadEarlyRelease;
+  const effectiveSprites = showHoldEarlyWarning
+    ? [
+        {
+          id: 'luguang-act3-hold-warn',
+          name: 'Лу Гуан',
+          src: getLuGuangSpriteSrc('worried'),
+          moodLabel: 'обеспокоенный',
+          position: 'left' as const,
+          active: true,
+          flipX: true,
+        },
+      ]
+    : currentStep.sprites;
+  const effectiveSpeaker = showHoldEarlyWarning ? 'Лу Гуан' : currentStep.speaker;
+  const effectiveText = showHoldEarlyWarning
+    ? 'Не отпускайте. Вернитесь к строкам. Кажется, еще недостаточно..'
+    : currentStep.text;
+  const effectiveHideDialogue = showHoldEarlyWarning
+    ? false
+    : currentStep.hideDialogue || whiteoutActive;
+
   return (
     <GameStage
       mode={currentStep.mode}
@@ -457,11 +484,11 @@ export function ActThreePage() {
           <ActThreeBackdrop kind={currentStep.backdrop} holdReadProgress={holdReadProgress} />
         ) : undefined
       }
-      sprites={currentStep.sprites}
-      speaker={currentStep.speaker}
+      sprites={effectiveSprites}
+      speaker={effectiveSpeaker}
       italic={currentStep.italic}
-      hideDialogue={currentStep.hideDialogue || whiteoutActive}
-      text={currentStep.text}
+      hideDialogue={effectiveHideDialogue}
+      text={effectiveText}
       sceneActions={sceneActions}
       advanceLabel={canAdvance ? (stepId === 's12-final' ? 'К Акту IV' : 'Далее') : undefined}
       onAdvance={canAdvance ? handleAdvance : undefined}

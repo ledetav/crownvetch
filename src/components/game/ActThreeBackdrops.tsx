@@ -8,10 +8,16 @@
  * - Катсцена 7 (лапы Лин Сюаня с телеграммой от 22 ноября);
  * - Катсцена 8 (предрассветное окно и силуэт Лин Сюаня).
  */
+import { useState } from 'react';
+import {
+  ACT_ONE_DIARY_SPREADS,
+  type DiaryPageContent,
+} from '../../data/actOneDiaryContent';
 import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import type { ActThreeBackdropKind } from '../../data/actThreeScript';
 import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 import { ActTwoPhotoStudioBackdrop } from './ActTwoPhotoStudioBackdrop';
+import { DiaryInkblotGraphic } from './DiaryInkblotGraphic';
 
 /** Свойства универсального рендера фоновых декораций Акта III */
 export interface ActThreeBackdropProps {
@@ -82,13 +88,53 @@ function CutsceneSixCameraPov() {
 }
 
 /**
- * Рендерит раскрытый PNG-дневник Лин Сюаня поверх стола с радиальным хроматическим
- * размытием по краям кадра, которое плавно проясняется при заполнении шкалы удержания (Сцена 3).
- * Лу Гуан в этой сцене выводится стандартным спрайтом и репликой поверх дневника (без оверлея рук).
+ * Отрисовывает одну страницу реального разворота дневника для фона фокусировки Сцены 3.
+ * @param props Данные страницы дневника и префикс ключей React.
+ * @returns JSX-разметка страницы дневника.
+ */
+function HoldDiarySpreadPage({
+  page,
+  keyPrefix,
+}: {
+  page: DiaryPageContent;
+  keyPrefix: string;
+}) {
+  return (
+    <article
+      className={`act-diary-page act-diary-page--handwritten ${
+        page.shakyStyle ? 'act-diary-page--shaky' : ''
+      }`}
+    >
+      {page.dateHeading && <h3 className="act-diary-page__date">{page.dateHeading}</h3>}
+      {page.paragraphs.map((paragraph, index) => (
+        <p key={`${keyPrefix}-${index}`} className="act-diary-page__paragraph">
+          {paragraph}
+        </p>
+      ))}
+      {page.interruptedLine && (
+        <p className="act-diary-page__interrupted">{page.interruptedLine}</p>
+      )}
+      {page.hasInkblot && (
+        <div className="act-diary-inkblot">
+          <DiaryInkblotGraphic ariaLabel="Бурая чернильная клякса под оборванной записью" />
+        </div>
+      )}
+    </article>
+  );
+}
+
+/**
+ * Рендерит раскрытый PNG-дневник Лин Сюаня на случайном реальном развороте поверх стола
+ * с радиальным хроматическим размытием по краям кадра, которое плавно проясняется
+ * при заполнении шкалы удержания (Сцена 3).
  * @param props Текущий прогресс удержания (0..1).
  * @returns JSX-разметка фона Сцены 3.
  */
 function DiaryHoldBackdrop({ holdReadProgress = 0 }: { holdReadProgress?: number }) {
+  const [randomSpread] = useState(() => {
+    const idx = Math.floor(Math.random() * ACT_ONE_DIARY_SPREADS.length);
+    return ACT_ONE_DIARY_SPREADS[idx] ?? ACT_ONE_DIARY_SPREADS[0];
+  });
   const blurStrength = Math.max(0, 1 - holdReadProgress);
   return (
     <div className="act-stage-backdrop act-desk-backdrop act3-diary-hold" aria-label="Раскрытый дневник с постепенной фокусировкой взгляда">
@@ -112,35 +158,17 @@ function DiaryHoldBackdrop({ holdReadProgress = 0 }: { holdReadProgress?: number
         draggable={false}
       />
 
-      {/* 3. Декоративные рукописные строки и оптическая схема на страницах, обретающие резкость при фокусировке */}
-      <svg
-        className="act-diary-overlay-svg"
-        viewBox="0 0 1280 720"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <g stroke="#2a1b10" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.52">
-          <path d="M276 98 Q344 90 426 98" strokeWidth="2.8" opacity="0.68" />
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((idx) => (
-            <path
-              key={`hold-l-${idx}`}
-              d={`M272 ${134 + idx * 30} Q354 ${126 + idx * 30} 446 ${135 + idx * 30} T584 ${132 + idx * 30}`}
-            />
-          ))}
-          {[0, 1, 2, 3, 4, 5].map((idx) => (
-            <path
-              key={`hold-r-${idx}`}
-              d={`M696 ${118 + idx * 30} Q782 ${126 + idx * 30} 878 ${116 + idx * 30} T1004 ${122 + idx * 30}`}
-            />
-          ))}
-        </g>
-        {/* Схема оптической оси на нижней части правой страницы */}
-        <g stroke="#2c1d11" fill="none" opacity="0.5">
-          <circle cx="852" cy="392" r="56" strokeWidth="2" strokeDasharray="5 4" />
-          <line x1="762" y1="392" x2="942" y2="392" strokeWidth="1.6" />
-          <line x1="852" y1="322" x2="852" y2="462" strokeWidth="1.6" />
-        </g>
-      </svg>
+      {/* 3. Настоящий случайный разворот дневника Лин Сюаня поверх PNG-страниц */}
+      {randomSpread && (
+        <div className="act-diary-preview-spread" aria-hidden="true">
+          <div className="act-diary-reader__page-slot act-diary-reader__page-slot--left">
+            <HoldDiarySpreadPage page={randomSpread.leftPage} keyPrefix="hold-left" />
+          </div>
+          <div className="act-diary-reader__page-slot act-diary-reader__page-slot--right">
+            <HoldDiarySpreadPage page={randomSpread.rightPage} keyPrefix="hold-right" />
+          </div>
+        </div>
+      )}
 
       {/* 4. Радиальное фотообъективное размытие с лёгкой радужной дисперсией по краям */}
       <div

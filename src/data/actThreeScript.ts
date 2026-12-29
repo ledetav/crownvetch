@@ -1137,10 +1137,10 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     epoch: '2026',
     backdrop: 'diary-hold',
     watch: null,
-    sprites: [luGuang('worried', 'обеспокоенный', 'left', true)],
-    speaker: 'Лу Гуан',
+    sprites: [],
+    hideDialogue: true,
     interactive: 'hold-read',
-    text: 'Не отпускайте. Вернитесь к строкам. Кажется, еще недостаточно..',
+    text: '',
   },
   's3-02': {
     id: 's3-02',
