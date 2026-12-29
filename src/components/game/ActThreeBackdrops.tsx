@@ -16,6 +16,8 @@ import {
 import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import {
   ACT_THREE_ATTIC_BG,
+  ACT_THREE_WORKBENCH_CLEAN_BG,
+  ACT_THREE_WORKBENCH_CLUTTERED_BG,
   type ActThreeBackdropKind,
 } from '../../data/actThreeScript';
 import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
@@ -222,8 +224,10 @@ function AtticWorkshopBackdrop({ windowOpen }: { windowOpen: boolean }) {
 }
 
 /**
- * Рендерит вид сверху на деревянный верстак XIX века с нужными слоями состояния:
- * захламление, раскрытый дневник, разлитые чернила или размазанная клякса.
+ * Рендерит вид сверху на деревянный верстак XIX века:
+ * для расчищенного состояния используется чистый фон верстака, для заваленного и сцен
+ * с раскрытым дневником — заваленный фон верстака, а для сцен с разлитыми/размазанными
+ * чернилами дополнительно накладывается прозрачный SVG-слой кляксы.
  * @param props Режим состояния верстака.
  * @returns JSX-разметка фона верстака 1859 года.
  */
@@ -232,97 +236,37 @@ function WorkbenchTopBackdrop({
 }: {
   variant: 'cluttered' | 'clean' | 'diary' | 'spilled' | 'smudged';
 }) {
-  const showClutter = variant === 'cluttered';
-  const showDiary = variant === 'diary' || variant === 'spilled' || variant === 'smudged';
+  const isClean = variant === 'clean';
   const showSpill = variant === 'spilled' || variant === 'smudged';
   const showSmudge = variant === 'smudged';
+  const backgroundSrc = isClean
+    ? ACT_THREE_WORKBENCH_CLEAN_BG
+    : ACT_THREE_WORKBENCH_CLUTTERED_BG;
 
   return (
     <div className="act-stage-backdrop" aria-label="Крупный план сверху на старый деревянный верстак XIX века">
-      <svg className="act-stage-backdrop__svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="wb-wood" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4c3724" />
-            <stop offset="50%" stopColor="#3c2b1c" />
-            <stop offset="100%" stopColor="#261a11" />
-          </linearGradient>
-          <radialGradient id="wb-lamp" cx="50%" cy="44%" r="54%">
-            <stop offset="0%" stopColor="#ffd78c" stopOpacity="0.24" />
-            <stop offset="70%" stopColor="#000000" stopOpacity="0" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.46" />
-          </radialGradient>
-        </defs>
-        <rect width="1280" height="720" fill="url(#wb-wood)" />
-        {/* Доски и царапины старого верстака */}
-        <g stroke="#291c12" strokeWidth="3" opacity="0.7">
-          <line x1="0" y1="142" x2="1280" y2="142" />
-          <line x1="0" y1="296" x2="1280" y2="296" />
-          <line x1="0" y1="454" x2="1280" y2="454" />
-          <line x1="0" y1="604" x2="1280" y2="604" />
-        </g>
+      <img
+        src={getPreloadedAssetUrl(backgroundSrc)}
+        alt={
+          isClean
+            ? 'Расчищенный деревянный верстак XIX века (вид сверху)'
+            : 'Заваленный бумагами и раскрытым дневником деревянный верстак XIX века (вид сверху)'
+        }
+        className="game-backdrop-image"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
 
-        {/* Постоянные приметы быта по краям верстака */}
-        {/* Остывшая кружка слева */}
-        <circle cx="112" cy="148" r="46" fill="#4f4842" stroke="#28231f" strokeWidth="6" />
-        <circle cx="112" cy="148" r="34" fill="#231812" />
-        {/* Чертежи слева внизу */}
-        <rect x="44" y="420" width="210" height="232" transform="rotate(-6 149 536)" fill="#cfc09f" opacity="0.72" stroke="#63513a" strokeWidth="2" />
-        {/* Стопка нераспечатанных писем справа */}
-        <g transform="translate(1010 112) rotate(5)">
-          <rect x="0" y="0" width="194" height="122" rx="3" fill="#dfd2b4" stroke="#6b5944" strokeWidth="3" />
-          <path d="M0 0 L97 64 L194 0" fill="none" stroke="#826d54" strokeWidth="2.5" />
-          <circle cx="152" cy="36" r="14" fill="none" stroke="#7d3b32" strokeWidth="2" opacity="0.65" />
-        </g>
-        {/* Открытая (или опрокинутая) чернильница справа-внизу */}
-        {showSpill ? (
-          <g transform="translate(952 442) rotate(68)">
-            <rect x="0" y="0" width="46" height="58" rx="8" fill="#1b1c20" stroke="#4f545e" strokeWidth="3" />
-            <rect x="10" y="-14" width="26" height="16" fill="#2c2f36" />
-          </g>
-        ) : (
-          <g transform="translate(1022 464)">
-            <circle cx="28" cy="28" r="28" fill="#1b1c20" stroke="#5c626d" strokeWidth="3" />
-            <circle cx="28" cy="28" r="14" fill="#0d0a12" />
-          </g>
-        )}
-
-        {/* Слой захламлённого центра верстака (Сцена 5.2 до расчистки) */}
-        {showClutter && (
-          <g>
-            <rect x="336" y="136" width="290" height="214" transform="rotate(-8 481 243)" fill="#d6c6a5" stroke="#6a5841" strokeWidth="2" />
-            <rect x="524" y="218" width="278" height="224" transform="rotate(11 663 330)" fill="#cbb994" stroke="#6a5841" strokeWidth="2" />
-            {/* Тряпки и склянки с реактивами */}
-            <path d="M372 396 C432 344 522 364 568 424 C598 468 518 532 426 516 C356 502 332 436 372 396 Z" fill="#5b6268" stroke="#2c3135" strokeWidth="3" />
-            <circle cx="776" cy="222" r="34" fill="#3a6a5e" opacity="0.76" stroke="#85b5a8" strokeWidth="3" />
-            <circle cx="838" cy="296" r="26" fill="#7c562c" opacity="0.82" stroke="#c99c5f" strokeWidth="3" />
-          </g>
-        )}
-
-        {/* Оверлей раскрытого дневника в центре верстака (Сцены 7, 8.1, 8.2, 10) */}
-        {showDiary && (
-          <g>
-            <rect x="318" y="138" width="628" height="398" rx="8" fill="#2c1e14" stroke="#5e442c" strokeWidth="4" />
-            <rect x="336" y="152" width="292" height="370" fill="#e2d5b7" />
-            <rect x="636" y="152" width="292" height="370" fill="#d9c9a6" />
-            <text x="364" y="210" fill="#3a2819" fontFamily="serif" fontSize="18" fontStyle="italic">
-              24 ноября 1859 года
-            </text>
-            <text x="364" y="256" fill="#3b2919" fontFamily="serif" fontSize="16">
-              Расчёты сошлись!
-            </text>
-            <text x="364" y="294" fill="#3b2919" fontFamily="serif" fontSize="16" fontWeight="700">
-              Сегодня я наконец-то смогу завершить—
-            </text>
-            {showSmudge && (
-              <text x="664" y="346" fill="#2d1c12" fontFamily="serif" fontSize="16" fontStyle="italic">
-                Это того не стоит.. Чертежи я спрятал…
-              </text>
-            )}
-          </g>
-        )}
-
-        {/* Оверлей разлитых чернил (Сцены 8.1, 8.2, 10) */}
-        {showSpill && (
+      {/* Прозрачные слои разлитых и размазанных чернил поверх заваленного верстака с дневником */}
+      {showSpill && (
+        <svg
+          className="act-stage-backdrop__svg act-stage-backdrop__svg--overlay"
+          viewBox="0 0 1280 720"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          {/* Оверлей разлитых чернил (Сцены 8.1, 8.2, 10) */}
           <g opacity="0.9">
             <path
               d="M936 442 C868 418 796 362 722 336 C654 312 608 320 558 308 C524 300 546 274 602 276 C684 278 764 294 844 272 C906 254 962 216 1018 198 C1004 248 972 340 936 442 Z"
@@ -331,36 +275,34 @@ function WorkbenchTopBackdrop({
             <ellipse cx="648" cy="312" rx="64" ry="26" fill="#261710" />
             <circle cx="984" cy="236" r="18" fill="#1e120d" />
           </g>
-        )}
 
-        {/* Оверлей размазанной жирной чернильной черты с потёками поверх строки (после Интерактива #5А) */}
-        {showSmudge && (
-          <g>
-            {/* Вертикальные акварельные потёки, уходящие вниз от перечёркнутой строки */}
-            <path
-              d="M402 292 C416 322 422 362 406 392 C398 408 386 408 384 396 C382 372 372 346 382 308 Z"
-              fill="#3d2c20"
-              opacity="0.7"
-            />
-            <path
-              d="M524 294 C544 316 554 352 540 384 C534 398 524 412 522 430 C518 432 515 426 514 406 C504 394 494 378 504 352 C512 332 514 312 524 294 Z"
-              fill="#38281d"
-              opacity="0.68"
-            />
-            {/* Жирный яростный мазок поперёк строки */}
-            <path
-              d="M348 282 C432 274 528 278 622 288 C632 294 624 308 594 310 C510 314 422 318 350 306 Z"
-              fill="#1c120d"
-              opacity="0.94"
-            />
-            <path d="M356 290 C444 285 538 286 614 294" stroke="#0d0806" strokeWidth="2.8" fill="none" opacity="0.78" />
-            <circle cx="566" cy="368" r="6" fill="#2a1c14" opacity="0.76" />
-            <circle cx="468" cy="378" r="4" fill="#2d1e15" opacity="0.7" />
-          </g>
-        )}
-
-        <rect width="1280" height="720" fill="url(#wb-lamp)" />
-      </svg>
+          {/* Оверлей размазанной жирной чернильной черты с потёками поверх строки (после Интерактива #5А) */}
+          {showSmudge && (
+            <g>
+              {/* Вертикальные акварельные потёки, уходящие вниз от перечёркнутой строки */}
+              <path
+                d="M402 292 C416 322 422 362 406 392 C398 408 386 408 384 396 C382 372 372 346 382 308 Z"
+                fill="#3d2c20"
+                opacity="0.7"
+              />
+              <path
+                d="M524 294 C544 316 554 352 540 384 C534 398 524 412 522 430 C518 432 515 426 514 406 C504 394 494 378 504 352 C512 332 514 312 524 294 Z"
+                fill="#38281d"
+                opacity="0.68"
+              />
+              {/* Жирный яростный мазок поперёк строки */}
+              <path
+                d="M348 282 C432 274 528 278 622 288 C632 294 624 308 594 310 C510 314 422 318 350 306 Z"
+                fill="#1c120d"
+                opacity="0.94"
+              />
+              <path d="M356 290 C444 285 538 286 614 294" stroke="#0d0806" strokeWidth="2.8" fill="none" opacity="0.78" />
+              <circle cx="566" cy="368" r="6" fill="#2a1c14" opacity="0.76" />
+              <circle cx="468" cy="378" r="4" fill="#2d1e15" opacity="0.7" />
+            </g>
+          )}
+        </svg>
+      )}
     </div>
   );
 }

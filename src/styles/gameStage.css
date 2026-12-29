@@ -1727,6 +1727,12 @@
   object-fit: cover;
 }
 
+.act-stage-backdrop__svg--overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .game-dialogue-panel__speaker--italic {
   font-style: italic;
 }

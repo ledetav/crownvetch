@@ -19,7 +19,12 @@ import {
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_STEPS,
 } from './actOneScript';
-import { ACT_THREE_ATTIC_BG, ACT_THREE_STEPS } from './actThreeScript';
+import {
+  ACT_THREE_ATTIC_BG,
+  ACT_THREE_STEPS,
+  ACT_THREE_WORKBENCH_CLEAN_BG,
+  ACT_THREE_WORKBENCH_CLUTTERED_BG,
+} from './actThreeScript';
 import {
   ACT_TWO_BEDROOM_BG,
   ACT_TWO_LIVING_ROOM_BG,
@@ -103,7 +108,13 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
     items: [ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight],
   },
   3: {
-    backgrounds: [ACT_ONE_DESK_BG, ACT_TWO_STUDIO_BG, ACT_THREE_ATTIC_BG],
+    backgrounds: [
+      ACT_ONE_DESK_BG,
+      ACT_TWO_STUDIO_BG,
+      ACT_THREE_ATTIC_BG,
+      ACT_THREE_WORKBENCH_CLEAN_BG,
+      ACT_THREE_WORKBENCH_CLUTTERED_BG,
+    ],
     sprites: collectScriptSpritePaths(ACT_THREE_STEPS),
     items: [ACT_ONE_DESK_LAYERS.diaryOpen],
   },

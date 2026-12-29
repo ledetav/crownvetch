@@ -20,6 +20,12 @@ import {
 /** Готовый 16:9 фон мансарды-мастерской Лин Сюаня (1859 год) */
 export const ACT_THREE_ATTIC_BG = '/assets/aistudio/act3-attic-1859.jpg';
 
+/** Готовый 16:9 фон расчищенного деревянного верстака (вид сверху, 1859 год) */
+export const ACT_THREE_WORKBENCH_CLEAN_BG = '/assets/aistudio/act3-workbench-clean.jpg';
+
+/** Готовый 16:9 фон заваленного бумагами и дневником верстака (вид сверху, 1859 год) */
+export const ACT_THREE_WORKBENCH_CLUTTERED_BG = '/assets/aistudio/act3-workbench-cluttered.jpg';
+
 /** Тип фоновой декорации для каждого шага Акта III */
 export type ActThreeBackdropKind =
   | 'studio-morning'
