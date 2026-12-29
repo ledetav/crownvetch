@@ -51,7 +51,7 @@
           "tzUrl": "/tz/blog/characters#ancestor-sprites",
           "title": "Спрайты предка Вязеля (Лин Сюань): обычный, задумчивый, недовольный, воодушевлённый, испуганный, расстроенный",
           "tag": "art",
-          "status": "planned",
+          "status": "done",
           "assignee": "Глумливая Сойка",
           "resultUrl": ""
         },
@@ -94,7 +94,7 @@
           "tzUrl": "/tz/blog/characters#vyazel-sprites",
           "title": "Спрайт Вязеля (Лин Вэй)",
           "tag": "art",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -103,7 +103,7 @@
           "tzUrl": "/tz/blog/header",
           "title": "Оформление водоворота фотокарточек",
           "tag": "design",
-          "status": "planned",
+          "status": "in_progress",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
@@ -308,7 +308,7 @@
           "tzUrl": "/tz/blog/acts#act-1-scene-9-2",
           "title": "Сцены 9.2–9.3: Фон лап с дневником (+ PNG-оверлеи стола гостиной и испорченного бланка телеграммы)",
           "tag": "art",
-          "status": "in_progress",
+          "status": "done",
           "assignee": "Кифри, Серебряное Древо",
           "resultUrl": ""
         },
