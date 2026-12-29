@@ -1,0 +1,170 @@
+/**
+ * Стили отдельной затемнённой страницы титров (кредитов) по маршруту /credits.
+ * Оформлена как спокойные кинотитры по центру экрана без автоскролла, без рамок и обводок:
+ * мягкий тёмный фон, сдержанные подписи ролей и крупные светлые имена участников.
+ */
+
+.credits-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(circle at 50% 30%, #0d161b 0%, #05090c 58%, #020406 100%);
+  color: #f3ecdd;
+  overflow-x: clip;
+  padding: 28px 24px 44px;
+  box-sizing: border-box;
+}
+
+.credits-topbar {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.credits-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: rgba(234, 226, 208, 0.62);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.credits-nav-link:hover {
+  color: #f7f0df;
+}
+
+.credits-nav-link:focus-visible {
+  outline: 1px solid rgba(232, 190, 103, 0.8);
+  outline-offset: 4px;
+}
+
+.credits-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 56px 0 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.credits-header {
+  margin-bottom: 58px;
+}
+
+.credits-eyebrow {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(232, 190, 103, 0.72);
+}
+
+.credits-title {
+  margin: 0;
+  font-family: var(--font-serif-display);
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  line-height: 1.05;
+  color: #f4ecda;
+}
+
+.credits-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.credits-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.credits-item__role {
+  margin: 0;
+  max-width: 560px;
+  font-family: var(--font-sans);
+  font-size: clamp(13px, 1.45vw, 15px);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  color: rgba(234, 226, 208, 0.58);
+}
+
+.credits-item__names {
+  margin: 0;
+  font-family: var(--font-serif-display);
+  font-size: clamp(24px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.02em;
+  color: #faf3e4;
+}
+
+.credits-footer {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+}
+
+@media (max-width: 640px) {
+  .credits-page {
+    padding: 20px 18px 36px;
+  }
+
+  .credits-main {
+    padding: 40px 0 48px;
+  }
+
+  .credits-header {
+    margin-bottom: 44px;
+  }
+
+  .credits-list {
+    gap: 34px;
+  }
+
+  .credits-item__names {
+    font-size: clamp(22px, 6.2vw, 30px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credits-nav-link {
+    transition: none;
+  }
+}

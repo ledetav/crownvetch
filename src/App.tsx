@@ -13,10 +13,16 @@ import { BlogPaletteSection } from './components/tz/BlogPaletteSection';
 import { BlogReadinessSection } from './components/tz/BlogReadinessSection';
 import { CharacterSection } from './components/tz/CharacterSection';
 import { OwnerSection } from './components/tz/OwnerSection';
+import { ActOnePage } from './pages/ActOnePage';
+import { ActTwoPage } from './pages/ActTwoPage';
 import { BlogPage } from './pages/BlogPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
+import { CreditsPage } from './pages/CreditsPage';
 import { GamePlaceholderPage } from './pages/GamePlaceholderPage';
+import { HeaderPreviewPage } from './pages/HeaderPreviewPage';
+import { LandingHeaderPage } from './pages/LandingHeaderPage';
 import { TzPage } from './pages/TzPage';
+import { WishesPage } from './pages/WishesPage';
 import { getTzHeroDataset } from './services/projectDataStore';
 
 /**
@@ -38,8 +44,9 @@ export function App() {
       <div className="app-shell">
         <main className="app-content">
           <Routes>
-            {/* Корневой адрес открывает минималистичную стартовую заглушку «СКОРО» */}
-            <Route path="/" element={<ComingSoonPage />} />
+            {/* Корневой адрес открывает предзагрузку с часами -> «Нажмите любую кнопку» -> шапку с музыкой */}
+            <Route path="/" element={<LandingHeaderPage />} />
+            <Route path="/soon" element={<ComingSoonPage />} />
             <Route path="/tz" element={<TzPage />}>
               <Route index element={<Navigate to="/tz/character" replace />} />
               <Route path="character" element={<CharacterSection heroData={heroData} />} />
@@ -55,8 +62,14 @@ export function App() {
               <Route path="interface" element={<BlogInterfaceSection />} />
               <Route path="acts" element={<BlogActsSection />} />
             </Route>
+            <Route path="/act-1" element={<ActOnePage />} />
+            <Route path="/act-2" element={<ActTwoPage />} />
+            <Route path="/wishes" element={<WishesPage />} />
+            <Route path="/congratulations" element={<Navigate to="/wishes" replace />} />
+            <Route path="/credits" element={<CreditsPage />} />
+            <Route path="/header" element={<HeaderPreviewPage />} />
             <Route path="/game" element={<GamePlaceholderPage />} />
-            {/* Любые неизвестные маршруты ведут на стартовую заглушку */}
+            {/* Любые неизвестные маршруты ведут на стартовую страницу */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

@@ -1,0 +1,395 @@
+/**
+ * Стили страницы поздравлений (/wishes) в фирменной darkroom-эстетике crownvetch.
+ * Обеспечивает:
+ * - плотную masonry-сетку без пустых пространств и без зазоров между плитками;
+ * - тонкую 1px обводку каждой плитки строго без скруглений (border-radius: 0);
+ * - компактную липкую верхнюю панель с управлением автоскроллом и музыкой;
+ * - корректную адаптивность без горизонтального скролла на мобильных и десктопных экранах.
+ */
+
+.wishes-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% 0%, #101d24 0%, #070e12 58%, #04080a 100%);
+  color: #eae2d0;
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   Верхняя панель: возврат к постскриптуму, заголовок, звук и автоскролл
+   ========================================================================== */
+
+.wishes-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(7, 13, 17, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(234, 226, 208, 0.22);
+}
+
+.wishes-topbar__inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.wishes-topbar__back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgba(234, 226, 208, 0.22);
+  border-radius: 0;
+  background: transparent;
+  color: #eae2d0;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.wishes-topbar__back:hover {
+  border-color: rgba(232, 190, 103, 0.72);
+  background: rgba(232, 190, 103, 0.08);
+  color: #f7f0e0;
+}
+
+.wishes-topbar__back:focus-visible {
+  outline: 2px solid #e8be67;
+  outline-offset: 2px;
+}
+
+.wishes-topbar__title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-serif-display);
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: #eae2d0;
+}
+
+.wishes-topbar__controls {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wishes-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgba(234, 226, 208, 0.26);
+  border-radius: 0;
+  background: rgba(10, 18, 23, 0.78);
+  color: #eae2d0;
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.wishes-ctrl-btn:hover {
+  border-color: rgba(232, 190, 103, 0.78);
+  background: rgba(232, 190, 103, 0.1);
+  color: #f8f2e4;
+}
+
+.wishes-ctrl-btn--active {
+  border-color: rgba(232, 190, 103, 0.68);
+  background: rgba(232, 190, 103, 0.14);
+  color: #f5dda4;
+}
+
+.wishes-ctrl-btn:focus-visible {
+  outline: 2px solid #e8be67;
+  outline-offset: 2px;
+}
+
+.wishes-ctrl-btn__icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Плотная бесшовная masonry-сетка плиток (0px пустоты, 1px обводка, radius: 0)
+   ========================================================================== */
+
+.wishes-content {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 18px;
+  box-sizing: border-box;
+}
+
+.wishes-wall {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.wishes-masonry {
+  display: grid;
+  gap: 0;
+  align-items: stretch;
+  width: 100%;
+  margin: 0 auto;
+  border-left: 1px solid rgba(234, 226, 208, 0.22);
+}
+
+.wishes-masonry__col {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0;
+  min-width: 0;
+}
+
+.wish-tile {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  border-right: 1px solid rgba(234, 226, 208, 0.22);
+  border-bottom: 1px solid rgba(234, 226, 208, 0.22);
+  background: rgba(9, 17, 21, 0.86);
+  transition: background-color 180ms ease;
+}
+
+/* Текстовые плитки без картинок и последняя плитка в колонке мягко дотягивают остаток высоты до ровной линии стыка */
+.wishes-masonry__col > .wish-tile--flexible,
+.wishes-masonry__col > .wish-tile:last-child {
+  flex: 1 0 auto;
+}
+
+.wish-tile--full {
+  width: 100%;
+  border-left: 1px solid rgba(234, 226, 208, 0.22);
+}
+
+.wishes-wall > .wish-tile--full:first-child {
+  border-top: 1px solid rgba(234, 226, 208, 0.22);
+}
+
+.wish-tile--full .wish-tile__body {
+  padding: 26px 34px 30px;
+  gap: 14px;
+}
+
+.wish-tile--full .wish-tile__text {
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.66;
+}
+
+.wish-tile:hover {
+  background: rgba(14, 26, 32, 0.94);
+}
+
+.wish-tile__media-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #050a0d;
+  cursor: zoom-in;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.wish-tile__media-btn:focus-visible {
+  outline: 2px solid #e8be67;
+  outline-offset: -2px;
+}
+
+.wish-tile__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  transition: opacity 180ms ease;
+}
+
+.wish-tile__media-btn:hover .wish-tile__img {
+  opacity: 0.92;
+}
+
+.wish-tile__body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wish-tile__media-btn + .wish-tile__body {
+  border-top: 1px solid rgba(234, 226, 208, 0.14);
+}
+
+.wish-tile__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.wish-tile__author {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8be67;
+}
+
+.wish-tile__sep {
+  color: rgba(234, 226, 208, 0.38);
+  font-size: 12px;
+}
+
+.wish-tile__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(234, 226, 208, 0.56);
+}
+
+.wish-tile__text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.56;
+  color: #eae2d0;
+  word-break: break-word;
+}
+
+.wish-tile__text p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* ==========================================================================
+   Нижний колонтитул
+   ========================================================================== */
+
+.wishes-footer {
+  border-top: 1px solid rgba(234, 226, 208, 0.22);
+  background: rgba(6, 11, 15, 0.92);
+}
+
+.wishes-footer__inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wishes-footer__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Острые углы лайтбокса в тон плиткам страницы поздравлений */
+.wishes-page .blog-guide-lightbox__close,
+.wishes-page .blog-guide-lightbox__img {
+  border-radius: 0;
+}
+
+/* ==========================================================================
+   Адаптивность для мобильных экранов (<= 760px)
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .wishes-topbar__inner {
+    grid-template-columns: auto 1fr;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .wishes-topbar__title {
+    display: none;
+  }
+
+  .wishes-topbar__back {
+    padding: 5px 9px;
+    min-height: 34px;
+    font-size: 10px;
+  }
+
+  .wishes-topbar__controls {
+    gap: 6px;
+  }
+
+  .wishes-ctrl-btn {
+    padding: 5px 8px;
+    min-height: 34px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .wish-tile__body {
+    padding: 14px 14px 16px;
+  }
+
+  .wish-tile--full .wish-tile__body {
+    padding: 18px 16px 20px;
+  }
+
+  .wish-tile__text {
+    font-size: 14px;
+  }
+
+  .wishes-content {
+    padding: 0 10px;
+  }
+
+  .wishes-footer__inner {
+    padding: 14px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wishes-topbar__back,
+  .wishes-ctrl-btn,
+  .wish-tile,
+  .wish-tile__img {
+    transition: none;
+  }
+}

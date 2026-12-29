@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { viteGameAssetsPlugin } from './scripts/viteGameAssetsPlugin'
 
 /**
  * Определяет базовый путь сборки в зависимости от целевой площадки деплоя.
@@ -16,6 +17,17 @@ function resolveBasePath(): string {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), viteGameAssetsPlugin()],
   base: resolveBasePath(),
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+    hmr: process.env.DISABLE_HMR !== 'true',
+  },
+  preview: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+  },
 })

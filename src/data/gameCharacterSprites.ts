@@ -1,0 +1,92 @@
+/**
+ * Централизованный реестр готовых PNG-спрайтов персонажей игровой новеллы.
+ * Хранит исходные пути в public/assets/aistudio/, которые автоматически
+ * сжимаются плагином viteGameAssetsPlugin в адаптивные WebP-тиры (sm/md/lg)
+ * и предзагружаются по актам через gameActAssets.ts и gameAssetPreloader.ts.
+ */
+
+/** Готовые спрайты Лин Вэя (Вязеля) с прозрачным фоном (2500×3500 PNG) */
+export const LINWEI_SPRITE_ASSETS = {
+  /** Обычный: руки в карманах брюк, спокойное нейтральное выражение */
+  neutral: '/assets/aistudio/image_61baada9.png',
+  /** Вздыхающий: руки в боки, глаза прикрыты, облачко выдоха */
+  sighing: '/assets/aistudio/image_023bb5b8.png',
+  /** Задумчивый: лапа у подбородка, внимательный взгляд в сторону */
+  thoughtful: '/assets/aistudio/image_84057495.png',
+  /** Поймавший идею: сияющая улыбка, звёздочки у головы, кулак по ладони */
+  idea: '/assets/aistudio/image_d33978a3.png',
+  /** Расстроенный: опущенные уши, расслабленно повисшие руки, капелька у щеки */
+  upset: '/assets/aistudio/image_a439ce51.png',
+  /** С тёплой усмешкой: скрещённые на груди руки, мягкий тёплый взгляд и лёгкая улыбка */
+  'warm-smirk': '/assets/aistudio/image_66fb79e2.png',
+  /** Испуганный: вздрогнувшая поза, поднятые ладони, широко раскрытые глаза */
+  scared: '/assets/aistudio/image_1a605098.png',
+} as const;
+
+/** Ключ эмоции Лин Вэя, для которой уже подключён готовый PNG-спрайт */
+export type ReadyLinWeiSpriteMood = keyof typeof LINWEI_SPRITE_ASSETS;
+
+/**
+ * Возвращает путь к готовому PNG-спрайту Лин Вэя по ключу эмоции,
+ * либо undefined, если спрайт для данной эмоции ещё в работе (тогда показывается плейсхолдер).
+ * @param moodKey Код эмоции персонажа из сценария акта.
+ * @returns Путь к PNG-файлу в public/assets/ или undefined.
+ */
+export function getLinWeiSpriteSrc(moodKey: string): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(LINWEI_SPRITE_ASSETS, moodKey)) {
+    return LINWEI_SPRITE_ASSETS[moodKey as ReadyLinWeiSpriteMood];
+  }
+  return undefined;
+}
+
+/** Готовые спрайты Лу Гуана с прозрачным фоном (2500×3500 PNG) */
+export const LUGUANG_SPRITE_ASSETS = {
+  /** Обычный: спокойная сдержанная поза, одна лапа в кармане брюк */
+  neutral: '/assets/aistudio/sprite_lu1_425c70e5.png',
+  /** Задумчивый: лапа у подбородка и губ, внимательный взгляд чуть в сторону */
+  thoughtful: '/assets/aistudio/sprite_lu2_7681426c.png',
+  /** Вздыхающий: прикрытые глаза, лапа у переносицы, облачко усталого выдоха */
+  sighing: '/assets/aistudio/sprite_lu3_ab3dacf3.png',
+  /** Обеспокоенный: сдвинутые брови, предостерегающий жест двумя поднятыми ладонями */
+  worried: '/assets/aistudio/sprite_lu4_5674b563.png',
+} as const;
+
+/** Ключ эмоции Лу Гуана, для которой уже подключён готовый PNG-спрайт */
+export type ReadyLuGuangSpriteMood = keyof typeof LUGUANG_SPRITE_ASSETS;
+
+/**
+ * Возвращает путь к готовому PNG-спрайту Лу Гуана по ключу эмоции,
+ * либо undefined, если спрайт для данной эмоции ещё в работе (тогда показывается плейсхолдер).
+ * @param moodKey Код эмоции персонажа из сценария акта.
+ * @returns Путь к PNG-файлу в public/assets/ или undefined.
+ */
+export function getLuGuangSpriteSrc(moodKey: string): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(LUGUANG_SPRITE_ASSETS, moodKey)) {
+    return LUGUANG_SPRITE_ASSETS[moodKey as ReadyLuGuangSpriteMood];
+  }
+  return undefined;
+}
+
+/** Готовые спрайты Чэн Сяоши с прозрачным фоном (PNG) */
+export const XIAOSHI_SPRITE_ASSETS = {
+  /** Обычный: расслабленная поза, рука в кармане брюк, сине-кремовый бомбер */
+  neutral: '/assets/aistudio/image_77a53440.png',
+} as const;
+
+/** Ключ эмоции Чэн Сяоши, для которой уже подключён готовый PNG-спрайт */
+export type ReadyXiaoShiSpriteMood = keyof typeof XIAOSHI_SPRITE_ASSETS;
+
+/**
+ * Возвращает путь к готовому PNG-спрайту Чэн Сяоши по ключу эмоции,
+ * либо undefined, если спрайт для данной эмоции ещё в работе (тогда показывается плейсхолдер).
+ * @param moodKey Код эмоции персонажа из сценария акта.
+ * @returns Путь к PNG-файлу в public/assets/ или undefined.
+ */
+export function getXiaoShiSpriteSrc(moodKey: string): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(XIAOSHI_SPRITE_ASSETS, moodKey)) {
+    return XIAOSHI_SPRITE_ASSETS[moodKey as ReadyXiaoShiSpriteMood];
+  }
+  return undefined;
+}
+
+

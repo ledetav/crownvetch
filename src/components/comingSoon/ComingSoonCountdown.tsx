@@ -12,7 +12,7 @@ import {
 
 /** Входные свойства счётчика обратного отсчёта до дня рождения */
 interface ComingSoonCountdownProps {
-  /** Целевая дата дня рождения в формате YYYY-MM-DD */
+  /** Целевая дата и опциональное время запуска в формате YYYY-MM-DD или YYYY-MM-DDTHH:mm */
   targetIsoDate: string;
 }
 

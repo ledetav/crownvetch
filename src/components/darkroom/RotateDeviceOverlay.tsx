@@ -1,17 +1,47 @@
 /**
- * Компонент-заглушка для вертикальной (портретной) ориентации экрана
- * на маршруте «О персонаже» (/tz/character).
+ * Компонент-заглушка для вертикальной (портретной) ориентации экрана.
+ * Используется на маршрутах с фиксированной горизонтальной раскладкой («О персонаже» /tz/character и игровая сцена /act-1).
  * Показывается только когда большая сторона телефона или планшета расположена вертикально,
  * и предлагает повернуть устройство горизонтально либо перейти в разделы,
- * адаптированные под вертикальный экран («О владельце», «О блоге»).
+ * адаптированные под вертикальный экран.
  */
 import { Link } from 'react-router-dom';
 
+/** Пункт быстрой навигации внутри заглушки поворота устройства */
+export interface RotateDeviceLinkItem {
+  /** Подпись кнопки-ссылки */
+  label: string;
+  /** Внутренний маршрут React Router */
+  to: string;
+}
+
+/** Свойства компонента-заглушки поворота экрана */
+export interface RotateDeviceOverlayProps {
+  /** Пояснительный текст под заголовком (по умолчанию — для раздела «О персонаже») */
+  subtitle?: string;
+  /** Ссылки на разделы, доступные в вертикальной ориентации */
+  links?: RotateDeviceLinkItem[];
+}
+
+/** Ссылки по умолчанию для раздела «О персонаже» */
+const DEFAULT_LINKS: RotateDeviceLinkItem[] = [
+  { label: 'О владельце', to: '/tz/owner' },
+  { label: 'О блоге', to: '/tz/blog/overview' },
+];
+
+/** Пояснение по умолчанию для раздела «О персонаже» */
+const DEFAULT_SUBTITLE =
+  'Раздел «О персонаже» доступен только в горизонтальном положении экрана. Поверните телефон или планшет горизонтально';
+
 /**
- * Рендерит оверлей с подсказкой о горизонтальной ориентации экрана для раздела «О персонаже».
+ * Рендерит оверлей с подсказкой о горизонтальной ориентации экрана.
+ * @param props Необязательные текст пояснения и ссылки для перехода.
  * @returns JSX-разметка перекрывающего окна для портретной ориентации.
  */
-export function RotateDeviceOverlay() {
+export function RotateDeviceOverlay({
+  subtitle = DEFAULT_SUBTITLE,
+  links = DEFAULT_LINKS,
+}: RotateDeviceOverlayProps = {}) {
   return (
     <div
       className="rotate-device-overlay"
@@ -88,21 +118,19 @@ export function RotateDeviceOverlay() {
         </svg>
 
         <p className="rotate-device-title">Поверните устройство горизонтально</p>
-        <p className="rotate-device-subtitle">
-          Раздел «О персонаже» доступен только в горизонтальном положении экрана. Поверните телефон или планшет горизонтально
-        </p>
+        <p className="rotate-device-subtitle">{subtitle}</p>
 
         {/* Быстрый переход на разделы, доступные в вертикальной мобильной вёрстке */}
-        <nav className="rotate-device-links" aria-label="Другие разделы сайта">
-          <Link to="/tz/owner" className="rotate-device-link">
-            <span>О владельце</span>
-            <span aria-hidden="true">→</span>
-          </Link>
-          <Link to="/tz/blog/overview" className="rotate-device-link">
-            <span>О блоге</span>
-            <span aria-hidden="true">→</span>
-          </Link>
-        </nav>
+        {links.length > 0 && (
+          <nav className="rotate-device-links" aria-label="Другие разделы сайта">
+            {links.map((item) => (
+              <Link key={item.to} to={item.to} className="rotate-device-link">
+                <span>{item.label}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
     </div>
   );
