@@ -4,6 +4,9 @@
  * Вынесен в отдельный модуль по принципу SRP.
  */
 
+import { ACT_TWO_STUDIO_BG } from '../../data/actTwoScript';
+import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
+
 /** Свойства фонового компонента интерьера фотоателье «Время» */
 export interface ActTwoPhotoStudioBackdropProps {
   /** Режим освещения за витринным окном: утреннее солнце (Акт II, начало Акта III) или ноябрьский вечер/ночь (Акт III Сц. 6–10, Акт IV Сц. 1) */
@@ -11,9 +14,8 @@ export interface ActTwoPhotoStudioBackdropProps {
 }
 
 /**
- * Рендерит уютный интерьер фотоателье «Время» в утреннем либо вечерне-ночном освещении:
- * деревянные стены с рядами рамок и выцветших снимков, настенные часы, полки с камерами,
- * прилавок, настольную лампу с конусом света и часовую лупу.
+ * Рендерит интерьер фотоателье «Время»: в утреннем режиме показывает готовый 16:9 PNG-фон,
+ * а в вечерне-ночном режиме — атмосферную SVG-заготовку до готовности ночного варианта.
  * @param props Режим освещения сцены ('morning' по умолчанию или 'evening').
  * @returns JSX-разметка фонового слоя фотоателье «Время».
  */
@@ -22,14 +24,28 @@ export function ActTwoPhotoStudioBackdrop({
 }: ActTwoPhotoStudioBackdropProps = {}) {
   const isEvening = lighting === 'evening';
 
+  if (!isEvening) {
+    return (
+      <div
+        className="act-stage-backdrop"
+        aria-label="Интерьер фотоателье «Время» в золотистом утреннем свете"
+      >
+        <img
+          src={getPreloadedAssetUrl(ACT_TWO_STUDIO_BG)}
+          alt="Интерьер фотоателье «Время» в золотистом утреннем свете"
+          className="game-backdrop-image"
+          decoding="sync"
+          loading="eager"
+          draggable={false}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className="act-stage-backdrop"
-      aria-label={
-        isEvening
-          ? 'Интерьер фотоателье «Время» глубоким ноябрьским вечером под светом ламп и уличного фонаря'
-          : 'Интерьер фотоателье «Время» в золотистом утреннем свете'
-      }
+      aria-label="Интерьер фотоателье «Время» глубоким ноябрьским вечером под светом ламп и уличного фонаря"
     >
       <svg
         className="act-stage-backdrop__svg"
