@@ -133,12 +133,14 @@ function createWebGlBoneMeshRenderer(
     alpha: true,
     premultipliedAlpha: true,
     antialias: true,
+    preserveDrawingBuffer: true,
     powerPreference: 'high-performance',
   }) ||
     canvas.getContext('experimental-webgl', {
       alpha: true,
       premultipliedAlpha: true,
       antialias: true,
+      preserveDrawingBuffer: true,
     })) as WebGLRenderingContext | null;
 
   if (!gl) {

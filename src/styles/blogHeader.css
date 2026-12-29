@@ -238,6 +238,27 @@
   pointer-events: none;
 }
 
+/* Расширенный WebGL / 2D Canvas холст костной анимации с запасом bleed по краям */
+.blog-header-bone-canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.blog-header-bone-canvas[data-ready='true'] {
+  opacity: 1;
+}
+
+/* Невидимые элементы ранней предзагрузки PNG-спрайтов */
+.blog-header-preload-img {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Точки привязки анимации (отображаются только в режиме настройки showControlPoints) */
 .blog-header-sprite__point {
   position: absolute;
