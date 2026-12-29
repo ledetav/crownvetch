@@ -1750,60 +1750,167 @@
   outline: none;
 }
 
-.game-hold-btn {
+/* Круглая кнопка удержания [E] / [HOLD] с кольцевым прогресс-баром, появляющимся при первом нажатии */
+.game-hold-radial {
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: auto;
-  overflow: hidden;
-  min-width: 266px;
-  padding: 10px 16px;
-  background: rgba(10, 16, 20, 0.9);
-  border: 1px solid rgba(232, 190, 103, 0.72);
-  box-shadow:
-    0 14px 32px rgba(0, 0, 0, 0.72),
-    0 0 20px rgba(232, 190, 103, 0.16);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: none;
   color: var(--text-primary);
   cursor: pointer;
   touch-action: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   animation: gameSceneActionEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
 
-.game-hold-btn:hover,
-.game-hold-btn:focus-visible,
-.game-hold-btn--holding {
+.game-hold-radial:focus-visible {
   outline: none;
-  border-color: var(--accent-amber);
-  background: rgba(16, 24, 30, 0.96);
-  box-shadow:
-    0 16px 36px rgba(0, 0, 0, 0.78),
-    0 0 28px rgba(232, 190, 103, 0.34);
 }
 
-.game-hold-btn--done {
-  cursor: default;
-  border-color: var(--glitch-cyan);
+.game-hold-radial__dial {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.game-hold-btn__fill {
+.game-hold-radial__ring {
   position: absolute;
   inset: 0;
-  transform-origin: left center;
-  background: linear-gradient(90deg, rgba(232, 190, 103, 0.24) 0%, rgba(232, 190, 103, 0.44) 100%);
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg) scale(0.92);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.game-hold-btn__content {
+.game-hold-radial--ring-visible .game-hold-radial__ring {
+  opacity: 1;
+  transform: rotate(-90deg) scale(1);
+}
+
+.game-hold-radial__ring-bg {
+  fill: none;
+  stroke: rgba(232, 190, 103, 0.24);
+  stroke-width: 4.5;
+}
+
+.game-hold-radial__ring-arc {
+  fill: none;
+  stroke: #f0c975;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px rgba(232, 190, 103, 0.58));
+}
+
+.game-hold-radial--done .game-hold-radial__ring-arc {
+  stroke: var(--glitch-cyan);
+  filter: drop-shadow(0 0 10px rgba(71, 217, 232, 0.65));
+}
+
+.game-hold-radial__badge {
   position: relative;
   z-index: 1;
-  display: flex;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  text-align: left;
+  justify-content: center;
+  background: radial-gradient(circle at 32% 28%, rgba(30, 41, 50, 0.96) 0%, rgba(10, 16, 20, 0.94) 100%);
+  border: 2px solid rgba(232, 190, 103, 0.8);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.72),
+    0 0 20px rgba(232, 190, 103, 0.22),
+    inset 0 1px 0 rgba(255, 240, 202, 0.22);
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background 0.16s ease;
 }
 
+.game-hold-radial:hover .game-hold-radial__badge,
+.game-hold-radial:focus-visible .game-hold-radial__badge {
+  border-color: #f6d483;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.78),
+    0 0 28px rgba(232, 190, 103, 0.38),
+    inset 0 1px 0 rgba(255, 240, 202, 0.32);
+  transform: scale(1.04);
+}
+
+.game-hold-radial--holding .game-hold-radial__badge {
+  border-color: #fae09b;
+  background: radial-gradient(circle at 50% 45%, rgba(44, 54, 48, 0.98) 0%, rgba(14, 21, 26, 0.96) 100%);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.78),
+    0 0 32px rgba(232, 190, 103, 0.48),
+    inset 0 0 14px rgba(232, 190, 103, 0.24);
+  transform: scale(0.95);
+}
+
+.game-hold-radial--done {
+  cursor: default;
+}
+
+.game-hold-radial--done .game-hold-radial__badge {
+  border-color: var(--glitch-cyan);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.72),
+    0 0 26px rgba(71, 217, 232, 0.44);
+}
+
+.game-hold-radial__key {
+  font-family: var(--font-condensed);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #f5d280;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.game-hold-radial__key--touch {
+  font-size: 16px;
+  letter-spacing: 0.12em;
+}
+
+.game-hold-radial__label {
+  padding: 4px 12px;
+  background: rgba(10, 16, 20, 0.86);
+  border: 1px solid rgba(232, 190, 103, 0.38);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: #f6efe0;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.62);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.game-hold-radial--nudge .game-hold-radial__ring-bg {
+  stroke: rgba(246, 207, 118, 0.56);
+}
+
+.game-hold-radial--nudge .game-hold-radial__label {
+  border-color: rgba(246, 207, 118, 0.84);
+  color: #f6cf76;
+}
+
+/* Компактная клавишная бирка [E] для вспомогательных QTE-кнопок */
 .game-hold-btn__key {
   width: 30px;
   height: 30px;
@@ -1818,27 +1925,6 @@
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
-}
-
-.game-hold-btn__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.game-hold-btn__label {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 1.25;
-  color: #f6efe0;
-}
-
-.game-hold-btn__hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.3;
-  color: var(--accent-amber);
-  opacity: 0.9;
 }
 
 /* Полнокадровый показ найденного свёртка в Сцене 6.3 поверх затемнённой 16:9 сцены */
@@ -2092,13 +2178,13 @@
   padding: 6px 10px;
   font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.5;
   color: #190e07;
-  -webkit-text-stroke: 0.4px #190e07;
+  -webkit-text-stroke: 0.24px #190e07;
   text-shadow:
-    0.3px 0 0 rgba(25, 14, 7, 0.72),
-    0 1px 0 rgba(255, 245, 224, 0.35);
+    0.14px 0 0 rgba(25, 14, 7, 0.36),
+    0 1px 0 rgba(255, 245, 224, 0.32);
 }
 
 @keyframes diaryCornerPulse {
@@ -2131,6 +2217,25 @@
 
 .act-diary-telegram-enter {
   animation: gameStepFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Реальный первый разворот дневника на фоне сразу после переворачивания форзаца (scene-9-2-04..05) */
+.act-diary-preview-spread {
+  position: absolute;
+  top: 38px;
+  left: 242px;
+  width: 796px;
+  height: 568px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 54px;
+  pointer-events: none;
+  animation: gameStepFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.act-diary-preview-spread .act-diary-reader__page-slot {
+  overflow: hidden;
 }
 
 .act-diary-reader {
@@ -2242,41 +2347,19 @@
   border-color: transparent;
 }
 
-/* Ненавязчивый колонтитул номера и даты разворота у нижней кромки дневника */
-.act-diary-reader__folio {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 12px;
-  background: rgba(15, 11, 8, 0.78);
-  border: 1px solid rgba(232, 190, 103, 0.32);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: #e6dac1;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 .act-diary-page {
   color: #160c06;
   user-select: text;
 }
 
-/* Насыщенное жирное рукописное начертание для уверенной читаемости на кремовой бумаге */
+/* Умеренно-жирное контрастное рукописное начертание для комфортного чтения на кремовой бумаге */
 .act-diary-page--handwritten {
   font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
   font-size: 14.8px;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1.44;
-  -webkit-text-stroke: 0.45px #160c06;
-  text-shadow:
-    0.35px 0 0 rgba(22, 12, 6, 0.78),
-    0 0.35px 0 rgba(22, 12, 6, 0.56);
+  -webkit-text-stroke: 0.28px #180d07;
+  text-shadow: 0.14px 0 0 rgba(24, 13, 7, 0.34);
 }
 
 /* Жирное контрастное обычное (печатное) начертание */
@@ -3243,7 +3326,7 @@
   .game-quest-scrim,
   .game-dialogue-panel--vn,
   .game-overlay-image--highlighted,
-  .game-hold-btn,
+  .game-hold-radial,
   .game-item-showcase__scrim,
   .game-item-showcase__stage,
   .game-item-showcase__float,
@@ -3251,6 +3334,7 @@
   .act-desk-unwrapped-enter,
   .act-diary-peeking-corner--highlighted,
   .act-diary-telegram-enter,
+  .act-diary-preview-spread,
   .act-diary-reader__spread,
   .act-diary-font-toggle--spotlight,
   .act-diary-onboarding-scrim,
@@ -3270,6 +3354,9 @@
   .game-choice-btn,
   .game-hotspot,
   .game-overlay-image,
+  .game-hold-radial__ring,
+  .game-hold-radial__badge,
+  .game-hold-radial__label,
   .game-sprite,
   .game-sprite__image,
   .game-sprite__placeholder,

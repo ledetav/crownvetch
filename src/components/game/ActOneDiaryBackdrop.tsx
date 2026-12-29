@@ -10,7 +10,10 @@
  * - 'closing': последний разворот с бурой кляксой и (на финальном шаге) торчащим из корешка уголком бумаги;
  * - 'telegram': поверх раскрытого дневника наложен оверлей смятого испорченного бланка телеграммы (Сцена 9.3).
  */
-import { DIARY_ENDPAPER_INSCRIPTION } from '../../data/actOneDiaryContent';
+import {
+  ACT_ONE_DIARY_SPREADS,
+  DIARY_ENDPAPER_INSCRIPTION,
+} from '../../data/actOneDiaryContent';
 import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 
@@ -29,7 +32,7 @@ export interface ActOneDiaryBackdropProps {
 
 /**
  * Рендерит вид сверху вниз на деревянный стол с развёрнутой холстиной, сдвинутыми ноутбуком и кружкой,
- * увеличенный PNG-разворот дневника XIX века и динамические слои (форзац, клякса, уголок и телеграмма).
+ * увеличенный PNG-разворот дневника XIX века и динамические слои (форзац, первый разворот, клякса, уголок и телеграмма).
  * @param props Режим разворота и флаги отображения/подсветки застрявшего уголка телеграммы.
  * @returns JSX-разметка многослойного 16:9 фона для Сцен 9.2 и 9.3.
  */
@@ -45,7 +48,9 @@ export function ActOneDiaryBackdrop({
         ? 'Раскрытый дневник на столе: форзац с именем владельца Лин Сюань'
         : 'Раскрытый потёртый дневник XIX века на столе';
 
-  const hasDynamicSvgOverlay = mode !== 'reading' || showPeekingCorner;
+  const firstSpread = ACT_ONE_DIARY_SPREADS[0];
+  const hasDynamicSvgOverlay =
+    mode === 'endpaper' || mode === 'closing' || mode === 'telegram' || showPeekingCorner;
 
   return (
     <div className="act-stage-backdrop act-desk-backdrop act-diary-backdrop" aria-label={ariaLabel}>
@@ -100,7 +105,37 @@ export function ActOneDiaryBackdrop({
         draggable={false}
       />
 
-      {/* 6. Прозрачный SVG-слой поверх PNG-страниц для форзаца, декоративных строк, уголка и телеграммы */}
+      {/* 5.5. Настоящий первый разворот дневника (12 ноября 1859) сразу после переворачивания форзаца */}
+      {mode === 'preview' && firstSpread && (
+        <div className="act-diary-preview-spread" aria-hidden="true">
+          <div className="act-diary-reader__page-slot act-diary-reader__page-slot--left">
+            <article className="act-diary-page act-diary-page--handwritten">
+              {firstSpread.leftPage.dateHeading && (
+                <h3 className="act-diary-page__date">{firstSpread.leftPage.dateHeading}</h3>
+              )}
+              {firstSpread.leftPage.paragraphs.map((paragraph, index) => (
+                <p key={`preview-left-${index}`} className="act-diary-page__paragraph">
+                  {paragraph}
+                </p>
+              ))}
+            </article>
+          </div>
+          <div className="act-diary-reader__page-slot act-diary-reader__page-slot--right">
+            <article className="act-diary-page act-diary-page--handwritten">
+              {firstSpread.rightPage.dateHeading && (
+                <h3 className="act-diary-page__date">{firstSpread.rightPage.dateHeading}</h3>
+              )}
+              {firstSpread.rightPage.paragraphs.map((paragraph, index) => (
+                <p key={`preview-right-${index}`} className="act-diary-page__paragraph">
+                  {paragraph}
+                </p>
+              ))}
+            </article>
+          </div>
+        </div>
+      )}
+
+      {/* 6. Прозрачный SVG-слой поверх PNG-страниц для форзаца, кляксы, уголка и телеграммы */}
       {hasDynamicSvgOverlay && (
         <svg
           className="act-diary-overlay-svg"
@@ -198,25 +233,6 @@ export function ActOneDiaryBackdrop({
               />
               <line x1="766" y1="244" x2="942" y2="244" stroke="#6e5638" strokeOpacity="0.16" strokeWidth="1" />
               <line x1="854" y1="156" x2="854" y2="332" stroke="#6e5638" strokeOpacity="0.16" strokeWidth="1" />
-            </g>
-          )}
-
-          {/* Декоративная вязь убористых строк при перелистывании форзаца (scene-9-2-04..05) */}
-          {mode === 'preview' && (
-            <g stroke="#4a3827" strokeOpacity="0.4" strokeWidth="2" fill="none" strokeLinecap="round">
-              <path d="M276 98 Q336 90 408 98" strokeWidth="2.6" strokeOpacity="0.52" />
-              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((idx) => (
-                <path
-                  key={`prev-l-${idx}`}
-                  d={`M272 ${130 + idx * 28} Q354 ${122 + idx * 28} 444 ${131 + idx * 28} T584 ${128 + idx * 28}`}
-                />
-              ))}
-              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((idx) => (
-                <path
-                  key={`prev-r-${idx}`}
-                  d={`M696 ${112 + idx * 28} Q782 ${120 + idx * 28} 878 ${110 + idx * 28} T1008 ${115 + idx * 28}`}
-                />
-              ))}
             </g>
           )}
 

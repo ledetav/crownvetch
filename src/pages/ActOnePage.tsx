@@ -844,38 +844,7 @@ export function ActOnePage() {
             },
           },
         ]
-      : stepId === 'scene-8-hub'
-        ? [
-            ...(seenDiary
-              ? []
-              : [
-                  {
-                    id: 'action-inspect-diary',
-                    label: 'Осмотреть дневник',
-                    x: 42.5,
-                    y: 86,
-                    onSelect: () => {
-                      setSeenDiary(true);
-                      scheduleStepAfterAction('scene-9-2-01');
-                    },
-                  },
-                ]),
-            ...(seenPhoto
-              ? []
-              : [
-                  {
-                    id: 'action-inspect-photo',
-                    label: 'Осмотреть фотографию',
-                    x: 63.5,
-                    y: 74,
-                    onSelect: () => {
-                      setSeenPhoto(true);
-                      scheduleStepAfterAction('scene-9-1-01');
-                    },
-                  },
-                ]),
-          ]
-        : stepId === 'scene-9-2-extract'
+      : stepId === 'scene-9-2-extract'
           ? [
               {
                 id: 'action-extract-telegram',

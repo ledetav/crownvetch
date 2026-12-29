@@ -222,13 +222,6 @@ export function ActOneDiaryReader({
             <polyline points="9 4 17 12 9 20" />
           </svg>
         </button>
-
-        {/* Аккуратный колонтитул с номером и датой разворота на нижней кромке книги */}
-        <div className="act-diary-reader__folio" aria-live="polite">
-          <span>{activeSpread.index} / {totalSpreads}</span>
-          <span aria-hidden="true">·</span>
-          <span>{activeSpread.label}</span>
-        </div>
       </div>
 
       {/* Плашка отклика при ошибочном выборе разворота в дедукции Акта III */}
