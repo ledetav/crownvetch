@@ -7,15 +7,18 @@
  * - 'endpaper': форзац с владельческой надписью Лин Сюаня на левой странице;
  * - 'preview': убористые выцветшие строчки под диалоговым окном при перелистывании;
  * - 'reading': чистые страницы PNG-дневника под интерактивным слоем читалки ActOneDiaryReader;
- * - 'closing': последний разворот с бурой кляксой и (на финальном шаге) торчащим из корешка уголком бумаги;
+ * - 'closing': настоящий последний разворот дневника (24–25 ноября 1859) с реальным текстом и кляксой,
+ *   поверх которого на финальном шаге появляется торчащий из корешка уголок телеграммы;
  * - 'telegram': поверх раскрытого дневника наложен оверлей смятого испорченного бланка телеграммы (Сцена 9.3).
  */
 import {
   ACT_ONE_DIARY_SPREADS,
   DIARY_ENDPAPER_INSCRIPTION,
+  type DiaryPageContent,
 } from '../../data/actOneDiaryContent';
 import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
+import { DiaryInkblotGraphic } from './DiaryInkblotGraphic';
 
 /** Режим отрисовки раскрытого дневника на фоновом слое */
 export type ActOneDiaryBackdropMode = 'endpaper' | 'preview' | 'reading' | 'closing' | 'telegram';
@@ -31,8 +34,45 @@ export interface ActOneDiaryBackdropProps {
 }
 
 /**
+ * Отрисовывает статичную страницу реального разворота дневника на фоновом слое
+ * (используется для первого разворота в режиме 'preview' и последнего разворота в режиме 'closing').
+ * @param props Данные одной страницы разворота и префикс ключей React.
+ * @returns JSX-разметка страницы дневника в рукописном стиле.
+ */
+function StaticDiarySpreadPage({
+  page,
+  keyPrefix,
+}: {
+  page: DiaryPageContent;
+  keyPrefix: string;
+}) {
+  return (
+    <article
+      className={`act-diary-page act-diary-page--handwritten ${
+        page.shakyStyle ? 'act-diary-page--shaky' : ''
+      }`}
+    >
+      {page.dateHeading && <h3 className="act-diary-page__date">{page.dateHeading}</h3>}
+      {page.paragraphs.map((paragraph, index) => (
+        <p key={`${keyPrefix}-${index}`} className="act-diary-page__paragraph">
+          {paragraph}
+        </p>
+      ))}
+      {page.interruptedLine && (
+        <p className="act-diary-page__interrupted">{page.interruptedLine}</p>
+      )}
+      {page.hasInkblot && (
+        <div className="act-diary-inkblot">
+          <DiaryInkblotGraphic ariaLabel="Бурая чернильная клякса под оборванной записью" />
+        </div>
+      )}
+    </article>
+  );
+}
+
+/**
  * Рендерит вид сверху вниз на деревянный стол с развёрнутой холстиной, сдвинутыми ноутбуком и кружкой,
- * увеличенный PNG-разворот дневника XIX века и динамические слои (форзац, первый разворот, клякса, уголок и телеграмма).
+ * увеличенный PNG-разворот дневника XIX века и динамические слои (форзац, первый/последний разворот, уголок и телеграмма).
  * @param props Режим разворота и флаги отображения/подсветки застрявшего уголка телеграммы.
  * @returns JSX-разметка многослойного 16:9 фона для Сцен 9.2 и 9.3.
  */
@@ -48,9 +88,14 @@ export function ActOneDiaryBackdrop({
         ? 'Раскрытый дневник на столе: форзац с именем владельца Лин Сюань'
         : 'Раскрытый потёртый дневник XIX века на столе';
 
-  const firstSpread = ACT_ONE_DIARY_SPREADS[0];
+  const staticSpread =
+    mode === 'preview'
+      ? ACT_ONE_DIARY_SPREADS[0]
+      : mode === 'closing'
+        ? ACT_ONE_DIARY_SPREADS[ACT_ONE_DIARY_SPREADS.length - 1]
+        : null;
   const hasDynamicSvgOverlay =
-    mode === 'endpaper' || mode === 'closing' || mode === 'telegram' || showPeekingCorner;
+    mode === 'endpaper' || mode === 'telegram' || showPeekingCorner;
 
   return (
     <div className="act-stage-backdrop act-desk-backdrop act-diary-backdrop" aria-label={ariaLabel}>
@@ -105,37 +150,25 @@ export function ActOneDiaryBackdrop({
         draggable={false}
       />
 
-      {/* 5.5. Настоящий первый разворот дневника (12 ноября 1859) сразу после переворачивания форзаца */}
-      {mode === 'preview' && firstSpread && (
+      {/* 5.5. Настоящий первый ('preview') или последний ('closing') разворот дневника поверх PNG-страниц */}
+      {staticSpread && (
         <div className="act-diary-preview-spread" aria-hidden="true">
           <div className="act-diary-reader__page-slot act-diary-reader__page-slot--left">
-            <article className="act-diary-page act-diary-page--handwritten">
-              {firstSpread.leftPage.dateHeading && (
-                <h3 className="act-diary-page__date">{firstSpread.leftPage.dateHeading}</h3>
-              )}
-              {firstSpread.leftPage.paragraphs.map((paragraph, index) => (
-                <p key={`preview-left-${index}`} className="act-diary-page__paragraph">
-                  {paragraph}
-                </p>
-              ))}
-            </article>
+            <StaticDiarySpreadPage
+              page={staticSpread.leftPage}
+              keyPrefix={`${mode}-left`}
+            />
           </div>
           <div className="act-diary-reader__page-slot act-diary-reader__page-slot--right">
-            <article className="act-diary-page act-diary-page--handwritten">
-              {firstSpread.rightPage.dateHeading && (
-                <h3 className="act-diary-page__date">{firstSpread.rightPage.dateHeading}</h3>
-              )}
-              {firstSpread.rightPage.paragraphs.map((paragraph, index) => (
-                <p key={`preview-right-${index}`} className="act-diary-page__paragraph">
-                  {paragraph}
-                </p>
-              ))}
-            </article>
+            <StaticDiarySpreadPage
+              page={staticSpread.rightPage}
+              keyPrefix={`${mode}-right`}
+            />
           </div>
         </div>
       )}
 
-      {/* 6. Прозрачный SVG-слой поверх PNG-страниц для форзаца, кляксы, уголка и телеграммы */}
+      {/* 6. Прозрачный SVG-слой поверх PNG-страниц для форзаца, уголка телеграммы и самого бланка */}
       {hasDynamicSvgOverlay && (
         <svg
           className="act-diary-overlay-svg"
@@ -233,36 +266,6 @@ export function ActOneDiaryBackdrop({
               />
               <line x1="766" y1="244" x2="942" y2="244" stroke="#6e5638" strokeOpacity="0.16" strokeWidth="1" />
               <line x1="854" y1="156" x2="854" y2="332" stroke="#6e5638" strokeOpacity="0.16" strokeWidth="1" />
-            </g>
-          )}
-
-          {/* Последний разворот с бурой кляксой и обрывком записи (scene-9-2-06..10 и scene-9-2-extract) */}
-          {mode === 'closing' && (
-            <g>
-              <g stroke="#4a3827" strokeOpacity="0.38" strokeWidth="2" fill="none" strokeLinecap="round">
-                <path d="M276 96 Q344 88 420 96" strokeWidth="2.6" strokeOpacity="0.52" />
-                {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
-                  <path
-                    key={`close-l-${idx}`}
-                    d={`M272 ${130 + idx * 26} Q358 ${123 + idx * 26} 446 ${132 + idx * 26} T584 ${129 + idx * 26}`}
-                  />
-                ))}
-              </g>
-              {/* Жирная буро-чёрная клякса под оборванной строкой слева */}
-              <g filter="url(#diary-soft-blur)" opacity="0.88">
-                <ellipse cx="430" cy="382" rx="88" ry="28" transform="rotate(-7 430 382)" fill="#241812" />
-                <ellipse cx="472" cy="396" rx="48" ry="18" transform="rotate(8 472 396)" fill="#312017" />
-                <circle cx="342" cy="390" r="15" fill="#2b1c14" />
-                <circle cx="528" cy="368" r="9" fill="#2b1c14" />
-              </g>
-              {/* Короткая угловатая прощальная запись 25 ноября на правой странице */}
-              <g stroke="#39281d" strokeOpacity="0.54" strokeWidth="2.2" fill="none" strokeLinecap="round">
-                <path d="M704 112 L836 109" strokeWidth="2.6" />
-                <path d="M704 152 L776 150" strokeWidth="2.4" />
-                <path d="M704 192 L994 189" />
-                <path d="M704 220 L982 223" />
-                <path d="M704 248 L948 246" />
-              </g>
             </g>
           )}
 

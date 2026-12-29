@@ -1,6 +1,6 @@
 """
 Скрипт автоматического визуального аудита UI для проекта crownvetch.
-Проверяет рендер ключевых маршрутов (/, /tz/character, /tz/owner, /tz/blog/overview, /tz/blog/readiness, /tz/blog/interface, /tz/blog/acts, /act-1 и /game)
+Проверяет рендер ключевых маршрутов (/, /tz/character, /tz/owner, /tz/blog/overview, /tz/blog/readiness, /tz/blog/interface, /tz/blog/acts, /act-1, /wishes и /game)
 на десктопе (1440x900) и мобильном экране (390x844), отслеживает горизонтальный скролл,
 ошибки консоли и сохраняет PNG-скриншоты вместе с отчётами ci-summary.md и ui-report.json.
 """
@@ -36,6 +36,7 @@ ROUTES = [
     {"name": "act1_scene62_take", "path": "/act-1?scene=6-2-take"},
     {"name": "act1_scene63", "path": "/act-1?scene=6-3"},
     {"name": "act1_scene63_bucket", "path": "/act-1?scene=6-3-bucket"},
+    {"name": "wishes", "path": "/wishes"},
     {"name": "game", "path": "/game"},
 ]
 
@@ -89,6 +90,29 @@ def run_audit() -> int:
                             page.wait_for_timeout(2800)
                         else:
                             page.wait_for_timeout(220)
+
+                    # На странице поздравлений дожидаемся загрузки всех изображений и финальной балансировки колонок
+                    if route["path"] == "/wishes":
+                        page.evaluate(
+                            """async () => {
+                                const imgs = Array.from(document.querySelectorAll('img'));
+                                for (const img of imgs) {
+                                    img.loading = 'eager';
+                                }
+                                await Promise.all(imgs.map((img) => {
+                                    if (img.complete) return Promise.resolve();
+                                    return new Promise((res) => {
+                                        img.addEventListener('load', res, { once: true });
+                                        img.addEventListener('error', res, { once: true });
+                                    });
+                                }));
+                                if (document.fonts?.ready) {
+                                    await document.fonts.ready;
+                                }
+                            }"""
+                        )
+                        page.wait_for_timeout(350)
+                        page.evaluate("window.scrollTo(0, 0)")
 
                     # Проверяем отсутствие горизонтального переполнения экрана
                     has_horizontal_overflow = page.evaluate(
