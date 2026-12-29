@@ -16,6 +16,7 @@ import { OwnerSection } from './components/tz/OwnerSection';
 import { BlogPage } from './pages/BlogPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { GamePlaceholderPage } from './pages/GamePlaceholderPage';
+import { HeaderPreviewPage } from './pages/HeaderPreviewPage';
 import { TzPage } from './pages/TzPage';
 import { getTzHeroDataset } from './services/projectDataStore';
 
@@ -56,6 +57,7 @@ export function App() {
               <Route path="acts" element={<BlogActsSection />} />
             </Route>
             <Route path="/game" element={<GamePlaceholderPage />} />
+            <Route path="/header" element={<HeaderPreviewPage />} />
             {/* Любые неизвестные маршруты ведут на стартовую заглушку */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

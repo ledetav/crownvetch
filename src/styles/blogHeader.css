@@ -1,0 +1,280 @@
+/**
+ * Стили сборной анимированной шапки блога crownvetch (/header и компонент BlogAnimatedHeader).
+ * Описывают 16:9 масштабируемую сцену, вращающийся фон воронки, полупрозрачные глитч-часы,
+ * полароид-карточки с белыми краями, 3D-перспективу вихря и 3 процедурно анимируемых спрайта.
+ */
+
+.blog-header-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2.4vw, 32px);
+  background:
+    radial-gradient(circle at 50% 42%, #131d25 0%, #090e13 58%, #040608 100%);
+  overflow-x: hidden;
+}
+
+.blog-header-page__frame {
+  width: min(100%, 1320px);
+  border: 1px solid rgba(232, 190, 103, 0.22);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  background: #06090c;
+}
+
+/* Пропорциональный 16:9 контейнер шапки без горизонтального переполнения */
+.blog-header-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #06090c;
+  user-select: none;
+}
+
+/* Базовый 1280×720 холст, масштабируемый целиком относительно ширины контейнера */
+.blog-header-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 48%, #1a2833 0%, #0d141b 46%, #06090c 84%, #030507 100%);
+}
+
+/* 1. Закрученная тёмная воронка на заднем плане */
+.blog-header-bg-swirl {
+  position: absolute;
+  inset: -18%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.blog-header-bg-swirl__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.blog-header-bg-swirl__ring--outer {
+  width: 1120px;
+  height: 1120px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(59, 199, 214, 0.06) 0deg,
+    rgba(10, 16, 22, 0) 68deg,
+    rgba(232, 190, 103, 0.07) 142deg,
+    rgba(10, 16, 22, 0) 216deg,
+    rgba(116, 94, 152, 0.08) 294deg,
+    rgba(59, 199, 214, 0.06) 360deg
+  );
+  filter: blur(36px);
+  animation: headerSwirlSpin 54s linear infinite;
+}
+
+.blog-header-bg-swirl__ring--inner {
+  width: 720px;
+  height: 720px;
+  background: conic-gradient(
+    from 180deg,
+    rgba(232, 190, 103, 0.08) 0deg,
+    rgba(12, 18, 24, 0) 90deg,
+    rgba(59, 199, 214, 0.09) 210deg,
+    rgba(12, 18, 24, 0) 310deg,
+    rgba(232, 190, 103, 0.08) 360deg
+  );
+  filter: blur(28px);
+  animation: headerSwirlSpinReverse 38s linear infinite;
+}
+
+.blog-header-bg-swirl__mist {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 36% at 50% 48%, rgba(84, 134, 152, 0.14) 0%, rgba(10, 15, 20, 0) 72%),
+    radial-gradient(ellipse 32% 28% at 24% 46%, rgba(114, 90, 148, 0.12) 0%, rgba(10, 15, 20, 0) 70%),
+    radial-gradient(ellipse 32% 28% at 76% 48%, rgba(232, 190, 103, 0.09) 0%, rgba(10, 15, 20, 0) 70%);
+}
+
+@keyframes headerSwirlSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes headerSwirlSpinReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+/* 2. Полупрозрачные аналоговые часы в центре за вихрем полароидов */
+.blog-header-clock {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 590px;
+  height: 590px;
+  z-index: 4;
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 26px rgba(59, 199, 214, 0.14));
+  transition: opacity 0.12s ease;
+}
+
+.blog-header-clock[data-glitching='true'] {
+  opacity: 0.92;
+  filter:
+    drop-shadow(-3px 0 0 rgba(59, 199, 214, 0.45))
+    drop-shadow(3px 0 0 rgba(232, 190, 103, 0.42))
+    drop-shadow(0 0 30px rgba(59, 199, 214, 0.24));
+}
+
+.blog-header-clock__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 3. Вихрь парящих полароид-карточек */
+.blog-header-vortex {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 980px;
+  transform-style: preserve-3d;
+}
+
+.blog-header-vortex--back {
+  z-index: 8;
+}
+
+.blog-header-vortex--front {
+  z-index: 16;
+}
+
+.blog-header-polaroid {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  padding: 7px 7px 21px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(155deg, #f3efe4 0%, #e4dccb 62%, #d4cab6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 2px;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.56),
+    0 2px 6px rgba(0, 0, 0, 0.36),
+    inset 0 0 12px rgba(92, 74, 48, 0.14);
+  will-change: transform;
+  backface-visibility: visible;
+}
+
+.blog-header-polaroid__photo-window {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  background: #0d1216;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.65);
+}
+
+.blog-header-polaroid__image {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.blog-header-polaroid__veil {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: hard-light;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.blog-header-polaroid__chin {
+  height: 2px;
+}
+
+/* 4. Три процедурно анимируемых спрайта персонажей */
+.blog-header-rig {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.blog-header-sprite {
+  position: absolute;
+  will-change: transform;
+  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.62));
+}
+
+.blog-header-sprite__image,
+.blog-header-sprite__placeholder-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Точки привязки анимации (отображаются только в режиме настройки showControlPoints) */
+.blog-header-sprite__point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #e8be67;
+  border: 2px solid #090e13;
+  box-shadow: 0 0 10px rgba(232, 190, 103, 0.8);
+}
+
+/* 5. Кинематографическая виньетка и плёночный шум по краям шапки */
+.blog-header-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 76% 74% at 50% 48%, rgba(6, 9, 12, 0) 50%, rgba(4, 7, 10, 0.64) 88%, rgba(3, 5, 7, 0.9) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-header-bg-swirl__ring--outer,
+  .blog-header-bg-swirl__ring--inner {
+    animation: none;
+  }
+
+  .blog-header-clock {
+    transition: none;
+  }
+}
