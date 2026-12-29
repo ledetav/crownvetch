@@ -80,7 +80,7 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
       setComprehendedSources((prev) => [...prev, 'attic-1859']);
       unlockNodes(['pocket-watch', 'camera-mercury', 'unopened-letters']);
       setFeedback({
-        speaker: 'Чэн Сяоши (1859)',
+        speaker: 'Чэн Сяоши',
         text: 'Разложил по полочкам то, что вижу на верстаке: карманные часы на 5:45, закрытая камера рядом с тёплой ртутной баней и стопка нераспечатанных конвертов со штемпелями.',
         tone: 'success',
       });

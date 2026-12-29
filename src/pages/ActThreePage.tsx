@@ -486,6 +486,7 @@ export function ActThreePage() {
       }
       sprites={effectiveSprites}
       speaker={effectiveSpeaker}
+      speakerItalic={effectiveSpeaker === 'Чэн Сяоши' && Boolean(currentStep.italic)}
       italic={currentStep.italic}
       hideDialogue={effectiveHideDialogue}
       text={effectiveText}

@@ -14,7 +14,10 @@ import {
   type DiaryPageContent,
 } from '../../data/actOneDiaryContent';
 import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
-import type { ActThreeBackdropKind } from '../../data/actThreeScript';
+import {
+  ACT_THREE_ATTIC_BG,
+  type ActThreeBackdropKind,
+} from '../../data/actThreeScript';
 import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 import { ActTwoPhotoStudioBackdrop } from './ActTwoPhotoStudioBackdrop';
 import { DiaryInkblotGraphic } from './DiaryInkblotGraphic';
@@ -184,8 +187,7 @@ function DiaryHoldBackdrop({ holdReadProgress = 0 }: { holdReadProgress?: number
 }
 
 /**
- * Рендерит общий план мансарды-мастерской Лин Сюаня (1859 год).
- * Поддерживает закрытое тёмное окно (Сцены 4–5, 11) и распахнутую створку в звёздную ночь (Сцены 6–9).
+ * Рендерит общий план мансарды-мастерской Лин Сюаня (1859 год) на основе готового 16:9 фона.
  * @param props Признак открытой створки слухового окна.
  * @returns JSX-разметка фона мансарды 1859 года.
  */
@@ -199,107 +201,18 @@ function AtticWorkshopBackdrop({ windowOpen }: { windowOpen: boolean }) {
           : 'Полутёмная мансарда-мастерская 1859 года с верстаком, камерой и ртутной баней'
       }
     >
-      <svg className="act-stage-backdrop__svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="attic59-bg" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#1c1510" />
-            <stop offset="60%" stopColor="#261c14" />
-            <stop offset="100%" stopColor="#120d09" />
-          </linearGradient>
-          <radialGradient id="attic59-lamp" cx="38%" cy="56%" r="36%">
-            <stop offset="0%" stopColor="#ffcf78" stopOpacity="0.46" />
-            <stop offset="58%" stopColor="#c78332" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="attic59-nightsky" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#050b18" />
-            <stop offset="100%" stopColor="#10223d" />
-          </linearGradient>
-        </defs>
-        <rect width="1280" height="720" fill="url(#attic59-bg)" />
-
-        {/* Скошенные балки крыши мансарды */}
-        <polygon points="0,0 320,0 0,280" fill="#130e0a" />
-        <polygon points="1280,0 960,0 1280,280" fill="#130e0a" />
-        <line x1="0" y1="268" x2="324" y2="0" stroke="#36271b" strokeWidth="14" />
-        <line x1="1280" y1="268" x2="956" y2="0" stroke="#36271b" strokeWidth="14" />
-        <line x1="250" y1="62" x2="1030" y2="62" stroke="#2c1f16" strokeWidth="12" />
-
-        {/* Слуховое окно по центру-справа */}
-        <g>
-          <rect
-            x="664"
-            y="108"
-            width="238"
-            height="226"
-            fill={windowOpen ? 'url(#attic59-nightsky)' : '#0a0d14'}
-            stroke="#443222"
-            strokeWidth="12"
-          />
-          {windowOpen ? (
-            <>
-              {/* Звёздное безлунное небо и иней по краю рамы */}
-              <g fill="#e6f4ff">
-                <circle cx="702" cy="148" r="2" />
-                <circle cx="748" cy="134" r="1.4" />
-                <circle cx="792" cy="164" r="2.2" />
-                <circle cx="842" cy="142" r="1.6" />
-                <circle cx="868" cy="186" r="1.8" />
-                <circle cx="722" cy="212" r="1.3" />
-                <circle cx="776" cy="228" r="2" />
-                <circle cx="834" cy="244" r="1.4" />
-                <circle cx="696" cy="274" r="1.5" />
-                <circle cx="862" cy="284" r="1.7" />
-              </g>
-              {/* Распахнутая створка и холодный иней */}
-              <polygon points="902,108 972,82 972,356 902,334" fill="#2c2016" stroke="#533d29" strokeWidth="4" />
-              <rect x="668" y="112" width="230" height="218" fill="none" stroke="#9fd2f0" strokeOpacity="0.28" strokeWidth="4" />
-            </>
-          ) : (
-            <>
-              <line x1="783" y1="108" x2="783" y2="334" stroke="#3a2a1c" strokeWidth="7" />
-              <line x1="664" y1="221" x2="902" y2="221" stroke="#3a2a1c" strokeWidth="7" />
-            </>
-          )}
-        </g>
-
-        {/* Секретер у левой стены (тайник для чертежей) */}
-        <rect x="74" y="256" width="168" height="278" fill="#2c1f15" stroke="#473322" strokeWidth="4" />
-        <line x1="74" y1="364" x2="242" y2="364" stroke="#4c3624" strokeWidth="3" />
-        <line x1="74" y1="432" x2="242" y2="432" stroke="#4c3624" strokeWidth="3" />
-
-        {/* Массивный рабочий верстак XIX века */}
-        <polygon points="186,474 1094,474 1184,562 96,562" fill="#463322" stroke="#634830" strokeWidth="3" />
-        <rect x="96" y="562" width="1088" height="158" fill="#241911" />
-
-        {/* Предметы на верстаке: масляная лампа, камера, ртутная баня, часы 5:45, письма, прибор */}
-        <g>
-          {/* Масляная лампа */}
-          <ellipse cx="466" cy="494" rx="22" ry="8" fill="#9a7538" />
-          <path d="M454 490 Q466 432 478 490 Z" fill="#f7d788" opacity="0.72" />
-          {/* Камера на штативе слева-сзади */}
-          <rect x="292" y="348" width="96" height="74" fill="#352418" stroke="#6b4e32" strokeWidth="3" />
-          <circle cx="388" cy="384" r="18" fill="#9a7538" stroke="#d1ab5d" strokeWidth="3" />
-          <line x1="340" y1="422" x2="310" y2="516" stroke="#22170f" strokeWidth="6" />
-          <line x1="340" y1="422" x2="372" y2="516" stroke="#22170f" strokeWidth="6" />
-          {/* Тёплая чугунная ртутная баня над спиртовкой */}
-          <rect x="526" y="454" width="66" height="44" rx="4" fill="#2b2e33" stroke="#5c626b" strokeWidth="2.5" />
-          <ellipse cx="559" cy="508" rx="14" ry="5" fill="#e58c3b" opacity="0.65" />
-          {/* Латунный оптический прибор у окна */}
-          <line x1="762" y1="442" x2="884" y2="352" stroke="#b38a42" strokeWidth="20" strokeLinecap="round" />
-          <line x1="816" y1="412" x2="816" y2="496" stroke="#6e5326" strokeWidth="10" />
-          {/* Стопка нераспечатанных писем */}
-          <rect x="928" y="492" width="84" height="30" rx="2" fill="#d9cab0" stroke="#78664e" strokeWidth="2" />
-          <line x1="934" y1="504" x2="1006" y2="504" stroke="#8c7a62" strokeWidth="2" />
-          {/* Карманные часы с откинутой крышкой (5:45) */}
-          <circle cx="654" cy="512" r="20" fill="#e5d7b8" stroke="#b58d46" strokeWidth="4" />
-          <line x1="654" y1="512" x2="654" y2="524" stroke="#1e1710" strokeWidth="2.5" />
-          <line x1="654" y1="512" x2="639" y2="512" stroke="#1e1710" strokeWidth="2" />
-        </g>
-
-        {/* Тёплый свет масляной лампы */}
-        <rect width="1280" height="720" fill="url(#attic59-lamp)" />
-      </svg>
+      <img
+        src={getPreloadedAssetUrl(ACT_THREE_ATTIC_BG)}
+        alt={
+          windowOpen
+            ? 'Мансарда-мастерская 1859 года с распахнутым окном'
+            : 'Полутёмная мансарда-мастерская 1859 года со свечами, сундуком и телескопом'
+        }
+        className="game-backdrop-image"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
     </div>
   );
 }

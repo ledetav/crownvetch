@@ -76,6 +76,8 @@ export interface GameStageProps {
   sprites?: GameSpriteItem[];
   /** Имя говорящего в диалоге (z-index: 50) */
   speaker?: string;
+  /** Выделять ли имя говорящего курсивом (для голоса в голове) */
+  speakerItalic?: boolean;
   /** Выделять ли текст курсивом (для мыслей персонажа в визуальной новелле) */
   italic?: boolean;
   /** Скрывать ли диалоговое окно (например, в момент интерактивного выбора действий поверх сцены) */
@@ -124,6 +126,7 @@ export function GameStage({
   hotspots = [],
   sprites = [],
   speaker,
+  speakerItalic = false,
   italic = false,
   hideDialogue = false,
   textSide = 'right',
@@ -363,6 +366,7 @@ export function GameStage({
                 <GameDialogueBox
                   mode={mode}
                   speaker={speaker}
+                  speakerItalic={speakerItalic}
                   italic={italic}
                   text={text}
                   choices={choices}

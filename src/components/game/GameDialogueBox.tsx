@@ -29,6 +29,8 @@ export interface GameDialogueBoxProps {
   mode: GameSceneMode;
   /** Имя говорящего (для режима visual_novel; если не задано — заголовок скрывается, выводится чистое повествование) */
   speaker?: string;
+  /** Выделять ли имя говорящего курсивом (например, когда голос Чэн Сяоши звучит в голове) */
+  speakerItalic?: boolean;
   /** Выделять ли текст курсивом (используется для мыслей персонажа в режиме visual_novel) */
   italic?: boolean;
   /** Основной текст реплики, мыслей или абзаца повествования */
@@ -59,6 +61,7 @@ export interface GameDialogueBoxProps {
 export function GameDialogueBox({
   mode,
   speaker,
+  speakerItalic = false,
   italic = false,
   text,
   choices = [],
@@ -378,7 +381,13 @@ export function GameDialogueBox({
         {speaker && (
           <div className="game-dialogue-panel__header">
             <div className="game-dialogue-panel__identity">
-              <span className="game-dialogue-panel__speaker">{speaker}</span>
+              <span
+                className={`game-dialogue-panel__speaker ${
+                  speakerItalic ? 'game-dialogue-panel__speaker--italic' : ''
+                }`}
+              >
+                {speaker}
+              </span>
             </div>
           </div>
         )}
