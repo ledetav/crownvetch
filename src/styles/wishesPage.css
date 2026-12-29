@@ -149,6 +149,11 @@
   box-sizing: border-box;
 }
 
+.wishes-wall {
+  width: 100%;
+  margin: 0 auto;
+}
+
 .wishes-masonry {
   display: grid;
   gap: 0;
@@ -175,6 +180,22 @@
   border-bottom: 1px solid rgba(234, 226, 208, 0.22);
   background: rgba(9, 17, 21, 0.86);
   transition: background-color 180ms ease;
+}
+
+.wish-tile--full {
+  width: 100%;
+  border-left: 1px solid rgba(234, 226, 208, 0.22);
+}
+
+.wish-tile--full .wish-tile__body {
+  padding: 26px 34px 30px;
+  gap: 14px;
+}
+
+.wish-tile--full .wish-tile__text {
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.66;
 }
 
 .wish-tile:hover {
@@ -334,6 +355,10 @@
 
   .wish-tile__body {
     padding: 14px 14px 16px;
+  }
+
+  .wish-tile--full .wish-tile__body {
+    padding: 18px 16px 20px;
   }
 
   .wish-tile__text {

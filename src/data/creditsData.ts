@@ -18,8 +18,8 @@ export interface CreditEntry {
 export const CREDIT_ENTRIES: CreditEntry[] = [
   {
     id: 'credit-organizer',
-    role: 'Ответственно терпела все наши выходки',
-    names: 'Водичка',
+    role: 'Ответственно терпели все наши выходки',
+    names: 'Пылкая Нравом и Водичка',
   },
   {
     id: 'credit-tz',

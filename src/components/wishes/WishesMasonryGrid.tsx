@@ -68,9 +68,150 @@ function estimateTileHeight(item: WishCardItem, columnWidthPx: number): number {
   return Math.max(64, height);
 }
 
+/** Сегмент разметки стены поздравлений: группа masonry-колонок или одиночный блок на всю ширину */
+type WishesGridSegment =
+  | { type: 'masonry'; items: WishCardItem[] }
+  | { type: 'full'; item: WishCardItem };
+
 /**
- * Отрисовывает плотную адаптивную masonry-сетку плиток поздравлений с тонкой 1px обводкой
- * и нулевым радиусом скругления.
+ * Разбивает список поздравлений на чередующиеся сегменты обычной masonry-сетки
+ * и полноширинных карточек (растягивающихся на все колонки сетки).
+ * @param items Исходный список плиток поздравлений.
+ * @returns Упорядоченный массив сегментов для рендера.
+ */
+function splitIntoGridSegments(items: WishCardItem[]): WishesGridSegment[] {
+  const segments: WishesGridSegment[] = [];
+  let currentMasonry: WishCardItem[] = [];
+
+  for (const item of items) {
+    if (item.fullWidth) {
+      if (currentMasonry.length > 0) {
+        segments.push({ type: 'masonry', items: currentMasonry });
+        currentMasonry = [];
+      }
+      segments.push({ type: 'full', item });
+    } else {
+      currentMasonry.push(item);
+    }
+  }
+
+  if (currentMasonry.length > 0) {
+    segments.push({ type: 'masonry', items: currentMasonry });
+  }
+
+  return segments;
+}
+
+/**
+ * Распределяет обычные плитки в самую короткую на текущий момент колонку.
+ * @param items Массив плиток для укладки в колонки.
+ * @param columnCount Текущее число колонок (1..3).
+ * @param viewportWidth Ширина окна браузера в пикселях.
+ * @returns Массив колонок с плитками.
+ */
+function distributeIntoColumns(
+  items: WishCardItem[],
+  columnCount: number,
+  viewportWidth: number,
+): WishCardItem[][] {
+  const cols: WishCardItem[][] = Array.from({ length: columnCount }, () => []);
+  const heights = new Array<number>(columnCount).fill(0);
+  const gridWidth = Math.min(1180, viewportWidth);
+  const approxColumnWidth = Math.max(260, Math.min(400, gridWidth / columnCount));
+
+  for (const item of items) {
+    let shortestIndex = 0;
+    for (let i = 1; i < columnCount; i += 1) {
+      if (heights[i] < heights[shortestIndex]) {
+        shortestIndex = i;
+      }
+    }
+    cols[shortestIndex].push(item);
+    heights[shortestIndex] += estimateTileHeight(item, approxColumnWidth);
+  }
+
+  return cols;
+}
+
+/**
+ * Отрисовывает отдельную плитку поздравления (обычную или полноширинную).
+ * @param item Данные плитки поздравления.
+ * @param onSelectImage Колбэк открытия изображения в лайтбоксе.
+ * @returns JSX-разметка карточки поздравления.
+ */
+function renderWishTile(
+  item: WishCardItem,
+  onSelectImage: (image: WishCardImage, author?: string) => void,
+) {
+  const paragraphs = item.text
+    ? item.text
+        .split(/\n\s*\n/)
+        .map((chunk) => chunk.trim())
+        .filter(Boolean)
+    : [];
+  const hasHeader = Boolean(item.author || item.meta);
+  const hasBody = hasHeader || paragraphs.length > 0;
+  const tileClassName = item.fullWidth ? 'wish-tile wish-tile--full' : 'wish-tile';
+
+  return (
+    <article key={item.id} className={tileClassName} role="listitem">
+      {item.image && (
+        <button
+          type="button"
+          className="wish-tile__media-btn"
+          onClick={() => onSelectImage(item.image!, item.author)}
+          aria-label={
+            item.author
+              ? `Открыть изображение от «${item.author}» в полном размере`
+              : `Открыть изображение «${item.image.alt}» в полном размере`
+          }
+        >
+          <img
+            src={resolveAssetUrl(item.image.src)}
+            alt={item.image.alt}
+            width={item.image.width}
+            height={item.image.height}
+            loading="lazy"
+            decoding="async"
+            className="wish-tile__img"
+          />
+        </button>
+      )}
+
+      {hasBody && (
+        <div className="wish-tile__body">
+          {hasHeader && (
+            <header className="wish-tile__header">
+              {item.author && <h2 className="wish-tile__author">{item.author}</h2>}
+              {item.meta && (
+                <>
+                  {item.author && (
+                    <span className="wish-tile__sep" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  <span className="wish-tile__meta">{item.meta}</span>
+                </>
+              )}
+            </header>
+          )}
+
+          {paragraphs.length > 0 && (
+            <div className="wish-tile__text">
+              {paragraphs.map((paragraph, pIdx) => (
+                <p key={`${item.id}-p-${pIdx}`}>{paragraph}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}
+
+/**
+ * Отрисовывает плотную адаптивную masonry-сетку плиток поздравлений с тонкой 1px обводкой,
+ * нулевым радиусом скругления и поддержкой карточек на всю ширину трёх колонок.
  * @param props Массив поздравлений и обработчик клика по картинке.
  * @returns JSX-разметка плотной плиточной стены поздравлений.
  */
@@ -91,103 +232,30 @@ export function WishesMasonryGrid({ items, onSelectImage }: WishesMasonryGridPro
 
   const columnCount = resolveColumnCount(viewportWidth);
 
-  // Распределяем плитки в самую короткую на текущий момент колонку, чтобы избежать пустот
-  const columns = useMemo(() => {
-    const cols: WishCardItem[][] = Array.from({ length: columnCount }, () => []);
-    const heights = new Array<number>(columnCount).fill(0);
-    const gridWidth = Math.min(1180, viewportWidth);
-    const approxColumnWidth = Math.max(260, Math.min(400, gridWidth / columnCount));
-
-    for (const item of items) {
-      let shortestIndex = 0;
-      for (let i = 1; i < columnCount; i += 1) {
-        if (heights[i] < heights[shortestIndex]) {
-          shortestIndex = i;
-        }
-      }
-      cols[shortestIndex].push(item);
-      heights[shortestIndex] += estimateTileHeight(item, approxColumnWidth);
-    }
-
-    return cols;
-  }, [items, columnCount, viewportWidth]);
+  const segments = useMemo(() => splitIntoGridSegments(items), [items]);
 
   return (
-    <div
-      className="wishes-masonry"
-      style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
-      role="list"
-      aria-label="Стена поздравлений"
-    >
-      {columns.map((columnItems, colIndex) => (
-        <div key={`col-${colIndex}`} className="wishes-masonry__col">
-          {columnItems.map((item) => {
-            const paragraphs = item.text
-              ? item.text
-                  .split(/\n\s*\n/)
-                  .map((chunk) => chunk.trim())
-                  .filter(Boolean)
-              : [];
-            const hasHeader = Boolean(item.author || item.meta);
-            const hasBody = hasHeader || paragraphs.length > 0;
+    <div className="wishes-wall" role="list" aria-label="Стена поздравлений">
+      {segments.map((segment, segIndex) => {
+        if (segment.type === 'full') {
+          return renderWishTile(segment.item, onSelectImage);
+        }
 
-            return (
-              <article key={item.id} className="wish-tile" role="listitem">
-                {item.image && (
-                  <button
-                    type="button"
-                    className="wish-tile__media-btn"
-                    onClick={() => onSelectImage(item.image!, item.author)}
-                    aria-label={
-                      item.author
-                        ? `Открыть изображение от «${item.author}» в полном размере`
-                        : `Открыть изображение «${item.image.alt}» в полном размере`
-                    }
-                  >
-                    <img
-                      src={resolveAssetUrl(item.image.src)}
-                      alt={item.image.alt}
-                      width={item.image.width}
-                      height={item.image.height}
-                      loading="lazy"
-                      decoding="async"
-                      className="wish-tile__img"
-                    />
-                  </button>
-                )}
-
-                {hasBody && (
-                  <div className="wish-tile__body">
-                    {hasHeader && (
-                      <header className="wish-tile__header">
-                        {item.author && <h2 className="wish-tile__author">{item.author}</h2>}
-                        {item.meta && (
-                          <>
-                            {item.author && (
-                              <span className="wish-tile__sep" aria-hidden="true">
-                                ·
-                              </span>
-                            )}
-                            <span className="wish-tile__meta">{item.meta}</span>
-                          </>
-                        )}
-                      </header>
-                    )}
-
-                    {paragraphs.length > 0 && (
-                      <div className="wish-tile__text">
-                        {paragraphs.map((paragraph, pIdx) => (
-                          <p key={`${item.id}-p-${pIdx}`}>{paragraph}</p>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      ))}
+        const columns = distributeIntoColumns(segment.items, columnCount, viewportWidth);
+        return (
+          <div
+            key={`masonry-seg-${segIndex}`}
+            className="wishes-masonry"
+            style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
+          >
+            {columns.map((columnItems, colIndex) => (
+              <div key={`col-${segIndex}-${colIndex}`} className="wishes-masonry__col">
+                {columnItems.map((item) => renderWishTile(item, onSelectImage))}
+              </div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
