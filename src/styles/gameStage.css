@@ -1996,6 +1996,48 @@
   visibility: hidden;
 }
 
+/* Многослойный 16:9 стол со свёртком (Сцены 7 и 8 Акта I): PNG-фон столешницы и прозрачные PNG-оверлеи */
+.act-desk-backdrop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #14100d;
+}
+
+.act-desk-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.24s ease;
+}
+
+/* При удержании разворачивания отключаем задержку transition, чтобы тактильный отклик свёртка шёл синхронно */
+.act-desk-layer--moving {
+  transition: none;
+}
+
+.act-desk-layer--hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Временный прозрачный SVG-слой развёрнутой холстины с дневником и дагеротипом поверх PNG-фона стола */
+.act-desk-unwrapped-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
 .act-attic-bucket-enter,
 .act-desk-unwrapped-enter {
   animation: gameStepFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;

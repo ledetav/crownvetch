@@ -235,6 +235,19 @@ export const ACT_ONE_ATTIC_LAYERS = {
 /** Готовый прозрачный PNG-предмет найденного на чердаке свёртка (показывается в Сцене 6.3) */
 export const ACT_ONE_BUNDLE_ITEM_IMAGE = '/assets/aistudio/image_d758b628.png';
 
+/** Готовый 16:9 базовый фон деревянного стола для Сцен 7 и 8 Акта I (вид сверху вниз) */
+export const ACT_ONE_DESK_BG = '/assets/aistudio/image_dace3ee1.png';
+
+/** Прозрачные 16:9 PNG-оверлеи поверх фона стола в Сценах 7 и 8 Акта I */
+export const ACT_ONE_DESK_LAYERS = {
+  /** Оверлей отодвинутого ноутбука слева сверху (сохраняется и для развёрнутого свёртка) */
+  laptop: '/assets/aistudio/image_69059282.png',
+  /** Оверлей кружки какао справа сверху (сохраняется и для развёрнутого свёртка) */
+  mug: '/assets/aistudio/image_d6269616.png',
+  /** Оверлей свёрнутого свёртка по центру стола (Сцена 7, подсвечивается на интерактивном шаге) */
+  bundle: '/assets/aistudio/image_cad0a50a.png',
+} as const;
+
 /** Варианты текстов подбора предметов в Сцене 4 (первый предмет включает напоминание о втором, последний — без финального предложения) */
 export const ACT_ONE_PICKUP_TEXTS = {
   bucket: {

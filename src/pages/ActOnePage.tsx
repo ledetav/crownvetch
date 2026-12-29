@@ -1030,14 +1030,14 @@ export function ActOnePage() {
         label="Развернуть свёрток"
         hint="Удерживайте E или зажмите свёрток"
         x={50}
-        y={84}
+        y={87}
         durationMs={1100}
         disabled={unwrapTransitionDone}
         targetZone={{
-          x: 33,
-          y: 26,
-          width: 34,
-          height: 45,
+          x: 35,
+          y: 21,
+          width: 28,
+          height: 64,
           ariaLabel: 'Зажать и развернуть свёрток на столе',
         }}
         onProgressChange={setUnwrapProgress}

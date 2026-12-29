@@ -12,6 +12,8 @@ import {
   ACT_ONE_BUNDLE_ITEM_IMAGE,
   ACT_ONE_COUCH_DROP_BG,
   ACT_ONE_COUCH_TYPING_BG,
+  ACT_ONE_DESK_BG,
+  ACT_ONE_DESK_LAYERS,
   ACT_ONE_LIVING_ROOM_BG,
   ACT_ONE_LIVING_ROOM_OVERLAYS,
   ACT_ONE_STEPS,
@@ -67,6 +69,7 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
       ACT_ONE_LIVING_ROOM_BG,
       ACT_ONE_ATTIC_STAIRS_BG,
       ACT_ONE_ATTIC_BG,
+      ACT_ONE_DESK_BG,
     ],
     sprites: collectScriptSpritePaths(ACT_ONE_STEPS),
     items: [
@@ -80,6 +83,9 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
       ACT_ONE_ATTIC_LAYERS.chestMoved,
       ACT_ONE_ATTIC_LAYERS.bucket,
       ACT_ONE_BUNDLE_ITEM_IMAGE,
+      ACT_ONE_DESK_LAYERS.laptop,
+      ACT_ONE_DESK_LAYERS.mug,
+      ACT_ONE_DESK_LAYERS.bundle,
     ],
   },
   // Перед запуском Акта II неиспользуемые материалы Акта I (ночная гостиная, лужа, ведро, свёрток)
