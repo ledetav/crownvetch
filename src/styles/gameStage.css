@@ -4000,6 +4000,136 @@
   mix-blend-mode: multiply;
 }
 
+/* ==========================================================================
+   Акт IV: Эпилог-постскриптум (восстановленный портрет и записка)
+   ========================================================================== */
+.act4-postscript-bg {
+  background: radial-gradient(circle at 48% 42%, #2b2118 0%, #14100d 62%, #080706 100%);
+}
+
+.act4-postscript {
+  position: absolute;
+  inset: 0;
+  z-index: 52;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 58px 72px 36px;
+}
+
+.act4-postscript__desk {
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: 356px 1fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.act4-postscript__frame {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.act4-postscript__passepartout {
+  width: 336px;
+  padding: 20px;
+  background: #ede5d4;
+  border: 10px solid #2b2016;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.78);
+}
+
+.act4-postscript__photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid #9d896d;
+}
+
+.act4-postscript__photo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.act4-postscript__caption {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: #cbbda2;
+}
+
+.act4-postscript__note {
+  padding: 30px 34px;
+  background: #efe5cf;
+  color: #271e16;
+  border: 1px solid #a89474;
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.act4-postscript__note-tag {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #745b3e;
+}
+
+.act4-postscript__note-body {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 17.5px;
+  line-height: 1.62;
+  font-style: italic;
+  color: #271c14;
+}
+
+.act4-postscript__note-sign {
+  margin: 0;
+  align-self: flex-end;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #362518;
+}
+
+.act4-postscript__ps {
+  padding-top: 14px;
+  border-top: 1px dashed rgba(68, 52, 34, 0.34);
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.act4-postscript__ps-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: #355866;
+}
+
+.act4-postscript__ps-text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #3b352e;
+}
+
+.act4-postscript__actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .game-advance-prompt,
   .game-step-enter,

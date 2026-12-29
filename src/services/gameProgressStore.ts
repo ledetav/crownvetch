@@ -4,6 +4,7 @@
  * интерактивные флаги прохождения и накопленный журнал реплик, чтобы при перезагрузке
  * страницы игрок возвращался ровно на ту точку, где остановился.
  */
+import { ACT_FOUR_STEPS, type ActFourStepId } from '../data/actFourScript';
 import { ACT_ONE_STEPS, type ActOneStepId } from '../data/actOneScript';
 import { ACT_THREE_STEPS, type ActThreeStepId } from '../data/actThreeScript';
 import { ACT_TWO_STEPS, type ActTwoStepId } from '../data/actTwoScript';
@@ -52,6 +53,14 @@ export interface SavedActThreeProgress {
   logEntries: GameLogEntry[];
 }
 
+/** Сохранённое состояние прохождения Акта IV */
+export interface SavedActFourProgress {
+  /** Точный идентификатор шага Акта IV (якорь точки остановки) */
+  stepId: ActFourStepId;
+  /** История пройденных реплик Акта IV для системного окна «Лог» */
+  logEntries: GameLogEntry[];
+}
+
 /** Полный снимок автосохранения игры в localStorage */
 export interface SavedGameProgress {
   /** Версия формата сохранения */
@@ -66,6 +75,8 @@ export interface SavedGameProgress {
   actTwo?: SavedActTwoProgress;
   /** Снимок состояния Акта III (если игрок уже начинал Акт III) */
   actThree?: SavedActThreeProgress;
+  /** Снимок состояния Акта IV (если игрок уже начинал Акт IV) */
+  actFour?: SavedActFourProgress;
 }
 
 /**
@@ -93,6 +104,15 @@ function isValidActTwoStepId(value: unknown): value is ActTwoStepId {
  */
 function isValidActThreeStepId(value: unknown): value is ActThreeStepId {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACT_THREE_STEPS, value);
+}
+
+/**
+ * Проверяет, является ли переданная строка валидным идентификатором шага Акта IV.
+ * @param value Проверяемое значение.
+ * @returns true, если шаг существует в ACT_FOUR_STEPS.
+ */
+function isValidActFourStepId(value: unknown): value is ActFourStepId {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACT_FOUR_STEPS, value);
 }
 
 /**
@@ -212,6 +232,18 @@ export function loadGameProgress(): SavedGameProgress | null {
       };
     }
 
+    let actFour: SavedActFourProgress | undefined;
+    if (
+      parsed.actFour &&
+      typeof parsed.actFour === 'object' &&
+      isValidActFourStepId(parsed.actFour.stepId)
+    ) {
+      actFour = {
+        stepId: parsed.actFour.stepId,
+        logEntries: sanitizeLogEntries(parsed.actFour.logEntries),
+      };
+    }
+
     return {
       version: 1,
       actId,
@@ -219,6 +251,7 @@ export function loadGameProgress(): SavedGameProgress | null {
       actOne,
       actTwo,
       actThree,
+      actFour,
     };
   } catch {
     return null;
@@ -254,6 +287,7 @@ export function saveActOneProgress(actOneState: SavedActOneProgress): void {
     },
     actTwo: previous?.actTwo,
     actThree: previous?.actThree,
+    actFour: previous?.actFour,
   });
 }
 
@@ -274,6 +308,7 @@ export function saveActTwoProgress(actTwoState: SavedActTwoProgress): void {
       logEntries: actTwoState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
     },
     actThree: previous?.actThree,
+    actFour: previous?.actFour,
   });
 }
 
@@ -294,6 +329,28 @@ export function saveActThreeProgress(actThreeState: SavedActThreeProgress): void
       ...actThreeState,
       logEntries: actThreeState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
     },
+    actFour: previous?.actFour,
+  });
+}
+
+/**
+ * Сохраняет текущую точку остановки Акта IV (шаг и историю лога),
+ * не затирая ранее сохранённые точки остальных актов.
+ * @param actFourState Актуальное состояние прохождения Акта IV.
+ */
+export function saveActFourProgress(actFourState: SavedActFourProgress): void {
+  const previous = loadGameProgress();
+  writeGameProgress({
+    version: 1,
+    actId: 4,
+    updatedAt: Date.now(),
+    actOne: previous?.actOne,
+    actTwo: previous?.actTwo,
+    actThree: previous?.actThree,
+    actFour: {
+      ...actFourState,
+      logEntries: actFourState.logEntries.slice(-MAX_SAVED_LOG_ENTRIES),
+    },
   });
 }
 
@@ -311,5 +368,6 @@ export function saveCurrentActProgress(actId: GameActId): void {
     actOne: previous?.actOne,
     actTwo: previous?.actTwo,
     actThree: previous?.actThree,
+    actFour: previous?.actFour,
   });
 }
