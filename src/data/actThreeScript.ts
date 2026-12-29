@@ -53,6 +53,14 @@ export type ActThreeStepId =
   | 's1-02'
   | 's1-03'
   | 's1-04'
+  | 's1-05'
+  | 's1-06'
+  | 's1-07'
+  | 's1-08'
+  | 's1-09'
+  | 's1-10'
+  | 's1-11'
+  | 's1-12'
   | 's1-action'
   // Сцена 2 — Катсцена 6 (1859 POV), глитч-срыв, «Стоять. Оба.»
   | 's2-01'
@@ -265,11 +273,9 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     watch: null,
     sprites: [
       luGuang('worried', 'обеспокоенный', 'left', false),
-      linWei('scared', 'испуганный', 'right', true),
+      linWei('upset', 'расстроенный', 'right', true),
     ],
-    speaker: 'Лин Вэй',
-    italic: true,
-    text: 'Вязкая тяжесть в голове отпускает не сразу. Одна лапа намертво вцепилась в край стойки, другая прижимает раскрытый дневник предка. Лу Гуан напротив замер, его взгляд мечется между дагеротипом и мной.',
+    text: 'Рассеивалось белое полотно нехотя, вязко, оставляя в голове тяжкую муть, словно окунули его только что в желе. Воздух на миг стал густым, тяжело дышать им было, а в висках глухо, раскатисто бухала кровь. Не рухнуть на дощатый пол коту позволила лишь судорожная хватка, которой он вцепился и в дневник, и в столешницу.',
     nextStepId: 's1-02',
   },
   's1-02': {
@@ -281,10 +287,9 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     watch: null,
     sprites: [
       luGuang('worried', 'обеспокоенный', 'left', false),
-      linWei('scared', 'испуганный', 'right', true),
+      linWei('upset', 'расстроенный', 'right', true),
     ],
-    speaker: 'Лин Вэй',
-    text: 'Я перевёл взгляд туда, где секунду назад стоял второй парень — там пустой воздух и тихо покачивающийся стул.\n— К-куда он делся?!',
+    text: 'Проморгался Лин Вэй, с трудом возвращая очертания привычному миру. Всё то же фотоателье «Время», те же медовые полосы утреннего света из витринного окна, то же негромкое тиканье часов на стене. Ничего вроде бы не изменилось. Только тревожно было от чего-то, грудь сдавивши непонятным, неспокойным чувством.',
     nextStepId: 's1-03',
   },
   's1-03': {
@@ -295,12 +300,10 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     backdrop: 'studio-morning',
     watch: null,
     sprites: [
-      luGuang('worried', 'обеспокоенный', 'left', false),
-      linWei('scared', 'испуганный', 'right', false),
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('upset', 'расстроенный', 'right', false),
     ],
-    speaker: 'Чэн Сяоши (в голове)',
-    italic: true,
-    text: '— Лу Гуан? Эй, Лу Гуан! Я, кажись, в фотку случайно попал..',
+    text: 'По ту сторону прилавка застыл Лу Гуан. Вся его невозмутимость тоже куда-то пропала, как и твердый пол под лапами Лин Вэя. Светлые уши напряжённо дёрнулись назад, а взгляд растерянно и лихорадочно метался между тусклой серебряной пластинкой в ладони и неожиданно остолбеневшим клиентом.',
     nextStepId: 's1-04',
   },
   's1-04': {
@@ -312,10 +315,128 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     watch: null,
     sprites: [
       luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Холодок скользнул вдоль хребта Лин Вэя. Чего-то не хватает. Вернее, кого-то.\n\nМоргнул он ещё раз, прогоняя еще пляшущих перед глазами мушек, и перевёл взгляд чуть в сторону — туда, где секунду назад, широко улыбаясь и размахивая пушистым хвостом, стоял до нелепости дружелюбный пёс.\n\nПусто.',
+    nextStepId: 's1-05',
+  },
+  's1-05': {
+    id: 's1-05',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    text: 'Перехватило дыхание, будто ледяной водой окатило. Не успел Лин Вэй даже выдохнуть застрявший в горле вопрос, как прямо внутри черепа, отдаваясь и в виски, и в темечко, грянул донельзя знакомый, сбившийся от растерянности голос:',
+    nextStepId: 's1-06',
+  },
+  's1-06': {
+    id: 's1-06',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши (в голове)',
+    italic: true,
+    text: 'Лу Гуан? Эй, Лу Гуан! Слышишь меня?!',
+    nextStepId: 's1-07',
+  },
+  's1-07': {
+    id: 's1-07',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    text: 'Вздрогнул Лин Вэй всем телом, прижав уши к макушке, и на чистом, обжигающем испуге невольно пробормотал себе под нос.',
+    nextStepId: 's1-08',
+  },
+  's1-08': {
+    id: 's1-08',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
       linWei('scared', 'испуганный', 'right', true),
     ],
     speaker: 'Лин Вэй',
-    text: '— В какую ещё «фотку»?! — вырвалось у меня вслух. В ту же секунду голос в голове шарахнулся и взвизгнул: «А-а-а! Ты кто вообще?! Почему ты у меня в башке?!»',
+    text: 'Чэн Сяоши?.. Что.. Как такое—',
+    nextStepId: 's1-09',
+  },
+  's1-09': {
+    id: 's1-09',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши (в голове)',
+    italic: true,
+    text: 'ААА!',
+    nextStepId: 's1-10',
+  },
+  's1-10': {
+    id: 's1-10',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    text: 'Тут же вскрикнул голос прямо в голове так звонко, что в ушах Лин Вэя неприятно заболело, отзываясь новым приступом головокружения.',
+    nextStepId: 's1-11',
+  },
+  's1-11': {
+    id: 's1-11',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши (в голове)',
+    italic: true,
+    text: 'Какого чёрта?!',
+    nextStepId: 's1-12',
+  },
+  's1-12': {
+    id: 's1-12',
+    sceneLabel: 'Сцена 1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    text: 'Загудела голова пуще прежнего, точно растревоженный улей; чужие панические выкрики бились о виски изнутри, не давая собрать разбежавшиеся мысли. Отчаянно захотелось стряхнуть это наваждение прочь. С силой сжать веки. Переждать проклятый приступ невозможного безумия и очнуться наконец в нормальном мире. Дома. На кровати. Или хотя бы за ноутбуком!',
     nextStepId: 's1-action',
   },
   's1-action': {
