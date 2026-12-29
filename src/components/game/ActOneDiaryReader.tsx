@@ -1,32 +1,56 @@
 /**
- * Интерактивная читалка дневника Лин Сюаня поверх раскрытых страниц (Сцена 9.2, z-index: 60).
- * Отображает 4 разворота на левой и правой страницах дневника, переключатель шрифта
- * «Рукописный ↔ Печатный», бурую чернильную кляксу под оборванной строкой 24 ноября,
- * нижнюю навигацию со стрелками перелистывания и кнопку «Завершить чтение» на последнем развороте.
+ * Универсальная интерактивная читалка дневника Лин Сюаня поверх раскрытых PNG-страниц.
+ * Используется в двух сценариях:
+ * 1) Акт I (Сцена 9.2, mode = 'read'): чтение 4 разворотов с приветственной подсказкой о смене шрифта,
+ *    компактными стрелками-галочками по краям страниц, угловой кнопкой «Рукописный» / «Обычный»
+ *    и кнопкой «Завершить чтение» на последнем развороте;
+ * 2) Акт III (Сцена 4, дедукция #2, mode = 'select'): просмотр тех же 4 разворотов с кнопкой
+ *    «Выбрать разворот», возвратом «← К дедукции» и сообщением при ошибочном выборе.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ACT_ONE_DIARY_SPREADS,
   type DiaryPageContent,
+  type DiarySpread,
 } from '../../data/actOneDiaryContent';
+import { DiaryInkblotGraphic } from './DiaryInkblotGraphic';
 
 /** Входные свойства интерактивной читалки дневника */
 export interface ActOneDiaryReaderProps {
-  /** Обработчик нажатия кнопки «Завершить чтение» на 4-м развороте */
-  onFinishReading: () => void;
+  /** Режим работы читалки: 'read' (чтение в Акте I) или 'select' (выбор разворота в дедукции Акта III) */
+  mode?: 'read' | 'select';
+  /** Набор разворотов (по умолчанию используются 4 каноничных разворота Акта I) */
+  spreads?: DiarySpread[];
+  /** Показывать ли стартовую всплывающую подсказку с фокусом на кнопке смены шрифта */
+  showFontOnboarding?: boolean;
+  /** Обработчик нажатия кнопки «Завершить чтение» на последнем развороте (режим 'read') */
+  onFinishReading?: () => void;
+  /** Обработчик нажатия кнопки «Выбрать разворот» в дедукции Акта III (режим 'select', индекс 0..3) */
+  onSelectSpread?: (spreadIndex: number) => void;
+  /** Обработчик смены открытого разворота (для сброса подсказок родителя) */
+  onSpreadChange?: (spreadIndex: number) => void;
+  /** Обработчик возврата к доске дедукции без выбора разворота (режим 'select') */
+  onClose?: () => void;
+  /** Сообщение об ошибке при выборе неподходящего разворота в дедукции Акта III */
+  selectionFeedback?: string | null;
 }
 
 /**
- * Отрисовывает одну страницу разворота (заголовок даты, абзацы, оборванную строку и кляксу).
- * @param props Данные страницы дневника и признак печатного режима шрифта.
+ * Отрисовывает одну страницу разворота: заголовок даты, абзацы, оборванную строку,
+ * акварельную чернильную кляксу и опциональную кнопку завершения чтения в нижней части листа.
+ * @param props Данные страницы, режим шрифта и опциональная кнопка завершения.
  * @returns JSX-разметка колонки страницы дневника.
  */
 function DiaryPageColumn({
   page,
   printedMode,
+  showFinishButton,
+  onFinishReading,
 }: {
   page: DiaryPageContent;
   printedMode: boolean;
+  showFinishButton?: boolean;
+  onFinishReading?: () => void;
 }) {
   return (
     <div
@@ -47,31 +71,21 @@ function DiaryPageColumn({
       )}
 
       {page.hasInkblot && (
-        <div className="act-diary-inkblot" aria-label="Бурая чернильная клякса под оборванной записью">
-          <svg
-            className="act-diary-inkblot__svg"
-            viewBox="0 0 320 76"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
+        <div className="act-diary-inkblot">
+          <DiaryInkblotGraphic ariaLabel="Бурая чернильная клякса под оборванной записью" />
+        </div>
+      )}
+
+      {showFinishButton && onFinishReading && (
+        <div className="act-diary-page__finish-wrap">
+          <button
+            type="button"
+            className="act-diary-finish-btn"
+            onClick={onFinishReading}
           >
-            <defs>
-              <filter id="reader-ink-blur" x="-15%" y="-25%" width="130%" height="150%">
-                <feGaussianBlur stdDeviation="1.6" />
-              </filter>
-            </defs>
-            <g filter="url(#reader-ink-blur)">
-              <path
-                d="M28 40 C58 18 118 14 176 24 C224 32 268 18 296 34 C306 42 292 58 258 58 C218 58 192 48 142 54 C94 60 44 62 24 48 C18 44 20 44 28 40 Z"
-                fill="#2d1c13"
-                opacity="0.88"
-              />
-              <ellipse cx="148" cy="36" rx="74" ry="15" transform="rotate(-3 148 36)" fill="#1d120c" opacity="0.86" />
-              <ellipse cx="222" cy="44" rx="44" ry="12" transform="rotate(6 222 44)" fill="#3b2519" opacity="0.72" />
-              <circle cx="16" cy="50" r="6" fill="#321f15" opacity="0.76" />
-              <circle cx="304" cy="24" r="4.5" fill="#2c1b12" opacity="0.74" />
-              <circle cx="282" cy="64" r="3.5" fill="#3b2519" opacity="0.65" />
-            </g>
-          </svg>
+            <span>Завершить чтение</span>
+            <span aria-hidden="true">✓</span>
+          </button>
         </div>
       )}
     </div>
@@ -79,31 +93,80 @@ function DiaryPageColumn({
 }
 
 /**
- * Рендерит интерактивный слой чтения дневника поверх раскрытых страниц на 16:9 холсте.
- * @param props Колбэк завершения чтения на последнем развороте.
- * @returns JSX-разметка читалки дневника с постраничной навигацией.
+ * Рендерит интерактивный слой чтения/выбора разворотов дневника поверх раскрытых страниц на 16:9 холсте.
+ * @param props Конфигурация режима работы, колбэки перелистывания, завершения и выбора разворота.
+ * @returns JSX-разметка читалки дневника с краевыми галочками и угловым переключателем шрифта.
  */
-export function ActOneDiaryReader({ onFinishReading }: ActOneDiaryReaderProps) {
+export function ActOneDiaryReader({
+  mode = 'read',
+  spreads = ACT_ONE_DIARY_SPREADS,
+  showFontOnboarding,
+  onFinishReading,
+  onSelectSpread,
+  onSpreadChange,
+  onClose,
+  selectionFeedback,
+}: ActOneDiaryReaderProps) {
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [printedMode, setPrintedMode] = useState(false);
+  // По умолчанию показываем онбординг-подсказку про смену шрифта в режиме чтения Акта I
+  const shouldOnboard = showFontOnboarding ?? mode === 'read';
+  const [onboardingOpen, setOnboardingOpen] = useState(shouldOnboard);
 
-  const totalSpreads = ACT_ONE_DIARY_SPREADS.length;
-  const activeSpread = ACT_ONE_DIARY_SPREADS[spreadIndex];
+  const totalSpreads = spreads.length;
+  const activeSpread = spreads[spreadIndex] ?? spreads[0];
   const isFirstSpread = spreadIndex === 0;
   const isLastSpread = spreadIndex === totalSpreads - 1;
 
-  // Поддерживаем перелистывание разворотов стрелками клавиатуры (ArrowLeft / ArrowRight)
+  /** Перелистывает на указанный индекс разворота в допустимых границах */
+  const goToSpread = useCallback(
+    (nextIndex: number) => {
+      const clamped = Math.max(0, Math.min(totalSpreads - 1, nextIndex));
+      setSpreadIndex((prev) => {
+        if (prev !== clamped) {
+          onSpreadChange?.(clamped);
+        }
+        return clamped;
+      });
+    },
+    [onSpreadChange, totalSpreads],
+  );
+
+  /** Закрывает стартовую подсказку с фокусом на кнопке переключения шрифта */
+  const dismissOnboarding = useCallback(() => {
+    setOnboardingOpen(false);
+  }, []);
+
+  /** Переключает режим шрифта («Рукописный» ↔ «Обычный») и закрывает подсказку при первом клике */
+  const handleToggleFont = useCallback(() => {
+    setPrintedMode((prev) => !prev);
+    setOnboardingOpen(false);
+  }, []);
+
+  // Поддерживаем перелистывание разворотов стрелками клавиатуры и закрытие подсказки по Enter / Space / Escape
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
+
+      if (onboardingOpen) {
+        if (event.key === 'Escape' || event.key === 'Enter' || event.code === 'Space') {
+          event.preventDefault();
+          dismissOnboarding();
+        }
+        return;
+      }
+
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        setSpreadIndex((prev) => Math.max(0, prev - 1));
+        goToSpread(spreadIndex - 1);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        setSpreadIndex((prev) => Math.min(totalSpreads - 1, prev + 1));
+        goToSpread(spreadIndex + 1);
+      } else if (event.key === 'Escape' && mode === 'select' && onClose) {
+        event.preventDefault();
+        onClose();
       }
     };
 
@@ -111,73 +174,137 @@ export function ActOneDiaryReader({ onFinishReading }: ActOneDiaryReaderProps) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [totalSpreads]);
+  }, [dismissOnboarding, goToSpread, mode, onClose, onboardingOpen, spreadIndex]);
 
   return (
     <section
-      className="act-diary-reader"
+      className={`act-diary-reader ${mode === 'select' ? 'act-diary-reader--select' : ''}`}
       aria-label={`Дневник Лин Сюаня — разворот ${activeSpread.index} из ${totalSpreads}`}
     >
-      {/* Две колонки текста строго внутри границ левой и правой страниц раскрытого дневника */}
-      <div className="act-diary-reader__spread" key={`${activeSpread.index}-${printedMode ? 'p' : 'h'}`}>
-        <div className="act-diary-reader__page-slot act-diary-reader__page-slot--left">
-          <DiaryPageColumn page={activeSpread.leftPage} printedMode={printedMode} />
-        </div>
-        <div className="act-diary-reader__page-slot act-diary-reader__page-slot--right">
-          <DiaryPageColumn page={activeSpread.rightPage} printedMode={printedMode} />
-        </div>
-      </div>
-
-      {/* Нижняя панель управления: стрелки перелистывания, переключение шрифта и кнопка завершения */}
-      <div className="act-diary-reader__controls">
+      {/* Две текстовые колонки строго внутри кремовых страниц + компактные галочки на полях дневника */}
+      <div className="act-diary-reader__book-frame">
         <button
           type="button"
-          className="act-diary-nav-btn"
+          className="act-diary-edge-chevron act-diary-edge-chevron--prev"
           disabled={isFirstSpread}
-          onClick={() => setSpreadIndex((prev) => Math.max(0, prev - 1))}
+          onClick={() => goToSpread(spreadIndex - 1)}
           aria-label="Предыдущий разворот дневника"
+          title="Предыдущий разворот (←)"
         >
-          <span aria-hidden="true">←</span>
-          <span>Назад</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="15 4 7 12 15 20" />
+          </svg>
         </button>
 
-        <div className="act-diary-reader__center-bar">
-          <span className="act-diary-reader__counter">
-            Разворот {activeSpread.index} / {totalSpreads} · {activeSpread.label}
-          </span>
-
-          <button
-            type="button"
-            className={`act-diary-font-toggle ${printedMode ? 'act-diary-font-toggle--printed' : ''}`}
-            onClick={() => setPrintedMode((prev) => !prev)}
-            aria-pressed={printedMode}
-            title="Переключить почерк на более разборчивый печатный шрифт"
-          >
-            {printedMode ? 'Шрифт: Печатный' : 'Шрифт: Рукописный'}
-          </button>
+        <div className="act-diary-reader__spread" key={`${activeSpread.index}-${printedMode ? 'p' : 'h'}`}>
+          <div className="act-diary-reader__page-slot act-diary-reader__page-slot--left">
+            <DiaryPageColumn page={activeSpread.leftPage} printedMode={printedMode} />
+          </div>
+          <div className="act-diary-reader__page-slot act-diary-reader__page-slot--right">
+            <DiaryPageColumn
+              page={activeSpread.rightPage}
+              printedMode={printedMode}
+              showFinishButton={mode === 'read' && isLastSpread}
+              onFinishReading={onFinishReading}
+            />
+          </div>
         </div>
 
-        {isLastSpread ? (
-          <button
-            type="button"
-            className="act-diary-nav-btn act-diary-nav-btn--finish"
-            onClick={onFinishReading}
-          >
-            <span>Завершить чтение</span>
-            <span aria-hidden="true">✓</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="act-diary-nav-btn"
-            onClick={() => setSpreadIndex((prev) => Math.min(totalSpreads - 1, prev + 1))}
-            aria-label="Следующий разворот дневника"
-          >
-            <span>Далее</span>
-            <span aria-hidden="true">→</span>
-          </button>
-        )}
+        <button
+          type="button"
+          className="act-diary-edge-chevron act-diary-edge-chevron--next"
+          disabled={isLastSpread}
+          onClick={() => goToSpread(spreadIndex + 1)}
+          aria-label="Следующий разворот дневника"
+          title="Следующий разворот (→)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="9 4 17 12 9 20" />
+          </svg>
+        </button>
+
+        {/* Аккуратный колонтитул с номером и датой разворота на нижней кромке книги */}
+        <div className="act-diary-reader__folio" aria-live="polite">
+          <span>{activeSpread.index} / {totalSpreads}</span>
+          <span aria-hidden="true">·</span>
+          <span>{activeSpread.label}</span>
+        </div>
       </div>
+
+      {/* Плашка отклика при ошибочном выборе разворота в дедукции Акта III */}
+      {mode === 'select' && selectionFeedback && (
+        <div className="act-diary-select-feedback" role="alert">
+          {selectionFeedback}
+        </div>
+      )}
+
+      {/* Кнопки режима дедукции Акта III: возврат к доске (слева внизу) и выбор разворота (по центру внизу) */}
+      {mode === 'select' && (
+        <>
+          {onClose && (
+            <button
+              type="button"
+              className="act-diary-corner-back"
+              onClick={onClose}
+            >
+              <span aria-hidden="true">←</span>
+              <span>К дедукции</span>
+            </button>
+          )}
+
+          {onSelectSpread && (
+            <button
+              type="button"
+              className="act-diary-select-btn"
+              onClick={() => onSelectSpread(spreadIndex)}
+            >
+              <span>Выбрать разворот</span>
+              <span aria-hidden="true">✓</span>
+            </button>
+          )}
+        </>
+      )}
+
+      {/* Затемняющий фон и всплывающая подсказка-фокус на кнопке смены шрифта перед чтением */}
+      {onboardingOpen && (
+        <>
+          <div
+            className="act-diary-onboarding-scrim"
+            onClick={dismissOnboarding}
+            aria-hidden="true"
+          />
+          <div
+            className="act-diary-onboarding-tip"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Подсказка о смене шрифта дневника"
+          >
+            <p className="act-diary-onboarding-tip__text">
+              Здесь можно переключить шрифт дневника на обычный, если рукописный почерк тяжело читать.
+            </p>
+            <button
+              type="button"
+              className="act-diary-onboarding-tip__dismiss"
+              onClick={dismissOnboarding}
+            >
+              Понятно
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* Компактный переключатель шрифта в правом нижнем углу: подпись отражает выбранный шрифт */}
+      <button
+        type="button"
+        className={`act-diary-font-toggle ${printedMode ? 'act-diary-font-toggle--printed' : ''} ${
+          onboardingOpen ? 'act-diary-font-toggle--spotlight' : ''
+        }`}
+        onClick={handleToggleFont}
+        aria-pressed={printedMode}
+        title="Переключить шрифт дневника между рукописным и обычным"
+      >
+        {printedMode ? 'Обычный' : 'Рукописный'}
+      </button>
     </section>
   );
 }

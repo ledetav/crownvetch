@@ -34,6 +34,9 @@ export interface DiarySpread {
 export const DIARY_ENDPAPER_INSCRIPTION =
   'Труды сии принадлежат ученому мужу в области наблюдений за небесными движениями Лин Сюаню.';
 
+/** Путь к PNG-оверлею чернильной кляксы (при null используется встроенный акварельный SVG-мазок) */
+export const DIARY_INKBLOT_IMAGE: string | null = null;
+
 /** Четыре разворота дневника Лин Сюаня под новолуние 24–25 ноября 1859 года */
 export const ACT_ONE_DIARY_SPREADS: DiarySpread[] = [
   {

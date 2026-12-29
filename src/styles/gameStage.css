@@ -2092,9 +2092,13 @@
   padding: 6px 10px;
   font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
   font-size: 20px;
+  font-weight: 700;
   line-height: 1.5;
-  color: #362518;
-  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.45);
+  color: #190e07;
+  -webkit-text-stroke: 0.4px #190e07;
+  text-shadow:
+    0.3px 0 0 rgba(25, 14, 7, 0.72),
+    0 1px 0 rgba(255, 245, 224, 0.35);
 }
 
 @keyframes diaryCornerPulse {
@@ -2104,6 +2108,20 @@
   }
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes diaryFontSpotlightPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(232, 190, 103, 0.45),
+      0 0 24px rgba(232, 190, 103, 0.52);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(232, 190, 103, 0.72),
+      0 0 34px rgba(232, 190, 103, 0.82);
   }
 }
 
@@ -2122,13 +2140,23 @@
   pointer-events: none;
 }
 
+/* Рабочая рамка раскрытой книги: объединяет кремовые страницы, краевые галочки и нижний колонтитул */
+.act-diary-reader__book-frame {
+  position: absolute;
+  top: 34px;
+  left: 214px;
+  width: 852px;
+  height: 590px;
+  pointer-events: none;
+}
+
 /* Две текстовые колонки, строго выровненные по кремовым страницам увеличенного PNG-дневника */
 .act-diary-reader__spread {
   position: absolute;
-  top: 38px;
-  left: 242px;
+  top: 4px;
+  left: 28px;
   width: 796px;
-  height: 562px;
+  height: 568px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 54px;
@@ -2141,50 +2169,143 @@
   padding: 18px 20px 18px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(77, 56, 36, 0.42) transparent;
+  scrollbar-color: rgba(61, 41, 24, 0.48) transparent;
 }
 
 .act-diary-reader__page-slot--left {
+  padding-left: 26px;
   padding-right: 18px;
 }
 
 .act-diary-reader__page-slot--right {
   padding-left: 18px;
+  padding-right: 26px;
+}
+
+/* Компактные стрелки-галочки перелистывания на внешних краях страниц самого дневника */
+.act-diary-edge-chevron {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 34px;
+  height: 64px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: rgba(246, 236, 206, 0.34);
+  border: 1px solid rgba(74, 48, 25, 0.24);
+  border-radius: 4px;
+  color: #2f1b0d;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.act-diary-edge-chevron svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.act-diary-edge-chevron--prev {
+  left: 14px;
+}
+
+.act-diary-edge-chevron--next {
+  right: 14px;
+}
+
+.act-diary-edge-chevron:hover:not(:disabled),
+.act-diary-edge-chevron:focus-visible:not(:disabled) {
+  outline: none;
+  background: rgba(74, 48, 25, 0.16);
+  border-color: rgba(58, 35, 16, 0.56);
+  color: #140a04;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.act-diary-edge-chevron:disabled {
+  opacity: 0.16;
+  cursor: default;
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Ненавязчивый колонтитул номера и даты разворота у нижней кромки дневника */
+.act-diary-reader__folio {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px;
+  background: rgba(15, 11, 8, 0.78);
+  border: 1px solid rgba(232, 190, 103, 0.32);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: #e6dac1;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .act-diary-page {
-  color: #2f2014;
+  color: #160c06;
   user-select: text;
 }
 
+/* Насыщенное жирное рукописное начертание для уверенной читаемости на кремовой бумаге */
 .act-diary-page--handwritten {
   font-family: 'Bad Script', 'Cormorant Garamond', Georgia, serif;
-  font-size: 14.4px;
+  font-size: 14.8px;
+  font-weight: 700;
   line-height: 1.44;
+  -webkit-text-stroke: 0.45px #160c06;
+  text-shadow:
+    0.35px 0 0 rgba(22, 12, 6, 0.78),
+    0 0.35px 0 rgba(22, 12, 6, 0.56);
 }
 
+/* Жирное контрастное обычное (печатное) начертание */
 .act-diary-page--printed {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 15.8px;
-  font-weight: 500;
+  font-size: 16.4px;
+  font-weight: 700;
   line-height: 1.4;
+  color: #160c06;
+  text-shadow: 0.18px 0 0 rgba(22, 12, 6, 0.38);
 }
 
 .act-diary-page--shaky {
-  letter-spacing: 0.015em;
-  color: #26180f;
+  letter-spacing: 0.016em;
+  color: #120904;
 }
 
 .act-diary-page__date {
   margin: 0 0 10px;
   padding-bottom: 4px;
-  border-bottom: 1px solid rgba(90, 64, 40, 0.34);
+  border-bottom: 1px solid rgba(58, 37, 20, 0.52);
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 18px;
+  font-size: 18.5px;
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.03em;
-  color: #3f2818;
+  color: #1c0f07;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
 }
 
 .act-diary-page__paragraph {
@@ -2200,80 +2321,280 @@
   margin: 8px 0 0;
   text-indent: 14px;
   font-style: italic;
-  font-weight: 600;
-  color: #26160d;
+  font-weight: 700;
+  color: #120904;
 }
 
 .act-diary-inkblot {
-  margin-top: 2px;
-  width: 260px;
-  max-width: 100%;
+  margin: 2px 0 0 -10px;
+  width: 292px;
+  max-width: 105%;
 }
 
-.act-diary-inkblot__svg {
+.act-diary-inkblot__svg,
+.act-diary-inkblot__img {
   display: block;
   width: 100%;
   height: auto;
+  mix-blend-mode: multiply;
+  user-select: none;
+  pointer-events: none;
 }
 
-/* Нижняя панель навигации по разворотам дневника (ровно по ширине увеличенной обложки, без перекрытия текста) */
-.act-diary-reader__controls {
-  position: absolute;
-  left: 185px;
-  width: 910px;
-  bottom: 14px;
+/* Кнопка «Завершить чтение» на последней странице дневника в Акте I */
+.act-diary-page__finish-wrap {
+  margin-top: 28px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 9px 14px;
-  pointer-events: auto;
-  background: rgba(11, 17, 21, 0.92);
-  border: 1px solid rgba(232, 190, 103, 0.44);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+  justify-content: flex-end;
 }
 
-.act-diary-reader__center-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.act-diary-reader__counter {
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.act-diary-font-toggle {
+.act-diary-finish-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
-  padding: 4px 12px;
-  background: rgba(18, 28, 34, 0.9);
-  border: 1px solid rgba(59, 199, 214, 0.45);
+  gap: 8px;
+  padding: 9px 18px;
+  background: rgba(34, 21, 13, 0.92);
+  border: 1px solid rgba(232, 190, 103, 0.72);
+  box-shadow: 0 8px 20px rgba(24, 14, 7, 0.38);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #f8ebd0;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.act-diary-finish-btn:hover,
+.act-diary-finish-btn:focus-visible {
+  outline: none;
+  background: rgba(54, 33, 18, 0.98);
+  border-color: var(--accent-amber);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Компактная угловая кнопка переключения шрифта («Рукописный» / «Обычный») в правом нижнем углу */
+.act-diary-font-toggle {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 56;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 118px;
+  min-height: 38px;
+  padding: 6px 16px;
+  background: rgba(14, 22, 27, 0.92);
+  border: 1px solid rgba(59, 199, 214, 0.56);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.62);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12.5px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--glitch-cyan);
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .act-diary-font-toggle:hover,
 .act-diary-font-toggle:focus-visible {
   outline: none;
-  background: rgba(59, 199, 214, 0.14);
+  background: rgba(24, 39, 48, 0.96);
   border-color: var(--glitch-cyan);
 }
 
 .act-diary-font-toggle--printed {
-  border-color: rgba(232, 190, 103, 0.62);
+  border-color: rgba(232, 190, 103, 0.72);
   color: var(--accent-amber);
-  background: rgba(232, 190, 103, 0.12);
+  background: rgba(28, 22, 14, 0.94);
+}
+
+.act-diary-font-toggle--printed:hover,
+.act-diary-font-toggle--printed:focus-visible {
+  border-color: var(--accent-amber);
+  background: rgba(42, 32, 18, 0.96);
+}
+
+/* Подсветка угловой кнопки поверх затемнения во время стартовой подсказки */
+.act-diary-font-toggle--spotlight {
+  z-index: 66;
+  border-color: var(--accent-amber);
+  color: #fff6df;
+  background: rgba(24, 34, 41, 0.98);
+  animation: diaryFontSpotlightPulse 1.8s ease-in-out infinite;
+}
+
+/* Стартовая всплывающая подсказка с затемнением и фокусом на кнопке смены шрифта */
+.act-diary-onboarding-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 64;
+  pointer-events: auto;
+  background: rgba(5, 8, 12, 0.74);
+  backdrop-filter: blur(2px);
+  animation: gameStepFadeIn 0.24s ease both;
+}
+
+.act-diary-onboarding-tip {
+  position: absolute;
+  right: 22px;
+  bottom: 74px;
+  z-index: 66;
+  width: 312px;
+  padding: 14px 16px;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(14, 20, 25, 0.96);
+  border: 1px solid rgba(232, 190, 103, 0.76);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.82);
+  animation: gameStepFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.act-diary-onboarding-tip::after {
+  content: '';
+  position: absolute;
+  right: 48px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: rgba(14, 20, 25, 0.96);
+  border-right: 1px solid rgba(232, 190, 103, 0.76);
+  border-bottom: 1px solid rgba(232, 190, 103, 0.76);
+  transform: rotate(45deg);
+}
+
+.act-diary-onboarding-tip__text {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: #f3ebd9;
+}
+
+.act-diary-onboarding-tip__dismiss {
+  align-self: flex-end;
+  padding: 6px 14px;
+  background: rgba(232, 190, 103, 0.2);
+  border: 1px solid rgba(232, 190, 103, 0.82);
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff6df;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.act-diary-onboarding-tip__dismiss:hover,
+.act-diary-onboarding-tip__dismiss:focus-visible {
+  outline: none;
+  background: rgba(232, 190, 103, 0.34);
+  border-color: var(--accent-amber);
+}
+
+/* Элементы режима выбора разворота в дедукции Акта III (левый нижний возврат, центр выбора и отклик) */
+.act-diary-corner-back {
+  position: absolute;
+  left: 22px;
+  bottom: 20px;
+  z-index: 56;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 16px;
+  background: rgba(14, 22, 27, 0.92);
+  border: 1px solid rgba(234, 226, 208, 0.36);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.62);
+  font-family: var(--font-condensed);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.act-diary-corner-back:hover,
+.act-diary-corner-back:focus-visible {
+  outline: none;
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  background: rgba(24, 34, 40, 0.96);
+}
+
+.act-diary-select-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 56;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 8px 24px;
+  background: rgba(31, 23, 14, 0.94);
+  border: 1px solid rgba(232, 190, 103, 0.84);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+  font-family: var(--font-condensed);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff4da;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.act-diary-select-btn:hover,
+.act-diary-select-btn:focus-visible {
+  outline: none;
+  background: rgba(232, 190, 103, 0.28);
+  border-color: var(--accent-amber);
+  color: #ffffff;
+}
+
+.act-diary-select-feedback {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  z-index: 58;
+  max-width: 720px;
+  padding: 10px 18px;
+  pointer-events: auto;
+  background: rgba(28, 12, 14, 0.94);
+  border: 1px solid rgba(214, 54, 56, 0.78);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  color: #fbd0d1;
+  animation: gameStepFadeIn 0.2s ease both;
 }
 
 .act-diary-nav-btn {
@@ -2931,6 +3252,10 @@
   .act-diary-peeking-corner--highlighted,
   .act-diary-telegram-enter,
   .act-diary-reader__spread,
+  .act-diary-font-toggle--spotlight,
+  .act-diary-onboarding-scrim,
+  .act-diary-onboarding-tip,
+  .act-diary-select-feedback,
   .act-deduction-board,
   .act-deduction-cloud,
   .act-deduction-cloud--conclusion::before,
@@ -2958,7 +3283,12 @@
   .game-choices,
   .act-desk-layer--shiftable,
   .act-desk-layer--photo,
+  .act-diary-edge-chevron,
+  .act-diary-finish-btn,
   .act-diary-font-toggle,
+  .act-diary-onboarding-tip__dismiss,
+  .act-diary-corner-back,
+  .act-diary-select-btn,
   .act-diary-nav-btn,
   .act-deduction-sprite__image,
   .act-deduction-cloud,
