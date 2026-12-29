@@ -26,6 +26,8 @@
 | `/act-1?scene=6-2-take` | desktop | 1440x900 | 200 | `False` | 0 | `act1_scene62_take_desktop.png` |
 | `/act-1?scene=6-3` | desktop | 1440x900 | 200 | `False` | 0 | `act1_scene63_desktop.png` |
 | `/act-1?scene=6-3-bucket` | desktop | 1440x900 | 200 | `False` | 0 | `act1_scene63_bucket_desktop.png` |
+| `/act-3?scene=1` | desktop | 1440x900 | 200 | `False` | 0 | `act3_scene1_desktop.png` |
+| `/act-3?scene=2` | desktop | 1440x900 | 200 | `False` | 0 | `act3_scene2_desktop.png` |
 | `/wishes` | desktop | 1440x900 | 200 | `False` | 0 | `wishes_desktop.png` |
 | `/game` | desktop | 1440x900 | 200 | `False` | 0 | `game_desktop.png` |
 | `/` | mobile | 390x844 | 200 | `False` | 0 | `home_mobile.png` |
@@ -49,5 +51,7 @@
 | `/act-1?scene=6-2-take` | mobile | 390x844 | 200 | `False` | 0 | `act1_scene62_take_mobile.png` |
 | `/act-1?scene=6-3` | mobile | 390x844 | 200 | `False` | 0 | `act1_scene63_mobile.png` |
 | `/act-1?scene=6-3-bucket` | mobile | 390x844 | 200 | `False` | 0 | `act1_scene63_bucket_mobile.png` |
+| `/act-3?scene=1` | mobile | 390x844 | 200 | `False` | 0 | `act3_scene1_mobile.png` |
+| `/act-3?scene=2` | mobile | 390x844 | 200 | `False` | 0 | `act3_scene2_mobile.png` |
 | `/wishes` | mobile | 390x844 | 200 | `False` | 0 | `wishes_mobile.png` |
 | `/game` | mobile | 390x844 | 200 | `False` | 0 | `game_mobile.png` |
