@@ -1719,10 +1719,12 @@
     radial-gradient(circle at 22% 46%, rgba(52, 185, 200, 0.18) 0%, rgba(14, 23, 28, 0.94) 55%, #080e12 100%);
 }
 
-.act-stage-backdrop__svg {
+.act-stage-backdrop__svg,
+.game-backdrop-image {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
 }
 
 /* ==========================================================================
