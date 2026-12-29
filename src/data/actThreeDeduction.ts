@@ -162,7 +162,7 @@ export const ACT_THREE_DEDUCTION_NODES: Record<ActThreeDeductionNodeId, ActThree
   'date-nov-24': {
     id: 'date-nov-24',
     kind: 'insight',
-    title: 'Дата: 24 ноября 1859 года',
+    title: 'Дата: 24 ноября',
     detail: 'Нетронутая с 18 ноября почта и план пуска в новолуние подтверждают сегодняшнее число.',
     x: 915,
     y: 485,
@@ -170,10 +170,10 @@ export const ACT_THREE_DEDUCTION_NODES: Record<ActThreeDeductionNodeId, ActThree
   'start-1745-nov24': {
     id: 'start-1745-nov24',
     kind: 'conclusion',
-    title: 'Старт: 17:45, 24 ноября 1859 (12 часов до рассвета)',
+    title: '17:45, 24 ноября',
     detail: 'Впереди ровно двенадцать часов до рассвета в 05:45 25 ноября.',
     x: 640,
-    y: 82,
+    y: 78,
   },
 };
 

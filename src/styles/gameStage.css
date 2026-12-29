@@ -3634,8 +3634,15 @@
 
 .act3-deduction-cloud--conclusion {
   width: auto;
-  max-width: 400px;
-  padding: 11px 20px;
+  min-height: 54px;
+  max-width: 360px;
+  padding: 10px 24px;
+  white-space: nowrap;
+}
+
+.act3-deduction-cloud--conclusion .act3-deduction-cloud__title {
+  font-size: 20px;
+  line-height: 1.18;
 }
 
 .act3-deduction-feedback {
