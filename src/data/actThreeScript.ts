@@ -123,10 +123,42 @@ export type ActThreeStepId =
   | 's3-02j'
   // Сцена 4 — Правило 12 часов, осмотр мансарды, дедукция #2, появление таймера
   | 's4-01'
+  | 's4-01b'
+  | 's4-01c'
+  | 's4-01d'
+  | 's4-01e'
+  | 's4-01f'
+  | 's4-01g'
+  | 's4-01h'
+  | 's4-01i'
+  | 's4-01j'
+  | 's4-01k'
+  | 's4-01l'
+  | 's4-01m'
   | 's4-02'
+  | 's4-02b'
+  | 's4-02c'
+  | 's4-02d'
+  | 's4-02e'
+  | 's4-02f'
+  | 's4-02g'
+  | 's4-02h'
+  | 's4-02i'
+  | 's4-02j'
+  | 's4-02k'
+  | 's4-02l'
   | 's4-deduction'
   | 's4-03'
+  | 's4-03b'
+  | 's4-03c'
+  | 's4-03d'
+  | 's4-03e'
+  | 's4-03f'
+  | 's4-03g'
+  | 's4-03h'
+  | 's4-03i'
   | 's4-04'
+  | 's4-04b'
   // Сцена 5.1 — Подготовка прибора, переход к верстаку
   | 's5-1-01'
   | 's5-1-02'
@@ -1272,10 +1304,186 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     watch: null,
     sprites: [
       luGuang('sighing', 'вздыхающий', 'left', true),
-      linWei('thoughtful', 'задумчивый', 'right', false),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    text: 'Тяжело, едва слышно выдохнул Лу Гуан, не сводя взгляда с тусклого серебряного квадрата на своей ладони. Глаза его чуть прищурились, точно вглядывался белый кот сквозь мутное, затянутое инеем окисла стекло. Вот только увидеть ничего явно не удавалось. По крайней мере достаточно для него самого.',
+    nextStepId: 's4-01b',
+  },
+  's4-01b': {
+    id: 's4-01b',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('sighing', 'вздыхающий', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
     ],
     speaker: 'Лу Гуан',
-    text: '— У нас максимум двенадцать часов. Прошлое я сейчас вижу не целиком, а лишь тремя обрывками впереди: какой-то оптический прибор, чистое звёздное небо и разлитые чернила. Я оставляю тебя в канале строго ради того, чтобы безопасно вывести Сяоши. Чэн Сяоши, осмотрись вокруг.',
+    text: 'Слушайте внимательно. Повторять не стану.',
+    nextStepId: 's4-01c',
+  },
+  's4-01c': {
+    id: 's4-01c',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('sighing', 'вздыхающий', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    text: 'Голос его звучал ровно. Могло бы показаться, что грубовато даже, но с другой стороны.. случайным-то напарником был сейчас Лин Вэй, а посему и жаловаться было не на что.',
+    nextStepId: 's4-01d',
+  },
+  's4-01d': {
+    id: 's4-01d',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('sighing', 'вздыхающий', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'У Чэн Сяоши в прошлом ровно двенадцать часов. Отсчёт идёт с той самой секунды, когда был сделан снимок. Как только время выйдет — его вытянет обратно в настоящее.',
+    nextStepId: 's4-01e',
+  },
+  's4-01e': {
+    id: 's4-01e',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('sighing', 'вздыхающий', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Вы здесь остаётесь ровно по одной причине. Без вас связь рассыплется, а я не допущу, чтобы он напортачил в прошлом.',
+    nextStepId: 's4-01f',
+  },
+  's4-01f': {
+    id: 's4-01f',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    text: 'Светлые брови Лу Гуана чуть сошлись к переносице, а кончик белого уха недовольно дёрнулся.',
+    nextStepId: 's4-01g',
+  },
+  's4-01g': {
+    id: 's4-01g',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Есть ещё одна проблема.',
+    nextStepId: 's4-01h',
+  },
+  's4-01h': {
+    id: 's4-01h',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Из-за того, что пластинка почти мертва, а прыжок вышел скомканным, я не вижу целиком все двенадцать часов. Впереди проступают лишь три разрозненных обрывка.',
+    nextStepId: 's4-01i',
+  },
+  's4-01i': {
+    id: 's4-01i',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Какой-то латунный прибор, чистое звёздное небо.. и разлитые чернила. Всё остальное как в тумане.',
+    nextStepId: 's4-01j',
+  },
+  's4-01j': {
+    id: 's4-01j',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('neutral', 'обычный', 'right', true),
+    ],
+    text: 'Лин Вэй моргнул, переваривая услышанное, — и невольно покосился на буро-чёрную кляксу под собственными пальцами.',
+    nextStepId: 's4-01k',
+  },
+  's4-01k': {
+    id: 's4-01k',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('neutral', 'обычный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Разлитые чернила.. Значит, мы попали как раз до того, как он всё бросил?',
+    nextStepId: 's4-01l',
+  },
+  's4-01l': {
+    id: 's4-01l',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Чтобы понять точно, нужно знать час и число..',
+    nextStepId: 's4-01m',
+  },
+  's4-01m': {
+    id: 's4-01m',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Чэн Сяоши. Не стой столбом, оглядись вокруг. Что видишь на столе и в комнате?',
     nextStepId: 's4-02',
   },
   's4-02': {
@@ -1285,9 +1493,137 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     epoch: '1859',
     backdrop: 'attic-closed',
     watch: null,
-    sprites: [linXuan('задумчивый', 'right', true)],
+    sprites: [linXuan('neutral', 'right', true)],
+    text: 'Лин Вэй тут же закрыл глаза. И проступила под закрытыми веками вновь полутёмная, тесная мансарда под самым скошенным скатом крыши. За узким слуховым окном уже стояла густая темень, а в неровном янтарном свете оплывших свечей вытягивались по стенам длинные, дрожащие тени.',
+    nextStepId: 's4-02b',
+  },
+  's4-02b': {
+    id: 's4-02b',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    text: 'Чэн Сяоши, в чужом, непривычно худощавом кошачьем теле, зябко передёрнув плечами от ползущего по полу холода, неторопливо повёл взглядом по заставленному верстаку.',
+    nextStepId: 's4-02c',
+  },
+  's4-02c': {
+    id: 's4-02c',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
     speaker: 'Чэн Сяоши (1859)',
-    text: '— Так… за узким слуховым окном темно. На верстаке закрытая крышкой камера на штативе, рядом чугунная ртутная баня над спиртовкой — до сих пор тёплая! У окна стоит нетронутый латунный прибор, на столе карманные часы с откинутой крышкой — ровно 5:45, — стопка нераспечатанных писем и та самая записная книжка.',
+    text: 'Тэкс.. ну и дубак тут, конечно.',
+    nextStepId: 's4-02d',
+  },
+  's4-02d': {
+    id: 's4-02d',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Ладно, смотрю. Прямо передо мной.. эта здоровенная камера на треноге, крышку на объектив я — ну, то есть он — только что надел.',
+    nextStepId: 's4-02e',
+  },
+  's4-02e': {
+    id: 's4-02e',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Рядом на столе.. или верстаке.. стоит какая-то чугунная штука над спиртовкой..',
+    nextStepId: 's4-02f',
+  },
+  's4-02f': {
+    id: 's4-02f',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    text: 'Он осторожно поднёс ладонь поближе к потемневшему чугуну и тут же отдёрнул пальцы.',
+    nextStepId: 's4-02g',
+  },
+  's4-02g': {
+    id: 's4-02g',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Ртутная баня, да? Она ещё тёплая. Возле окна торчит здоровенный латунный прибор — кажется, его даже не трогали пока. А ещё..',
+    nextStepId: 's4-02h',
+  },
+  's4-02h': {
+    id: 's4-02h',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    text: 'Взгляд скользнул к краю массивного стола, выхватывая из полумрака золотистый кружок металла и неровную стопку бумаги.',
+    nextStepId: 's4-02i',
+  },
+  's4-02i': {
+    id: 's4-02i',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Карманные часы лежат, крышка откинута. Стрелки замерли на пяти сорока пяти — только поди разбери, утра или вечера, за окном темно хоть глаз выколи.',
+    nextStepId: 's4-02j',
+  },
+  's4-02j': {
+    id: 's4-02j',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', true)],
+    speaker: 'Чэн Сяоши (1859)',
+    text: 'Рядом пылится целая пачка нераспечатанных писем со штемпелями.. Ну и, видимо, та самая кожаная тетрадь нашего клиента. Открытая.',
+    nextStepId: 's4-02k',
+  },
+  's4-02k': {
+    id: 's4-02k',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', false)],
+    text: 'Прищурился Лин Вэй, пробегая взглядом по потёртым страницам под лапами. В голове — вопреки всей дикости происходящего — вдруг щёлкнуло привычное желание собрать воедино разрозненные, казалось бы, факты.',
+    nextStepId: 's4-02l',
+  },
+  's4-02l': {
+    id: 's4-02l',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: null,
+    sprites: [linXuan('neutral', 'right', false)],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: 'За окном темно, на часах пять сорок пять, ртутная баня ещё не остыла.. Надо сопоставить всё это с дневником и понять точно, в какой час мы угодили.',
     nextStepId: 's4-deduction',
   },
   's4-deduction': {
@@ -1308,13 +1644,130 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '2026',
     backdrop: 'studio-morning',
-    watch: watch1859('18:10', '11:35'),
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('idea', 'поймавший идею', 'right', true),
+    ],
+    text: 'Выдохнул Лин Вэй, вскидывая взгляд на белого кота поверх раскрытой тетради.',
+    nextStepId: 's4-03b',
+  },
+  's4-03b': {
+    id: 's4-03b',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
     sprites: [
       luGuang('thoughtful', 'задумчивый', 'left', false),
       linWei('idea', 'поймавший идею', 'right', true),
     ],
     speaker: 'Лин Вэй',
-    text: '— Значит, точка входа — около 17:45 вечера 24 ноября 1859 года. Впереди двенадцать часов до рассвета в 05:45. Двадцать пять минут уже ушли на панику, калибровку и расчёт — осталось 11 часов 35 минут.',
+    text: 'Всё сходится. Сейчас около пяти сорока пяти вечера, двадцать четвёртое ноября. Та самая ночь новолуния, когда видимость для наблюдений самая лучшая!',
+    nextStepId: 's4-03c',
+  },
+  's4-03c': {
+    id: 's4-03c',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('idea', 'поймавший идею', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Снимок он сделал на закате, до начала наблюдений. Значит, двенадцать часов закончатся на рассвете, около пяти сорока пяти утра.',
+    nextStepId: 's4-03d',
+  },
+  's4-03d': {
+    id: 's4-03d',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: null,
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('idea', 'поймавший идею', 'right', false),
+    ],
+    text: 'Лу Гуан коротко кивнул, принимая расчёт без единого лишнего слова. Глаза его чуть сузились, сверяя с мерным тиканьем настенных часов.',
+    nextStepId: 's4-03e',
+  },
+  's4-03e': {
+    id: 's4-03e',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('idea', 'поймавший идею', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Прошло около 25 минут из-за кое-чьей паники и расчетов нашего клиента..',
+    nextStepId: 's4-03f',
+  },
+  's4-03f': {
+    id: 's4-03f',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('idea', 'поймавший идею', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши (в голове)',
+    italic: true,
+    text: 'Эй! Ты на что это намекаешь? И вообще паниковал тут не только я!',
+    nextStepId: 's4-03g',
+  },
+  's4-03g': {
+    id: 's4-03g',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('idea', 'поймавший идею', 'right', false),
+    ],
+    text: 'Тут же возмущённо отозвался в голове голос Чэн Сяоши, но Лу Гуан даже ухом не повёл.',
+    nextStepId: 's4-03h',
+  },
+  's4-03h': {
+    id: 's4-03h',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('idea', 'поймавший идею', 'right', false),
+    ],
+    text: 'Белый кот перевёл взгляд на Лин Вэя, всё ещё стоявшего у стойки, чуть помедлил — а затем, не говоря ни слова, шагнул в сторону, подхватил стоявший у стены второй деревянный стул и молча придвинул его к прилавку.',
+    nextStepId: 's4-03i',
+  },
+  's4-03i': {
+    id: 's4-03i',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', true),
+      linWei('idea', 'поймавший идею', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Садитесь. Простоять здесь до самого позднего вечера вы всё равно не сможете.',
     nextStepId: 's4-04',
   },
   's4-04': {
@@ -1325,11 +1778,24 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     backdrop: 'studio-morning',
     watch: watch1859('18:10', '11:35'),
     sprites: [
-      luGuang('sighing', 'вздыхающий', 'left', true),
-      linWei('neutral', 'обычный', 'right', false),
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('neutral', 'обычный', 'right', true),
     ],
-    speaker: 'Лу Гуан',
-    text: 'Поняв, что просидеть за прилавком придётся до самого позднего вечера, Лу Гуан молча придвинул ко мне второй жёсткий деревянный стул.\n— Садись. До рассвета в 1859-м мы никуда не отойдём.',
+    text: 'Лин Вэй озадаченно моргнул, глядя на скрипучую деревянную спинку, — и только сейчас до него по-настоящему дошло, что двенадцать часов там означают двенадцать долгих часов здесь. В этом самом зале.',
+    nextStepId: 's4-04b',
+  },
+  's4-04b': {
+    id: 's4-04b',
+    sceneLabel: 'Сцена 4',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('neutral', 'обычный', 'right', true),
+    ],
+    text: 'Негромко выдохнув, кот осторожно опустился на жёсткое сиденье, не убирая лап с потёртого дневника. А то мало ли что..',
     nextStepId: 's5-1-01',
   },
 

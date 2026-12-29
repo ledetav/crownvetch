@@ -451,7 +451,6 @@ export function ActThreePage() {
     <GameStage
       mode={currentStep.mode}
       epoch={currentStep.epoch}
-      ambientScene={actReady && currentStep.backdrop === 'studio-morning' ? 'act2-studio' : undefined}
       backgroundKey={actReady ? `act3-${currentStep.backdrop}` : undefined}
       backgroundNode={
         actReady ? (
