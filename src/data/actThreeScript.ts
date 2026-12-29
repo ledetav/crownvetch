@@ -11,7 +11,11 @@ import type {
   GameSpritePosition,
   GameWatchState,
 } from '../types/game';
-import { getLinWeiSpriteSrc, getLuGuangSpriteSrc } from './gameCharacterSprites';
+import {
+  getLinWeiSpriteSrc,
+  getLinXuanSpriteSrc,
+  getLuGuangSpriteSrc,
+} from './gameCharacterSprites';
 
 /** Тип фоновой декорации для каждого шага Акта III */
 export type ActThreeBackdropKind =
@@ -247,8 +251,8 @@ function luGuang(
 }
 
 /**
- * Создаёт спрайт-заготовку Лин Сюаня (1859, под управлением Сяоши) для Акта III.
- * @param moodLabel Подпись эмоции.
+ * Создаёт спрайт Лин Сюаня (1859, под управлением Сяоши) с реальным PNG для Акта III.
+ * @param moodLabel Ключ или русская подпись эмоции Лин Сюаня.
  * @param position Позиция на сцене.
  * @param active Подсветка активного говорящего.
  * @returns Объект спрайта GameSpriteItem.
@@ -261,6 +265,7 @@ function linXuan(
   return {
     id: 'linxuan-act3',
     name: 'Лин Сюань (Сяоши)',
+    src: getLinXuanSpriteSrc(moodLabel),
     moodLabel,
     position,
     active,
