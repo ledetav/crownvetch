@@ -92,9 +92,11 @@ function buildBreadcrumbs(pathname: string, hash: string): BreadcrumbItem[] {
     const activeTab =
       interfaceData.tabs.find((tab) => tab.anchor === hash) ?? interfaceData.tabs[0];
     items.push({ label: 'Текст и код', to: '/tz/blog/overview' });
-    items.push({ label: 'Интерфейс и код', to: '/tz/blog/interface' });
-    if (activeTab) {
+    if (activeTab && interfaceData.tabs.length > 1) {
+      items.push({ label: 'Интерфейс и код', to: '/tz/blog/interface' });
       items.push({ label: activeTab.label });
+    } else {
+      items.push({ label: 'Интерфейс и код' });
     }
     return items;
   }

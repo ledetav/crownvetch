@@ -51,23 +51,17 @@ export function BlogActDescription({ parts, actHeading }: BlogActDescriptionProp
 
   return (
     <div className="blog-act-description-wrap">
-      <div className="act-flowchart__toolbar blog-act-description__toolbar">
-        <span className="act-flowchart__counter">
-          Частей в описании: <strong>{parts.length}</strong>
-        </span>
-
-        <div className="act-flowchart__controls">
-          <button
-            type="button"
-            className={`act-flowchart__ctrl-btn act-flowchart__ctrl-btn--copy ${
-              isCopied ? 'act-flowchart__ctrl-btn--copied' : ''
-            }`}
-            onClick={() => void handleCopyDescription()}
-            aria-label={`Скопировать текстовое описание: ${actHeading}`}
-          >
-            {isCopied ? 'Скопировано ✓' : 'Скопировать описание'}
-          </button>
-        </div>
+      <div className="blog-act-description__actions">
+        <button
+          type="button"
+          className={`act-flowchart__ctrl-btn act-flowchart__ctrl-btn--copy ${
+            isCopied ? 'act-flowchart__ctrl-btn--copied' : ''
+          }`}
+          onClick={() => void handleCopyDescription()}
+          aria-label={`Скопировать текстовое описание: ${actHeading}`}
+        >
+          {isCopied ? 'Скопировано ✓' : 'Скопировать описание'}
+        </button>
       </div>
 
       <ol

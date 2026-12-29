@@ -21,6 +21,8 @@ import { BlogPage } from './pages/BlogPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { CreditsPage } from './pages/CreditsPage';
 import { GamePlaceholderPage } from './pages/GamePlaceholderPage';
+import { HeaderPreviewPage } from './pages/HeaderPreviewPage';
+import { LandingHeaderPage } from './pages/LandingHeaderPage';
 import { TzPage } from './pages/TzPage';
 import { WishesPage } from './pages/WishesPage';
 import { getTzHeroDataset } from './services/projectDataStore';
@@ -45,7 +47,8 @@ export function App() {
         <main className="app-content">
           <Routes>
             {/* Корневой адрес открывает минималистичную стартовую заглушку «СКОРО» */}
-            <Route path="/" element={<ComingSoonPage />} />
+            <Route path="/" element={<LandingHeaderPage />} />
+            <Route path="/soon" element={<ComingSoonPage />} />
             <Route path="/tz" element={<TzPage />}>
               <Route index element={<Navigate to="/tz/character" replace />} />
               <Route path="character" element={<CharacterSection heroData={heroData} />} />
@@ -69,6 +72,7 @@ export function App() {
             <Route path="/congratulations" element={<Navigate to="/wishes" replace />} />
             <Route path="/credits" element={<CreditsPage />} />
             <Route path="/game" element={<GamePlaceholderPage />} />
+            <Route path="/header" element={<HeaderPreviewPage />} />
             {/* Любые неизвестные маршруты ведут на стартовую заглушку */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

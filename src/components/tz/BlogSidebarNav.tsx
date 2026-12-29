@@ -343,10 +343,57 @@ export function BlogSidebarNav({ isMobileOpen, onCloseMobile }: BlogSidebarNavPr
             </li>
 
             <li>
-              <div className="blog-sidebar__branch-row">
+              {interfaceSubItems.length > 1 ? (
+                <>
+                  <div className="blog-sidebar__branch-row">
+                    <Link
+                      to="/tz/blog/interface"
+                      className={`blog-sidebar__link blog-sidebar__link--branch ${
+                        isInterface ? 'blog-sidebar__link--active' : ''
+                      }`}
+                      aria-current={isInterface ? 'page' : undefined}
+                      onClick={handleNavClick}
+                    >
+                      <Sliders size={15} className="blog-sidebar__icon" aria-hidden="true" />
+                      <span className="blog-sidebar__text">Интерфейс и код</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className="blog-sidebar__expand-btn"
+                      aria-expanded={expanded.interface}
+                      aria-label={
+                        expanded.interface
+                          ? 'Свернуть подразделы интерфейса'
+                          : 'Показать подразделы интерфейса'
+                      }
+                      onClick={() => toggleGroup('interface')}
+                    >
+                      {expanded.interface ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    </button>
+                  </div>
+                  {expanded.interface && (
+                    <ul className="blog-sidebar__sublist">
+                      {interfaceSubItems.map((sub) => (
+                        <li key={sub.id}>
+                          <Link
+                            to={sub.to}
+                            className={`blog-sidebar__sublink ${
+                              sub.isActive ? 'blog-sidebar__sublink--active' : ''
+                            } ${sub.comingSoon ? 'blog-sidebar__sublink--muted' : ''}`}
+                            onClick={handleNavClick}
+                          >
+                            <span>{sub.label}</span>
+                            {sub.comingSoon && <span className="blog-sidebar__subtag">скоро</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              ) : (
                 <Link
                   to="/tz/blog/interface"
-                  className={`blog-sidebar__link blog-sidebar__link--branch ${
+                  className={`blog-sidebar__link ${
                     isInterface ? 'blog-sidebar__link--active' : ''
                   }`}
                   aria-current={isInterface ? 'page' : undefined}
@@ -355,37 +402,6 @@ export function BlogSidebarNav({ isMobileOpen, onCloseMobile }: BlogSidebarNavPr
                   <Sliders size={15} className="blog-sidebar__icon" aria-hidden="true" />
                   <span className="blog-sidebar__text">Интерфейс и код</span>
                 </Link>
-                <button
-                  type="button"
-                  className="blog-sidebar__expand-btn"
-                  aria-expanded={expanded.interface}
-                  aria-label={
-                    expanded.interface
-                      ? 'Свернуть подразделы интерфейса'
-                      : 'Показать подразделы интерфейса'
-                  }
-                  onClick={() => toggleGroup('interface')}
-                >
-                  {expanded.interface ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                </button>
-              </div>
-              {expanded.interface && (
-                <ul className="blog-sidebar__sublist">
-                  {interfaceSubItems.map((sub) => (
-                    <li key={sub.id}>
-                      <Link
-                        to={sub.to}
-                        className={`blog-sidebar__sublink ${
-                          sub.isActive ? 'blog-sidebar__sublink--active' : ''
-                        } ${sub.comingSoon ? 'blog-sidebar__sublink--muted' : ''}`}
-                        onClick={handleNavClick}
-                      >
-                        <span>{sub.label}</span>
-                        {sub.comingSoon && <span className="blog-sidebar__subtag">скоро</span>}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
               )}
             </li>
           </ul>

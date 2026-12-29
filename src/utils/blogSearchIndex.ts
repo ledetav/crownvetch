@@ -175,7 +175,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
     });
   }
 
-  // 3. Интерфейс и код (Часы, Оформление новеллы, Для кодера)
+  // 3. Интерфейс и код (памятка для кодера)
   for (const tab of interfaceData.tabs) {
     const blocksText = (tab.blocks ?? [])
       .map((b) => {
@@ -194,7 +194,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
       searchText: normalizeText(
         `Интерфейс код ui ${tab.label} ${tab.heading} ${tab.lead} ${tab.summary ?? ''} ${blocksText}`,
       ),
-      featured: tab.id === 'watch' || tab.id === 'code',
+      featured: tab.id === 'code',
     });
   }
 
@@ -250,7 +250,7 @@ export function buildBlogSearchIndex(): BlogSearchItem[] {
       subtitle: act.comingSoon ? 'Скоро' : act.summary,
       to: `/tz/blog/acts${act.anchor}`,
       searchText: normalizeText(`${act.label} ${act.heading} ${act.summary} ${descriptionText}`),
-      featured: act.id === 'act-1' || act.id === 'act-2',
+      featured: !act.comingSoon,
     });
 
     const scenes = extractScenesFromFlow(act.flow);

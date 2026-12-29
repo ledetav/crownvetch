@@ -293,13 +293,13 @@ export type BlogActId = 'act-1' | 'act-2' | 'act-3' | 'act-4';
 export type BlogActSceneMode = 'text_quest' | 'visual_novel';
 
 /** Тип структурированного поля внутри раскрытой карточки сцены */
-export type BlogActSceneBlockKind = 'visual' | 'narrative' | 'sprites' | 'clock';
+export type BlogActSceneBlockKind = 'visual' | 'narrative' | 'interactive' | 'sprites' | 'clock';
 
-/** Отдельный блок внутри развёрнутого описания сцены (Катсцена/Фон, Текстовый блок/Мысли, Спрайты, Часы) */
+/** Отдельный блок внутри развёрнутого описания сцены (Катсцена/Фон, Текстовый блок/Мысли, Интерактив, Спрайты, Часы) */
 export interface BlogActSceneBlock {
   /** Визуальный и смысловой тип поля */
   kind: BlogActSceneBlockKind;
-  /** Заголовок поля («Катсцена», «Фон», «Текстовый блок», «Мысли», «Спрайты», «Часы») */
+  /** Заголовок поля («Катсцена», «Фон», «Текстовый блок», «Мысли», «Интерактив», «Спрайты», «Часы») */
   label: string;
   /** Основное текстовое описание */
   text: string;
@@ -313,9 +313,11 @@ export interface BlogActScene {
   title: string;
   /** Игровой формат сцены («Текстовый блок» или «Визуальная новелла») */
   mode: BlogActSceneMode;
+  /** Необязательная дополнительная пометка интерактива рядом с форматом (например, «Обучение дедукции») */
+  interactiveTag?: string;
   /** Короткая отметка времени на часах для бейджа в шапке сцены (например, «22:40» или «23:55 → 00:15») */
   clock?: string;
-  /** Упорядоченный список полей сцены: Катсцена/Фон, Текстовый блок/Мысли, Спрайты, Часы */
+  /** Упорядоченный список полей сцены: Катсцена/Фон, Текстовый блок/Мысли, Интерактив, Спрайты, Часы */
   blocks: BlogActSceneBlock[];
 }
 
@@ -481,7 +483,7 @@ export type BlogCharacterId = 'vyazel' | 'ancestor' | 'lu-guang' | 'cheng-xiaosh
 /** Идентификаторы внутренних вкладок внутри карточки каждого персонажа */
 export type BlogCharacterSubTabId = 'sprites' | 'design';
 
-/** Описание одного спрайта персонажа (эмоция/поза, текстовое ТЗ и необязательный скетч) */
+/** Описание одного спрайта персонажа (эмоция/поза и текстовое ТЗ) */
 export interface BlogCharacterSpriteItem {
   /** Уникальный идентификатор спрайта */
   id: string;
@@ -489,10 +491,6 @@ export interface BlogCharacterSpriteItem {
   title: string;
   /** Текстовое описание позы, мимики и деталей спрайта (если уже составлено) */
   description?: string;
-  /** Необязательный путь к прикреплённому скетчу в public/assets/... */
-  sketchSrc?: string;
-  /** Описание скетча для атрибута alt */
-  sketchAlt?: string;
 }
 
 /** Данные скетча примерного образа персонажа во вкладке «Дизайн и референсы» */
@@ -525,9 +523,9 @@ export interface BlogCharacterSubTabContent {
   label: string;
   /** Заголовок рабочей области выбранной вкладки */
   heading: string;
-  /** Текст-заготовка или описание вкладки до наполнения материалами */
-  placeholder: string;
-  /** Необязательное общее примечание к вкладке (например, «Все скетчи будут позже.») */
+  /** Необязательный текст-заготовка или описание вкладки до наполнения материалами */
+  placeholder?: string;
+  /** Необязательное общее примечание к вкладке (например, «Описание будет позже.») */
   note?: string;
   /** Структурированный список спрайтов персонажа (для вкладки «Спрайты») */
   sprites?: BlogCharacterSpriteItem[];
@@ -594,7 +592,7 @@ export interface TzBlogPaletteDataset {
 }
 
 /** Идентификаторы внутренних вкладок раздела «ТЗ блога → Интерфейс и код» */
-export type BlogInterfaceTabId = 'watch' | 'novel-ui' | 'code';
+export type BlogInterfaceTabId = 'code';
 
 /** Структурированная таблица внутри блока спецификации «Интерфейс и код» */
 export interface BlogInterfaceSpecTable {
@@ -614,7 +612,7 @@ export interface BlogInterfaceSpecBlock {
   title: string;
   /** Маркированный список требований и деталей (если используется) */
   points?: string[];
-  /** Нумерованный список слоёв или этапов (например, 2 PNG-файла часов) */
+  /** Нумерованный список слоёв или этапов (при необходимости) */
   orderedPoints?: string[];
   /** Структурированная таблица параметров (например, карта слоёв z-index) */
   table?: BlogInterfaceSpecTable;
@@ -622,11 +620,11 @@ export interface BlogInterfaceSpecBlock {
   note?: string;
 }
 
-/** Внутренняя вкладка раздела «ТЗ блога → Интерфейс и код» («Часы», «Оформление новеллы», «Для кодера») */
+/** Внутренняя вкладка раздела «ТЗ блога → Интерфейс и код» («Для кодера») */
 export interface BlogInterfaceTab {
   /** Системный идентификатор вкладки */
   id: BlogInterfaceTabId;
-  /** Якорь адресной строки (#watch | #novel-ui | #code) */
+  /** Якорь адресной строки (#code) */
   anchor: string;
   /** Подпись кнопки во внутреннем меню */
   label: string;
@@ -649,13 +647,13 @@ export interface BlogInterfaceTab {
   blocks?: BlogInterfaceSpecBlock[];
 }
 
-/** Полная конфигурация раздела «О блоге → Интерфейс» из tzBlogInterface.json */
+/** Полная конфигурация раздела «О блоге → Интерфейс и код» из tzBlogInterface.json */
 export interface TzBlogInterfaceDataset {
   /** Главный акцентный заголовок страницы */
   primaryWord: string;
   /** Вторичный приглушённый подзаголовок */
   secondaryWord: string;
-  /** Список внутренних вкладок раздела («Часы», «Оформление новеллы», «Для кодера») */
+  /** Список внутренних вкладок раздела («Для кодера») */
   tabs: BlogInterfaceTab[];
 }
 
