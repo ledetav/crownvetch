@@ -9,6 +9,7 @@
  * - #5А (Сцена 10): «Чернильная черта» — проведение зажатым курсором/пальцем поперёк мокрой строки.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DiaryInkblotGraphic } from './DiaryInkblotGraphic';
 
 // ============================================================================
 // ИНТЕРАКТИВ #3А — Калибровка латунного нониуса (42° 30' + 2° 15' → 44° 45')
@@ -768,9 +769,11 @@ export function ActThreeInkSmudgeMinigame({ onComplete }: { onComplete: () => vo
         <span className="act3-smudge__line-text">Сегодня я наконец-то смогу завершить—</span>
         <span
           className="act3-smudge__ink"
-          style={{ width: `${Math.round(coverage * 100)}%` }}
+          style={{ clipPath: `inset(0 ${Math.max(0, Math.round((1 - coverage) * 100))}% 0 0)` }}
           aria-hidden="true"
-        />
+        >
+          <DiaryInkblotGraphic className="act3-smudge__ink-graphic" />
+        </span>
       </div>
 
       <button

@@ -8,7 +8,9 @@
  * - Катсцена 7 (лапы Лин Сюаня с телеграммой от 22 ноября);
  * - Катсцена 8 (предрассветное окно и силуэт Лин Сюаня).
  */
+import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import type { ActThreeBackdropKind } from '../../data/actThreeScript';
+import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
 import { ActTwoPhotoStudioBackdrop } from './ActTwoPhotoStudioBackdrop';
 
 /** Свойства универсального рендера фоновых декораций Акта III */
@@ -80,59 +82,67 @@ function CutsceneSixCameraPov() {
 }
 
 /**
- * Рендерит раскрытый дневник в лапах с оверлеем рук Лу Гуана и радиальным хроматическим
- * размытием по краям кадра, которое плавно проясняется при заполнении шкалы удержания.
+ * Рендерит раскрытый PNG-дневник Лин Сюаня поверх стола с радиальным хроматическим
+ * размытием по краям кадра, которое плавно проясняется при заполнении шкалы удержания (Сцена 3).
+ * Лу Гуан в этой сцене выводится стандартным спрайтом и репликой поверх дневника (без оверлея рук).
  * @param props Текущий прогресс удержания (0..1).
  * @returns JSX-разметка фона Сцены 3.
  */
 function DiaryHoldBackdrop({ holdReadProgress = 0 }: { holdReadProgress?: number }) {
   const blurStrength = Math.max(0, 1 - holdReadProgress);
   return (
-    <div className="act-stage-backdrop act3-diary-hold" aria-label="Раскрытый дневник в лапах с постепенной фокусировкой взгляда">
-      <svg className="act-stage-backdrop__svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <radialGradient id="dh-desk" cx="50%" cy="50%" r="65%">
-            <stop offset="0%" stopColor="#3b2b1e" />
-            <stop offset="100%" stopColor="#140f0b" />
-          </radialGradient>
-        </defs>
-        <rect width="1280" height="720" fill="url(#dh-desk)" />
-        {/* Раскрытый дневник XIX века по центру */}
-        <g>
-          <rect x="242" y="106" width="796" height="504" rx="10" fill="#2a1d14" stroke="#5c422c" strokeWidth="5" />
-          <rect x="266" y="124" width="370" height="466" rx="4" fill="#dfd2b4" />
-          <rect x="644" y="124" width="370" height="466" rx="4" fill="#d8c8a6" />
-          <rect x="634" y="124" width="12" height="466" fill="#5e4733" opacity="0.58" />
-          {/* Строки рукописного текста и формулы */}
-          <g stroke="#3e2d1e" strokeWidth="2.4" strokeLinecap="round" opacity="0.72">
-            <line x1="302" y1="186" x2="582" y2="186" />
-            <line x1="302" y1="214" x2="594" y2="214" />
-            <line x1="302" y1="242" x2="564" y2="242" />
-            <line x1="302" y1="270" x2="588" y2="270" />
-            <line x1="302" y1="316" x2="570" y2="316" />
-            <line x1="302" y1="344" x2="592" y2="344" />
-            <line x1="302" y1="372" x2="554" y2="372" />
-            <line x1="680" y1="186" x2="964" y2="186" />
-            <line x1="680" y1="214" x2="942" y2="214" />
-            <line x1="680" y1="242" x2="970" y2="242" />
-            <line x1="680" y1="292" x2="950" y2="292" />
-            <line x1="680" y1="320" x2="964" y2="320" />
-            <line x1="680" y1="348" x2="928" y2="348" />
-          </g>
-          {/* Схема оптической оси на правой странице */}
-          <circle cx="826" cy="462" r="56" fill="none" stroke="#473221" strokeWidth="2" strokeDasharray="4 4" opacity="0.65" />
-          <line x1="734" y1="462" x2="918" y2="462" stroke="#473221" strokeWidth="1.6" opacity="0.65" />
-          <line x1="826" y1="398" x2="826" y2="526" stroke="#473221" strokeWidth="1.6" opacity="0.65" />
+    <div className="act-stage-backdrop act-desk-backdrop act3-diary-hold" aria-label="Раскрытый дневник с постепенной фокусировкой взгляда">
+      {/* 1. Тёмная поверхность стола под раскрытым дневником */}
+      <img
+        src={getPreloadedAssetUrl(ACT_ONE_DESK_BG)}
+        alt="Поверхность стола под дневником"
+        className="act-desk-layer act-desk-layer--base"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
+
+      {/* 2. Реальный PNG-разворот дневника XIX века */}
+      <img
+        src={getPreloadedAssetUrl(ACT_ONE_DESK_LAYERS.diaryOpen)}
+        alt="Раскрытый разворот дневника Лин Сюаня"
+        className="act-desk-layer act-diary-spread-layer"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
+
+      {/* 3. Декоративные рукописные строки и оптическая схема на страницах, обретающие резкость при фокусировке */}
+      <svg
+        className="act-diary-overlay-svg"
+        viewBox="0 0 1280 720"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <g stroke="#2a1b10" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.52">
+          <path d="M276 98 Q344 90 426 98" strokeWidth="2.8" opacity="0.68" />
+          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((idx) => (
+            <path
+              key={`hold-l-${idx}`}
+              d={`M272 ${134 + idx * 30} Q354 ${126 + idx * 30} 446 ${135 + idx * 30} T584 ${132 + idx * 30}`}
+            />
+          ))}
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <path
+              key={`hold-r-${idx}`}
+              d={`M696 ${118 + idx * 30} Q782 ${126 + idx * 30} 878 ${116 + idx * 30} T1004 ${122 + idx * 30}`}
+            />
+          ))}
         </g>
-        {/* Лапы Вязеля снизу по краям страниц */}
-        <path d="M168 720 C216 610 264 568 318 552 C348 544 366 576 346 604 C312 652 284 686 254 720 Z" fill="#1c1d22" />
-        <path d="M1112 720 C1064 610 1016 568 962 552 C932 544 914 576 934 604 C968 652 996 686 1026 720 Z" fill="#1c1d22" />
-        {/* Оверлей рук Лу Гуана сверху на краю обложки, удерживающих контакт */}
-        <path d="M352 0 C376 74 416 112 468 128 C492 136 502 108 486 90 C456 54 438 28 424 0 Z" fill="#dcd9d2" opacity="0.88" />
-        <path d="M928 0 C904 74 864 112 812 128 C788 136 778 108 794 90 C824 54 842 28 856 0 Z" fill="#dcd9d2" opacity="0.88" />
+        {/* Схема оптической оси на нижней части правой страницы */}
+        <g stroke="#2c1d11" fill="none" opacity="0.5">
+          <circle cx="852" cy="392" r="56" strokeWidth="2" strokeDasharray="5 4" />
+          <line x1="762" y1="392" x2="942" y2="392" strokeWidth="1.6" />
+          <line x1="852" y1="322" x2="852" y2="462" strokeWidth="1.6" />
+        </g>
       </svg>
 
-      {/* Радиальное фотообъективное размытие с лёгкой радужной дисперсией по краям */}
+      {/* 4. Радиальное фотообъективное размытие с лёгкой радужной дисперсией по краям */}
       <div
         className="act3-lens-blur"
         style={{
@@ -378,14 +388,29 @@ function WorkbenchTopBackdrop({
           </g>
         )}
 
-        {/* Оверлей размазанной жирной чернильной черты поверх строки (после Интерактива #5А) */}
+        {/* Оверлей размазанной жирной чернильной черты с потёками поверх строки (после Интерактива #5А) */}
         {showSmudge && (
           <g>
+            {/* Вертикальные акварельные потёки, уходящие вниз от перечёркнутой строки */}
             <path
-              d="M352 288 C438 268 536 274 622 290 C634 298 624 316 594 316 C510 316 422 324 352 308 Z"
-              fill="#20120c"
+              d="M402 292 C416 322 422 362 406 392 C398 408 386 408 384 396 C382 372 372 346 382 308 Z"
+              fill="#3d2c20"
+              opacity="0.7"
+            />
+            <path
+              d="M524 294 C544 316 554 352 540 384 C534 398 524 412 522 430 C518 432 515 426 514 406 C504 394 494 378 504 352 C512 332 514 312 524 294 Z"
+              fill="#38281d"
+              opacity="0.68"
+            />
+            {/* Жирный яростный мазок поперёк строки */}
+            <path
+              d="M348 282 C432 274 528 278 622 288 C632 294 624 308 594 310 C510 314 422 318 350 306 Z"
+              fill="#1c120d"
               opacity="0.94"
             />
+            <path d="M356 290 C444 285 538 286 614 294" stroke="#0d0806" strokeWidth="2.8" fill="none" opacity="0.78" />
+            <circle cx="566" cy="368" r="6" fill="#2a1c14" opacity="0.76" />
+            <circle cx="468" cy="378" r="4" fill="#2d1e15" opacity="0.7" />
           </g>
         )}
 

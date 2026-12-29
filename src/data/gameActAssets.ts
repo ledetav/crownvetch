@@ -102,9 +102,9 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
     items: [ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight],
   },
   3: {
-    backgrounds: [],
+    backgrounds: [ACT_ONE_DESK_BG],
     sprites: collectScriptSpritePaths(ACT_THREE_STEPS),
-    items: [],
+    items: [ACT_ONE_DESK_LAYERS.diaryOpen],
   },
   4: {
     backgrounds: [],

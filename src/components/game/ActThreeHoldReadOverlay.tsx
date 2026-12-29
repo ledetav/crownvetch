@@ -172,7 +172,7 @@ export function ActThreeHoldReadOverlay({
       <button
         type="button"
         className={`game-hold-btn act3-hold-read__btn ${isHolding ? 'game-hold-btn--holding' : ''}`}
-        style={{ left: '50%', top: '82%' }}
+        style={{ left: '60%', top: '54%' }}
         onPointerDown={(event) => {
           if (event.button > 0) {
             return;

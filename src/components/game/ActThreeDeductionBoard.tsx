@@ -3,11 +3,13 @@
  * в 1859 году («Когда именно мы оказались и сколько времени у нас в запасе?»).
  * Включает:
  * - осмысление стартового узла «Осмотр мансарды (1859)» с распадом на 3 облачка;
- * - осмысление узла «Дневник Лин Сюаня (2026)» через выбор нужного из 4 разворотов;
+ * - осмысление узла «Дневник Лин Сюаня (2026)» через отдельную полноэкранную сцену
+ *   раскрытого PNG-дневника с теми же 4 разворотами и кнопкой «Выбрать разворот»;
  * - сопоставление пар узлов-мыслей с проверкой всех 4 связок и особой реакцией на ошибочные пары;
  * - подачу финального вывода «Старт: 17:45, 24 ноября 1859 (12 часов до рассвета)».
  */
 import { useState } from 'react';
+import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import {
   ACT_THREE_DEDUCTION_INITIAL_NODES,
   ACT_THREE_DEDUCTION_NODES,
@@ -22,6 +24,7 @@ import {
 } from '../../data/actThreeDeduction';
 import { LINWEI_SPRITE_ASSETS } from '../../data/gameCharacterSprites';
 import { getPreloadedAssetUrl } from '../../services/gameAssetPreloader';
+import { ActOneDiaryReader } from './ActOneDiaryReader';
 
 /** Свойства доски фонтейнской дедукции Акта III */
 export interface ActThreeDeductionBoardProps {
@@ -30,7 +33,8 @@ export interface ActThreeDeductionBoardProps {
 }
 
 /**
- * Рендерит интерактивный экран фонтейнской дедукции Сцены 4 Акта III с выбором разворота дневника.
+ * Рендерит интерактивный экран фонтейнской дедукции Сцены 4 Акта III
+ * с переходом в отдельную сцену раскрытого дневника при осмотре узла «Дневник Лин Сюаня (2026)».
  * @param props Колбэк завершения дедукции.
  * @returns JSX-разметка экрана дедукции Акта III.
  */
@@ -47,8 +51,7 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
     text: 'Нужно сопоставить наблюдения Сяоши из 1859-го, мой дневник и дагеротип. С чего начнём?',
     tone: 'info',
   });
-  const [diaryModalOpen, setDiaryModalOpen] = useState(false);
-  const [diarySpreadIdx, setDiarySpreadIdx] = useState(0);
+  const [diarySceneOpen, setDiarySceneOpen] = useState(false);
   const [diaryFeedback, setDiaryFeedback] = useState<string | null>(null);
 
   const conclusionUnlocked = unlockedNodes.includes('start-1745-nov24');
@@ -84,19 +87,22 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
       return;
     }
 
-    // Для узла «Дневник Лин Сюаня (2026)» открываем окно выбора разворота (1–4)
+    // Для узла «Дневник Лин Сюаня (2026)» открываем отдельную полноэкранную сцену с разворотами дневника
     setDiaryFeedback(null);
-    setDiaryModalOpen(true);
+    setDiarySceneOpen(true);
   };
 
-  /** Проверяет выбранный игроком разворот дневника в модалке выбора */
-  const handleSelectDiarySpread = () => {
-    const spread = ACT_THREE_DIARY_SPREAD_CHOICES[diarySpreadIdx];
+  /** Проверяет выбранный игроком разворот дневника на отдельной сцене-читалке */
+  const handleSelectDiarySpread = (spreadIndex: number) => {
+    const spread = ACT_THREE_DIARY_SPREAD_CHOICES[spreadIndex];
+    if (!spread) {
+      return;
+    }
     if (!spread.isCorrect) {
       setDiaryFeedback(spread.feedback);
       return;
     }
-    setDiaryModalOpen(false);
+    setDiarySceneOpen(false);
     setDiaryFeedback(null);
     setComprehendedSources((prev) => (prev.includes('diary-2026') ? prev : [...prev, 'diary-2026']));
     unlockNodes(['nov-24-entry']);
@@ -151,8 +157,6 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
     setSelectedInsight(null);
   };
 
-  const activeDiarySpread = ACT_THREE_DIARY_SPREAD_CHOICES[diarySpreadIdx];
-
   return (
     <section className="act-deduction-board act3-deduction-board" aria-label="Фонтейнская дедукция Акта III">
       {/* Центральное атмосферное свечение */}
@@ -204,7 +208,7 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
             testedWrongPairs.includes(
               getActThreeDeductionPairKey(selectedInsight, node.id as ActThreeDeductionInsightId),
             );
-          const isDisabled = isComprehended || isConsumed || isPairTestedWrong || diaryModalOpen;
+          const isDisabled = isComprehended || isConsumed || isPairTestedWrong || diarySceneOpen;
 
           return (
             <button
@@ -214,7 +218,7 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
               className={`act-deduction-cloud act-deduction-cloud--${node.kind} act3-deduction-cloud ${
                 isComprehended || isConsumed || isPairTestedWrong ? 'act-deduction-cloud--dimmed' : ''
               } ${isSelected ? 'act-deduction-cloud--selected' : ''} ${
-                isConclusion ? 'act3-deduction-cloud--conclusion' : ''
+                isConclusion ? 'act-deduction-cloud--conclusion' : ''
               }`}
               style={{ left: `${node.x}px`, top: `${node.y}px` }}
               onClick={() => {
@@ -250,89 +254,46 @@ export function ActThreeDeductionBoard({ onComplete }: ActThreeDeductionBoardPro
         )}
       </div>
 
-      {/* Модальное окно выбора нужного разворота дневника Лин Сюаня (1–4) */}
-      {diaryModalOpen && (
-        <div className="act3-diary-picker-scrim" role="dialog" aria-modal="true" aria-label="Выбор разворота дневника Лин Сюаня">
-          <div className="act3-diary-picker">
-            <header className="act3-diary-picker__header">
-              <h3 className="act3-diary-picker__title">Дневник Лин Сюаня · выберите нужный разворот</h3>
-              <button
-                type="button"
-                className="game-system-modal__close"
-                onClick={() => setDiaryModalOpen(false)}
-              >
-                Закрыть
-              </button>
-            </header>
-
-            <div className="act3-diary-picker__tabs" role="tablist" aria-label="Развороты дневника">
-              {ACT_THREE_DIARY_SPREAD_CHOICES.map((spread, idx) => (
-                <button
-                  key={spread.index}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === diarySpreadIdx}
-                  className={`act3-diary-picker__tab ${
-                    idx === diarySpreadIdx ? 'act3-diary-picker__tab--active' : ''
-                  }`}
-                  onClick={() => {
-                    setDiarySpreadIdx(idx);
-                    setDiaryFeedback(null);
-                  }}
-                >
-                  Разворот {spread.index}
-                </button>
-              ))}
-            </div>
-
-            <div className="act3-diary-picker__page">
-              <p className="act3-diary-picker__page-title">{activeDiarySpread.title}</p>
-              <p className="act3-diary-picker__excerpt">{activeDiarySpread.excerpt}</p>
-              <p className="act3-diary-picker__margin">На полях: {activeDiarySpread.marginNote}</p>
-            </div>
-
-            {diaryFeedback && (
-              <p className="act3-diary-picker__feedback" role="alert">
-                {diaryFeedback}
-              </p>
-            )}
-
-            <footer className="act3-diary-picker__footer">
-              <button
-                type="button"
-                className="act-diary-nav-btn"
-                disabled={diarySpreadIdx === 0}
-                onClick={() => {
-                  setDiarySpreadIdx((prev) => Math.max(0, prev - 1));
-                  setDiaryFeedback(null);
-                }}
-              >
-                ← Назад
-              </button>
-
-              <button
-                type="button"
-                className="act-diary-nav-btn act-diary-nav-btn--finish"
-                onClick={handleSelectDiarySpread}
-              >
-                Выбрать разворот
-              </button>
-
-              <button
-                type="button"
-                className="act-diary-nav-btn"
-                disabled={diarySpreadIdx === ACT_THREE_DIARY_SPREAD_CHOICES.length - 1}
-                onClick={() => {
-                  setDiarySpreadIdx((prev) =>
-                    Math.min(ACT_THREE_DIARY_SPREAD_CHOICES.length - 1, prev + 1),
-                  );
-                  setDiaryFeedback(null);
-                }}
-              >
-                Далее →
-              </button>
-            </footer>
+      {/* Отдельная полноэкранная сцена раскрытого PNG-дневника с 4 разворотами и кнопкой выбора */}
+      {diarySceneOpen && (
+        <div
+          className="act3-diary-scene"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Дневник Лин Сюаня — выбор разворота для дедукции"
+        >
+          {/* Фон деревянного стола и раскрытого PNG-дневника */}
+          <div className="act-desk-backdrop act3-diary-scene__backdrop" aria-hidden="true">
+            <img
+              src={getPreloadedAssetUrl(ACT_ONE_DESK_BG)}
+              alt=""
+              className="act-desk-layer act-desk-layer--base"
+              decoding="sync"
+              loading="eager"
+              draggable={false}
+            />
+            <img
+              src={getPreloadedAssetUrl(ACT_ONE_DESK_LAYERS.diaryOpen)}
+              alt=""
+              className="act-desk-layer act-diary-spread-layer"
+              decoding="sync"
+              loading="eager"
+              draggable={false}
+            />
           </div>
+
+          {/* Общая читалка дневника в режиме выбора нужного разворота */}
+          <ActOneDiaryReader
+            mode="select"
+            showFontOnboarding={false}
+            onSelectSpread={handleSelectDiarySpread}
+            onSpreadChange={() => setDiaryFeedback(null)}
+            onClose={() => {
+              setDiaryFeedback(null);
+              setDiarySceneOpen(false);
+            }}
+            selectionFeedback={diaryFeedback}
+          />
         </div>
       )}
     </section>
