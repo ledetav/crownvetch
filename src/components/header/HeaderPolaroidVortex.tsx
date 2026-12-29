@@ -1,156 +1,147 @@
 /**
- * Вихрь парящих полароид-карточек для сборной шапки блога crownvetch.
- * Берёт реальные изображения катсцен, накладывает тяжёлые фильтры размытия, перекраски
- * и кроп-увеличения (чтобы исходные кадры оставались полностью неузнаваемыми) и оборачивает их
- * в белые полароидные рамки. Единый цикл requestAnimationFrame плавно кружит карточки
- * по эллиптической орбите вокруг часов и покачивает их туда-сюда, словно листья на ветру.
+ * Единый Canvas-рендерер вихря изогнутых непересекающихся полароид-карточек для шапки crownvetch.
+ * Объединяет задний (z-index: 8, за спрайтами) и передний (z-index: 16, перед спрайтами) планы
+ * в одной общей физической симуляции расталкивания, благодаря чему ни одна карточка
+ * не накладывается на другую. Каждая карточка предзапекается один раз и рисуется с живым
+ * искривлением фотобумаги без тяжёлых CSS blur-фильтров и 3D DOM-слоёв.
  */
-import { useEffect, useMemo, useRef } from 'react';
-import {
-  HEADER_POLAROID_CARDS,
-  type HeaderPolaroidCardConfig,
-  type HeaderPolaroidLayer,
-} from '../../data/headerConfig';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { HEADER_POLAROID_CARDS } from '../../data/headerConfig';
 import { resolveAssetUrl } from '../../utils/assetUrl';
+import {
+  bakePolaroidCardTexture,
+  createPolaroidVortexState,
+  drawCurvedPolaroid,
+  stepPolaroidVortex,
+  type PolaroidRuntimeState,
+} from '../../utils/headerPolaroidPhysics';
 
-/** Свойства слоя вихря полароид-карточек */
-export interface HeaderPolaroidVortexProps {
-  /** План глубины: 'back' (позади спрайтов, поверх часов) или 'front' (передний край вихря) */
-  layer: HeaderPolaroidLayer;
+/** Базовое логическое разрешение холста вихря (16:9) */
+const VORTEX_W = 1280;
+const VORTEX_H = 720;
+
+/** Императивный интерфейс управления вихрем из единого цикла requestAnimationFrame шапки */
+export interface HeaderPolaroidVortexHandle {
+  /** Выполняет шаг физики анти-наложения и перерисовывает оба плана изогнутых полароидов */
+  stepAndRender: (elapsedSec: number, dtSec: number) => void;
 }
 
 /**
- * Вычисляет и применяет CSS-трансформацию орбиты и «лиственного» покачивания к DOM-узлу карточки.
- * @param node DOM-элемент полароид-карточки.
- * @param card Конфигурация орбиты и колебаний карточки.
- * @param elapsedSec Прошедшее время в секундах.
+ * Рендерит парные Canvas-слои (задний и передний) кружащихся изогнутых полароид-карточек.
+ * Оба слоя разделяют единый солвер столкновений и управляются внешним кадровым циклом.
  */
-function applyPolaroidMotion(
-  node: HTMLDivElement,
-  card: HeaderPolaroidCardConfig,
-  elapsedSec: number,
-) {
-  const startAngleRad = (card.startAngleDeg * Math.PI) / 180;
-  const orbitAngle = startAngleRad + elapsedSec * card.orbitSpeedRadPerSec;
+export const HeaderPolaroidVortex = forwardRef<HeaderPolaroidVortexHandle>(
+  function HeaderPolaroidVortex(_props, ref) {
+    const backCanvasRef = useRef<HTMLCanvasElement | null>(null);
+    const frontCanvasRef = useRef<HTMLCanvasElement | null>(null);
+    const statesRef = useRef<PolaroidRuntimeState[] | null>(null);
+    const texturesRef = useRef<Array<HTMLCanvasElement | null>>([]);
+    const dprRef = useRef<number>(1);
 
-  // Мягкое «дыхание» радиуса орбиты создаёт живое покачивание к центру и от центра вихря
-  const radialWave =
-    Math.sin((elapsedSec * Math.PI * 2) / card.radialWavePeriodSec + card.phaseRad) *
-    card.radialWaveAmp;
-  const rx = card.orbitRx + radialWave;
-  const ry = card.orbitRy + radialWave * 0.62;
-
-  const x = Math.cos(orbitAngle) * rx;
-  const y = Math.sin(orbitAngle) * ry;
-
-  // Покачивание листа туда-сюда по плоскому углу и по 3D-осям (эффект парящей фотокарточки)
-  const leafWave = Math.sin((elapsedSec * Math.PI * 2) / card.swayPeriodSec + card.phaseRad);
-  const crossWave = Math.cos(
-    (elapsedSec * Math.PI * 2) / (card.swayPeriodSec * 1.28) + card.phaseRad * 1.4,
-  );
-  const rotateZ = card.baseRotateDeg + leafWave * card.swayAmpDeg;
-  const rotateX = crossWave * card.tilt3dAmpDeg;
-  const rotateY = leafWave * (card.tilt3dAmpDeg * 0.85);
-
-  // Лёгкая модуляция масштаба по вертикали орбиты усиливает ощущение глубины воронки
-  const depthScale = 0.92 + ((Math.sin(orbitAngle) + 1) * 0.08);
-
-  // На верхней и средней дугах вихря карточки всегда проходят позади лиц и рук персонажей (z-index: 8),
-  // а карточки слоя 'front' выходят на передний план (z-index: 16) только на нижней внешней дуге у краёв кадра
-  const isForegroundArc = card.layer === 'front' && Math.sin(orbitAngle) > 0.58;
-  node.style.zIndex = isForegroundArc ? '16' : '8';
-
-  node.style.transform = `perspective(980px) translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) rotate(${rotateZ.toFixed(2)}deg) rotateX(${rotateX.toFixed(1)}deg) rotateY(${rotateY.toFixed(1)}deg) scale(${depthScale.toFixed(3)})`;
-}
-
-/**
- * Рендерит слой кружащихся и покачивающихся полароид-карточек с неузнаваемыми кадрами катсцен.
- * @param props План глубины слоя ('back' или 'front').
- * @returns JSX-разметка слоя вихря полароидов.
- */
-export function HeaderPolaroidVortex({ layer }: HeaderPolaroidVortexProps) {
-  const cards = useMemo(
-    () => HEADER_POLAROID_CARDS.filter((card) => card.layer === layer),
-    [layer],
-  );
-  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Выставляем начальные позиции сразу при монтировании, чтобы не было скачка на первом кадре
-    cards.forEach((card, idx) => {
-      const node = cardRefs.current[idx];
-      if (node) {
-        applyPolaroidMotion(node, card, 0);
+    /** Отрисовывает текущие состояния всех карточек на соответствующие планы глубины */
+    const renderCanvases = () => {
+      const states = statesRef.current;
+      const backCanvas = backCanvasRef.current;
+      const frontCanvas = frontCanvasRef.current;
+      if (!states || !backCanvas || !frontCanvas) {
+        return;
       }
-    });
 
-    if (prefersReduced) {
-      return undefined;
-    }
+      const backCtx = backCanvas.getContext('2d');
+      const frontCtx = frontCanvas.getContext('2d');
+      if (!backCtx || !frontCtx) {
+        return;
+      }
 
-    const startTs = performance.now();
-    let rafId = 0;
+      const dpr = dprRef.current;
 
-    const frame = (nowTs: number) => {
-      const elapsedSec = (nowTs - startTs) / 1000;
-      for (let i = 0; i < cards.length; i += 1) {
-        const node = cardRefs.current[i];
-        if (node) {
-          applyPolaroidMotion(node, cards[i], elapsedSec);
+      backCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      backCtx.clearRect(0, 0, VORTEX_W, VORTEX_H);
+
+      frontCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      frontCtx.clearRect(0, 0, VORTEX_W, VORTEX_H);
+
+      for (let i = 0; i < states.length; i += 1) {
+        const tex = texturesRef.current[i];
+        if (!tex) {
+          continue;
         }
+        const st = states[i];
+        const targetCtx = st.card.layer === 'back' ? backCtx : frontCtx;
+        drawCurvedPolaroid(targetCtx, tex, st);
       }
-      rafId = requestAnimationFrame(frame);
     };
 
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
-  }, [cards]);
+    useImperativeHandle(ref, () => ({
+      stepAndRender: (elapsedSec: number, dtSec: number) => {
+        if (!statesRef.current) {
+          return;
+        }
+        stepPolaroidVortex(statesRef.current, elapsedSec, dtSec);
+        renderCanvases();
+      },
+    }));
 
-  return (
-    <div
-      className={`blog-header-vortex blog-header-vortex--${layer}`}
-      aria-hidden="true"
-    >
-      {cards.map((card, idx) => (
-        <div
-          key={card.id}
-          ref={(el) => {
-            cardRefs.current[idx] = el;
-          }}
-          className="blog-header-polaroid"
-          style={{
-            width: `${card.width}px`,
-            height: `${card.height}px`,
-            opacity: card.opacity,
-          }}
-        >
-          {/* Белая полароидная рамка со светонепроницаемым внутренним окном кадра */}
-          <div className="blog-header-polaroid__photo-window">
-            <img
-              src={resolveAssetUrl(card.src)}
-              alt=""
-              className="blog-header-polaroid__image"
-              style={{
-                filter: card.photoFilter,
-                transform: card.photoTransform,
-              }}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-            />
-            {/* Вуаль химической проявки и зернистости полностью скрывает исходный сюжет */}
-            <div
-              className="blog-header-polaroid__veil"
-              style={{ background: card.tintCss }}
-            />
-          </div>
-          <div className="blog-header-polaroid__chin" />
-        </div>
-      ))}
-    </div>
-  );
-}
+    useEffect(() => {
+      // Ограничиваем DPR значением 1.5 для идеальной чёткости полароидов при минимальной нагрузке GPU
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dprRef.current = dpr;
+
+      for (const canvas of [backCanvasRef.current, frontCanvasRef.current]) {
+        if (canvas) {
+          canvas.width = Math.round(VORTEX_W * dpr);
+          canvas.height = Math.round(VORTEX_H * dpr);
+        }
+      }
+
+      // Инициализируем непересекающиеся стартовые позиции и базовые бумажные текстуры сразу без задержки
+      statesRef.current = createPolaroidVortexState(HEADER_POLAROID_CARDS);
+      texturesRef.current = HEADER_POLAROID_CARDS.map((card, idx) =>
+        bakePolaroidCardTexture(card, null, idx),
+      );
+      renderCanvases();
+
+      // Асинхронно загружаем 9 ультралёгких WebP-миниатюр (~6 КБ суммарно) и перепекаем текстуры карточек
+      let cancelled = false;
+      const uniqueSrcs = Array.from(new Set(HEADER_POLAROID_CARDS.map((c) => c.src)));
+      const loadedImages = new Map<string, HTMLImageElement>();
+
+      uniqueSrcs.forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+          if (cancelled) {
+            return;
+          }
+          loadedImages.set(src, img);
+          HEADER_POLAROID_CARDS.forEach((card, idx) => {
+            if (card.src === src) {
+              texturesRef.current[idx] = bakePolaroidCardTexture(card, img, idx);
+            }
+          });
+          renderCanvases();
+        };
+        img.src = resolveAssetUrl(src);
+      });
+
+      return () => {
+        cancelled = true;
+      };
+    }, []);
+
+    return (
+      <>
+        <canvas
+          ref={backCanvasRef}
+          className="blog-header-vortex-canvas blog-header-vortex-canvas--back"
+          aria-hidden="true"
+        />
+        <canvas
+          ref={frontCanvasRef}
+          className="blog-header-vortex-canvas blog-header-vortex-canvas--front"
+          aria-hidden="true"
+        />
+      </>
+    );
+  },
+);

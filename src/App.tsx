@@ -17,6 +17,7 @@ import { BlogPage } from './pages/BlogPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { GamePlaceholderPage } from './pages/GamePlaceholderPage';
 import { HeaderPreviewPage } from './pages/HeaderPreviewPage';
+import { LandingHeaderPage } from './pages/LandingHeaderPage';
 import { TzPage } from './pages/TzPage';
 import { getTzHeroDataset } from './services/projectDataStore';
 
@@ -40,7 +41,8 @@ export function App() {
         <main className="app-content">
           <Routes>
             {/* Корневой адрес открывает минималистичную стартовую заглушку «СКОРО» */}
-            <Route path="/" element={<ComingSoonPage />} />
+            <Route path="/" element={<LandingHeaderPage />} />
+            <Route path="/soon" element={<ComingSoonPage />} />
             <Route path="/tz" element={<TzPage />}>
               <Route index element={<Navigate to="/tz/character" replace />} />
               <Route path="character" element={<CharacterSection heroData={heroData} />} />

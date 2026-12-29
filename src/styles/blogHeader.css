@@ -1,7 +1,7 @@
 /**
- * Стили сборной анимированной шапки блога crownvetch (/header и компонент BlogAnimatedHeader).
- * Описывают 16:9 масштабируемую сцену, вращающийся фон воронки, полупрозрачные глитч-часы,
- * полароид-карточки с белыми краями, 3D-перспективу вихря и 3 процедурно анимируемых спрайта.
+ * Стили оптимизированной сборной анимированной шапки блога crownvetch (/header и BlogAnimatedHeader).
+ * Исключают тяжёлые live CSS-фильтры размытия и drop-shadow: вся атмосфера строится на
+ * предзапечённых зернистых туманах, Canvas-вихре изогнутых полароидов и GPU-композитинге спрайтов.
  */
 
 .blog-header-page {
@@ -25,12 +25,13 @@
   background: #06090c;
 }
 
-/* Пропорциональный 16:9 контейнер шапки без горизонтального переполнения */
+/* Пропорциональный 16:9 контейнер шапки с изоляцией отрисовки для 60 FPS */
 .blog-header-viewport {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  contain: layout style paint;
   background: #06090c;
   user-select: none;
 }
@@ -43,84 +44,32 @@
   transform-origin: top left;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 48%, #1a2833 0%, #0d141b 46%, #06090c 84%, #030507 100%);
+    radial-gradient(circle at 50% 46%, #1a2c38 0%, #0d161e 45%, #06090d 82%, #030507 100%);
 }
 
-/* 1. Закрученная тёмная воронка на заднем плане */
-.blog-header-bg-swirl {
+/* 1. Многослойные зернистые туманы (backdrop, под спрайтами, передний план) */
+.blog-header-mist {
   position: absolute;
-  inset: -18%;
-  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
   pointer-events: none;
 }
 
-.blog-header-bg-swirl__ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+.blog-header-mist--backdrop {
+  z-index: 2;
 }
 
-.blog-header-bg-swirl__ring--outer {
-  width: 1120px;
-  height: 1120px;
-  background: conic-gradient(
-    from 0deg,
-    rgba(59, 199, 214, 0.06) 0deg,
-    rgba(10, 16, 22, 0) 68deg,
-    rgba(232, 190, 103, 0.07) 142deg,
-    rgba(10, 16, 22, 0) 216deg,
-    rgba(116, 94, 152, 0.08) 294deg,
-    rgba(59, 199, 214, 0.06) 360deg
-  );
-  filter: blur(36px);
-  animation: headerSwirlSpin 54s linear infinite;
+.blog-header-mist--under-sprites {
+  z-index: 10;
 }
 
-.blog-header-bg-swirl__ring--inner {
-  width: 720px;
-  height: 720px;
-  background: conic-gradient(
-    from 180deg,
-    rgba(232, 190, 103, 0.08) 0deg,
-    rgba(12, 18, 24, 0) 90deg,
-    rgba(59, 199, 214, 0.09) 210deg,
-    rgba(12, 18, 24, 0) 310deg,
-    rgba(232, 190, 103, 0.08) 360deg
-  );
-  filter: blur(28px);
-  animation: headerSwirlSpinReverse 38s linear infinite;
+.blog-header-mist--foreground {
+  z-index: 18;
 }
 
-.blog-header-bg-swirl__mist {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 46% 36% at 50% 48%, rgba(84, 134, 152, 0.14) 0%, rgba(10, 15, 20, 0) 72%),
-    radial-gradient(ellipse 32% 28% at 24% 46%, rgba(114, 90, 148, 0.12) 0%, rgba(10, 15, 20, 0) 70%),
-    radial-gradient(ellipse 32% 28% at 76% 48%, rgba(232, 190, 103, 0.09) 0%, rgba(10, 15, 20, 0) 70%);
-}
-
-@keyframes headerSwirlSpin {
-  from {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-@keyframes headerSwirlSpinReverse {
-  from {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-  to {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-}
-
-/* 2. Полупрозрачные аналоговые часы в центре за вихрем полароидов */
+/* 2. Полупрозрачные аналоговые часы в центре за вихрем полароидов (без CSS drop-shadow) */
 .blog-header-clock {
   position: absolute;
   left: 50%;
@@ -130,17 +79,13 @@
   z-index: 4;
   transform: translate3d(-50%, -50%, 0);
   pointer-events: none;
-  opacity: 0.72;
-  filter: drop-shadow(0 0 26px rgba(59, 199, 214, 0.14));
+  opacity: 0.74;
+  will-change: transform, opacity;
   transition: opacity 0.12s ease;
 }
 
 .blog-header-clock[data-glitching='true'] {
-  opacity: 0.92;
-  filter:
-    drop-shadow(-3px 0 0 rgba(59, 199, 214, 0.45))
-    drop-shadow(3px 0 0 rgba(232, 190, 103, 0.42))
-    drop-shadow(0 0 30px rgba(59, 199, 214, 0.24));
+  opacity: 0.94;
 }
 
 .blog-header-clock__svg {
@@ -149,63 +94,25 @@
   display: block;
 }
 
-/* 3. Вихрь парящих полароид-карточек (без собственного z-index на обёртке, чтобы карточки свободно огибали персонажей по глубине) */
-.blog-header-vortex {
+/* 3. Двухплановый Canvas-вихрь изогнутых непересекающихся полароид-карточек */
+.blog-header-vortex-canvas {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-}
-
-.blog-header-polaroid {
-  position: absolute;
-  left: 50%;
-  top: 49%;
-  padding: 7px 7px 21px;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(155deg, #f3efe4 0%, #e4dccb 62%, #d4cab6 100%);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  border-radius: 2px;
-  box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.56),
-    0 2px 6px rgba(0, 0, 0, 0.36),
-    inset 0 0 12px rgba(92, 74, 48, 0.14);
-  will-change: transform;
-  backface-visibility: visible;
-}
-
-.blog-header-polaroid__photo-window {
-  position: relative;
-  flex: 1;
   width: 100%;
-  overflow: hidden;
-  background: #0d1216;
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.65);
-}
-
-.blog-header-polaroid__image {
-  position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  object-fit: cover;
+  height: 100%;
   display: block;
   pointer-events: none;
 }
 
-.blog-header-polaroid__veil {
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: hard-light;
-  opacity: 0.85;
-  pointer-events: none;
+.blog-header-vortex-canvas--back {
+  z-index: 8;
 }
 
-.blog-header-polaroid__chin {
-  height: 2px;
+.blog-header-vortex-canvas--front {
+  z-index: 16;
 }
 
-/* 4. Три процедурно анимируемых спрайта персонажей */
+/* 4. Три процедурно анимируемых спрайта персонажей (тень и свет предзапечены на текстуру) */
 .blog-header-rig {
   position: absolute;
   inset: 0;
@@ -216,11 +123,12 @@
 .blog-header-sprite {
   position: absolute;
   will-change: transform;
-  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.62));
 }
 
-.blog-header-sprite__image,
-.blog-header-sprite__placeholder-svg {
+.blog-header-sprite__image {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -228,25 +136,50 @@
   pointer-events: none;
 }
 
-/* Расширенный WebGL / 2D Canvas холст костной анимации с запасом bleed по краям */
-.blog-header-bone-canvas {
+.blog-header-sprite__canvas {
   position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   display: block;
   pointer-events: none;
   opacity: 0;
 }
 
-.blog-header-bone-canvas[data-ready='true'] {
+.blog-header-sprite__canvas--ready {
   opacity: 1;
 }
 
-/* Невидимые элементы ранней предзагрузки PNG-спрайтов */
-.blog-header-preload-img {
+/* Живой мягко пульсирующий ледяной ореол у вытянутой кисти Лин Вэя (сдержанный, без пересвета) */
+.blog-header-sprite__hand-aura {
   position: absolute;
-  width: 0;
-  height: 0;
-  opacity: 0;
+  left: -6%;
+  top: 14%;
+  width: 28%;
+  height: 22%;
+  border-radius: 50%;
   pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at 46% 48%,
+    rgba(182, 238, 255, 0.2) 0%,
+    rgba(116, 208, 240, 0.08) 38%,
+    rgba(80, 178, 218, 0) 70%
+  );
+  animation: headerHandAuraBreath 4.4s ease-in-out infinite;
+}
+
+@keyframes headerHandAuraBreath {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.04);
+  }
 }
 
 /* Точки привязки анимации (отображаются только в режиме настройки showControlPoints) */
@@ -262,30 +195,461 @@
   box-shadow: 0 0 10px rgba(232, 190, 103, 0.8);
 }
 
-/* 5. Кинематографическая виньетка и плёночный шум по краям шапки */
+/* 5. Тактильное аналоговое зерно фотолаборатории (статичный бесшовный тайл) */
+.blog-header-grain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;
+  background-repeat: repeat;
+  background-size: 192px 192px;
+  mix-blend-mode: overlay;
+  opacity: 0.34;
+}
+
+/* 6. Кинематографическая виньетка и деликатные линии киноплёнки */
 .blog-header-vignette {
   position: absolute;
   inset: 0;
   z-index: 20;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 76% 74% at 50% 48%, rgba(6, 9, 12, 0) 50%, rgba(4, 7, 10, 0.64) 88%, rgba(3, 5, 7, 0.9) 100%),
+    radial-gradient(ellipse 76% 74% at 50% 48%, rgba(6, 9, 12, 0) 48%, rgba(4, 7, 10, 0.6) 86%, rgba(3, 5, 7, 0.88) 100%),
     repeating-linear-gradient(
       0deg,
-      rgba(255, 255, 255, 0.014) 0px,
-      rgba(255, 255, 255, 0.014) 1px,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
       transparent 1px,
       transparent 3px
     );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .blog-header-bg-swirl__ring--outer,
-  .blog-header-bg-swirl__ring--inner {
-    animation: none;
-  }
+/* 7. Центральная глитч-кнопка «НАЧАТЬ» в стиле фирменных заголовков ТЗ */
+.blog-header-cta-anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 24;
+  pointer-events: auto;
+}
 
+.blog-header-start-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 46px;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  background: transparent;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.36, 1);
+}
+
+/* Мягкая овальная подложка за текстом с полным затуханием внутри границ (без прямоугольной рамки) */
+.blog-header-start-btn::before {
+  content: '';
+  position: absolute;
+  inset: -42px -84px;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(6, 10, 14, 0.6) 0%,
+    rgba(6, 10, 14, 0.24) 50%,
+    rgba(6, 10, 14, 0) 100%
+  );
+}
+
+.blog-header-start-btn:hover {
+  transform: scale(1.045);
+}
+
+.blog-header-start-btn:active {
+  transform: scale(0.985);
+}
+
+.blog-header-start-btn:focus-visible {
+  outline: 2px solid var(--accent-amber, #e8be67);
+  outline-offset: 6px;
+}
+
+.blog-header-start-btn__ribbon {
+  position: absolute;
+  left: -48px;
+  right: -48px;
+  top: 52%;
+  height: 44px;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.blog-header-start-btn__streak {
+  position: absolute;
+  border-radius: 1px;
+  will-change: transform, opacity;
+}
+
+.blog-header-start-btn__streak--1 {
+  top: 4px;
+  left: 2%;
+  width: 82%;
+  height: 3.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(59, 199, 214, 0.9) 14%,
+    rgba(255, 255, 255, 0.96) 34%,
+    rgba(214, 54, 56, 0.88) 58%,
+    rgba(232, 190, 103, 0.86) 80%,
+    transparent 100%
+  );
+  animation: headerCtaStreakA 2.5s steps(1, end) infinite;
+}
+
+.blog-header-start-btn__streak--2 {
+  top: 21px;
+  left: 8%;
+  width: 88%;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(214, 54, 56, 0.9) 14%,
+    rgba(232, 190, 103, 0.92) 36%,
+    rgba(255, 250, 238, 0.98) 54%,
+    rgba(59, 199, 214, 0.94) 78%,
+    transparent 100%
+  );
+  animation: headerCtaStreakB 1.95s steps(1, end) infinite;
+}
+
+.blog-header-start-btn__streak--3 {
+  bottom: 3px;
+  left: 14%;
+  width: 76%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(59, 199, 214, 0.9) 18%,
+    rgba(255, 255, 255, 0.86) 46%,
+    rgba(232, 190, 103, 0.9) 76%,
+    transparent 100%
+  );
+  animation: headerCtaStreakA 3.1s steps(1, end) infinite reverse;
+}
+
+.blog-header-start-btn__word-wrap {
+  position: relative;
+  z-index: 3;
+  display: inline-block;
+  transform: scale(0.76, 1.44);
+  transform-origin: center center;
+}
+
+.blog-header-start-btn__word,
+.blog-header-start-btn__ghost {
+  display: block;
+  font-family: var(--font-serif-display, 'Playfair Display', Georgia, serif);
+  font-weight: 900;
+  font-size: 74px;
+  line-height: 0.92;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.blog-header-start-btn__word {
+  position: relative;
+  z-index: 3;
+  color: var(--text-primary, #eae2d0);
+  text-shadow:
+    0 2px 18px rgba(4, 7, 11, 0.92),
+    0 0 3px rgba(4, 7, 11, 0.95);
+  transition: color 0.16s ease;
+}
+
+.blog-header-start-btn:hover .blog-header-start-btn__word {
+  color: #f8f2e4;
+}
+
+.blog-header-start-btn__ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.blog-header-start-btn__ghost--cyan {
+  z-index: 2;
+  color: rgba(59, 199, 214, 0.85);
+  animation: headerCtaGhostCyan 2.8s steps(1, end) infinite;
+}
+
+.blog-header-start-btn__ghost--red {
+  z-index: 2;
+  color: rgba(214, 54, 56, 0.82);
+  animation: headerCtaGhostRed 2.8s steps(1, end) infinite;
+}
+
+.blog-header-start-btn:hover .blog-header-start-btn__ghost--cyan {
+  opacity: 0.88;
+  transform: translate3d(-4px, -1px, 0);
+}
+
+.blog-header-start-btn:hover .blog-header-start-btn__ghost--red {
+  opacity: 0.84;
+  transform: translate3d(4px, 1px, 0);
+}
+
+@keyframes headerCtaStreakA {
+  0%,
+  66%,
+  100% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0) scaleX(0.92);
+  }
+  70% {
+    opacity: 0.98;
+    transform: translate3d(-12px, 0, 0) scaleX(1.06);
+  }
+  82% {
+    opacity: 0.86;
+    transform: translate3d(9px, 0, 0) scaleX(0.98);
+  }
+}
+
+@keyframes headerCtaStreakB {
+  0%,
+  60%,
+  100% {
+    opacity: 0.34;
+    transform: translate3d(0, 0, 0) scaleX(0.9);
+  }
+  65% {
+    opacity: 0.96;
+    transform: translate3d(13px, 0, 0) scaleX(1.08);
+  }
+  78% {
+    opacity: 0.84;
+    transform: translate3d(-9px, 0, 0) scaleX(0.95);
+  }
+}
+
+@keyframes headerCtaGhostCyan {
+  0%,
+  72%,
+  100% {
+    opacity: 0.24;
+    transform: translate3d(-2px, 0, 0);
+  }
+  75% {
+    opacity: 0.82;
+    transform: translate3d(-6px, -1px, 0);
+  }
+  79% {
+    opacity: 0.56;
+    transform: translate3d(3px, 1px, 0);
+  }
+  84% {
+    opacity: 0.28;
+    transform: translate3d(-2px, 0, 0);
+  }
+}
+
+@keyframes headerCtaGhostRed {
+  0%,
+  72%,
+  100% {
+    opacity: 0.2;
+    transform: translate3d(2px, 0, 0);
+  }
+  75% {
+    opacity: 0.78;
+    transform: translate3d(6px, 1px, 0);
+  }
+  79% {
+    opacity: 0.52;
+    transform: translate3d(-3px, -1px, 0);
+  }
+  84% {
+    opacity: 0.24;
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   Стартовая входная страница (/) — оверлей с песочными часами и звук шапки
+   ========================================================================== */
+
+.landing-header-page {
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-header-stage {
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.48s ease;
+}
+
+.landing-header-stage--visible {
+  opacity: 1;
+}
+
+.landing-gate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+.landing-gate-overlay--interactive {
+  cursor: pointer;
+}
+
+.landing-gate-overlay--fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.landing-gate-center {
+  gap: 28px;
+}
+
+.landing-gate-progress {
+  width: min(320px, 72vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.landing-gate-progress__track {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  background: rgba(234, 226, 208, 0.14);
+}
+
+.landing-gate-progress__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b88635 0%, #e8be67 60%, #f5dda4 100%);
+  box-shadow: 0 0 12px rgba(232, 190, 103, 0.45);
+  transition: width 0.14s linear;
+}
+
+.landing-gate-progress__percent {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: #eae2d0;
+}
+
+.landing-gate-prompt {
+  margin: 0;
+  padding: 0 16px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.45vw, 15px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #eae2d0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
+  animation: landingPromptBreath 2.6s ease-in-out infinite;
+}
+
+@keyframes landingPromptBreath {
+  0%,
+  100% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.landing-audio-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgba(234, 226, 208, 0.28);
+  border-radius: 0;
+  background: rgba(7, 13, 17, 0.74);
+  color: #eae2d0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.landing-audio-toggle:hover {
+  border-color: rgba(232, 190, 103, 0.78);
+  background: rgba(11, 21, 27, 0.9);
+  color: #f7f0e0;
+}
+
+.landing-audio-toggle:focus-visible {
+  outline: 2px solid #e8be67;
+  outline-offset: 2px;
+}
+
+.landing-audio-toggle__icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .landing-audio-toggle {
+    top: 8px;
+    right: 8px;
+    padding: 5px 9px;
+    min-height: 32px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .blog-header-clock {
     transition: none;
   }
+
+  .blog-header-sprite__hand-aura {
+    animation: none;
+    opacity: 0.82;
+  }
+
+  .blog-header-start-btn__streak,
+  .blog-header-start-btn__ghost,
+  .landing-gate-prompt {
+    animation: none;
+    opacity: 1;
+  }
+
+  .landing-header-stage,
+  .landing-gate-overlay,
+  .landing-gate-progress__fill {
+    transition: none;
+  }
 }
+

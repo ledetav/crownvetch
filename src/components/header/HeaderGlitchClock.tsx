@@ -1,13 +1,20 @@
 /**
- * Полупрозрачные аналоговые часы в глубине вихря сборной шапки блога.
- * Идут в реальном времени по циферблату с римскими цифрами и периодически
- * срываются в глитч: резко перематываются назад, прыгают обратно на случайный угол
- * или «заикаются» с хроматическим RGB-расслоением стрелок и кратковременным VHS-сдвигом.
+ * Полупрозрачные аналоговые часы в глубине вихря сборной шапки блога crownvetch.
+ * Идут по циферблату с римскими цифрами и периодически срываются в глитч:
+ * резко перематываются назад, прыгают обратно на случайный угол или «заикаются»
+ * с хроматическим RGB-расслоением стрелок. Оптимизированы: без тяжёлых CSS drop-shadow
+ * и управляются из единого цикла requestAnimationFrame шапки.
  */
-import { useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
 /** Тип текущего состояния временной механики часов */
 type ClockGlitchMode = 'tick' | 'rewind' | 'jump-back' | 'stutter';
+
+/** Императивный интерфейс обновления часов из единого цикла requestAnimationFrame */
+export interface HeaderGlitchClockHandle {
+  /** Выполняет шаг временной механики часов и обновляет углы стрелок */
+  step: (dtSec: number) => void;
+}
 
 /** Римские цифры циферблата по часовой стрелке от XII */
 const ROMAN_HOURS = [
@@ -56,28 +63,29 @@ const ROMAN_POSITIONS = ROMAN_HOURS.map((numeral, idx) => {
 /**
  * Рендерит центральные полупрозрачные аналоговые часы с процедурной глитч-перемоткой
  * и периодическими скачками стрелок назад.
- * @returns JSX-разметка фонового слоя аналоговых часов.
  */
-export function HeaderGlitchClock() {
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const hourHandRef = useRef<SVGGElement | null>(null);
-  const minuteHandRef = useRef<SVGGElement | null>(null);
-  const secondHandRef = useRef<SVGGElement | null>(null);
-  const ghostCyanRef = useRef<SVGGElement | null>(null);
-  const ghostAmberRef = useRef<SVGGElement | null>(null);
-  const spiralRef = useRef<SVGGElement | null>(null);
+export const HeaderGlitchClock = forwardRef<HeaderGlitchClockHandle>(
+  function HeaderGlitchClock(_props, ref) {
+    const wrapperRef = useRef<HTMLDivElement | null>(null);
+    const hourHandRef = useRef<SVGGElement | null>(null);
+    const minuteHandRef = useRef<SVGGElement | null>(null);
+    const secondHandRef = useRef<SVGGElement | null>(null);
+    const ghostCyanRef = useRef<SVGGElement | null>(null);
+    const ghostAmberRef = useRef<SVGGElement | null>(null);
+    const spiralRef = useRef<SVGGElement | null>(null);
 
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Внутреннее состояние часов храним в одном ref без лишних ререндеров React
+    const stateRef = useRef({
+      virtualSeconds: 0,
+      mode: 'tick' as ClockGlitchMode,
+      modeRemainingSec: 3.2,
+      rewindVelocity: -165,
+      stutterTimer: 0,
+      spiralAngle: 0,
+      wasGlitching: false,
+    });
 
-    // Стартуем с атмосферного положения стрелок около 11:45 / 12:15 (как на скетче шапки)
-    const now = new Date();
-    let virtualSeconds =
-      now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
-
-    /** Применяет вычисленные углы стрелок напрямую к SVG-узлам без лишних ререндеров React */
+    /** Применяет вычисленные углы стрелок напрямую к SVG-узлам */
     const applyHandTransforms = (
       secTotal: number,
       glitchStrength: number,
@@ -101,260 +109,250 @@ export function HeaderGlitchClock() {
         spiralRef.current.setAttribute('transform', `rotate(${spiralDeg.toFixed(2)} 300 300)`);
       }
 
-      // При глитче включаем призрачные RGB-стрелки с отставанием по углу и микро-сдвиг циферблата
+      // При глитче включаем призрачные RGB-стрелки с отставанием по углу (без тяжёлых CSS filter)
       if (ghostCyanRef.current && ghostAmberRef.current) {
         if (glitchStrength > 0.02) {
-          ghostCyanRef.current.style.opacity = String((0.68 * glitchStrength).toFixed(2));
-          ghostAmberRef.current.style.opacity = String((0.62 * glitchStrength).toFixed(2));
+          ghostCyanRef.current.style.opacity = String((0.72 * glitchStrength).toFixed(2));
+          ghostAmberRef.current.style.opacity = String((0.66 * glitchStrength).toFixed(2));
           ghostCyanRef.current.setAttribute(
             'transform',
-            `translate(${(-4 * glitchStrength).toFixed(1)} 0) rotate(${(minDeg + 14 * glitchStrength).toFixed(2)} 300 300)`,
+            `translate(${(-5 * glitchStrength).toFixed(1)} 0) rotate(${(minDeg + 15 * glitchStrength).toFixed(2)} 300 300)`,
           );
           ghostAmberRef.current.setAttribute(
             'transform',
-            `translate(${(4 * glitchStrength).toFixed(1)} 0) rotate(${(minDeg - 11 * glitchStrength).toFixed(2)} 300 300)`,
+            `translate(${(5 * glitchStrength).toFixed(1)} 0) rotate(${(minDeg - 12 * glitchStrength).toFixed(2)} 300 300)`,
           );
-        } else {
+        } else if (stateRef.current.wasGlitching) {
           ghostCyanRef.current.style.opacity = '0';
           ghostAmberRef.current.style.opacity = '0';
         }
       }
 
       if (wrapperRef.current) {
-        if (glitchStrength > 0.05) {
+        const isGlitching = glitchStrength > 0.05;
+        if (isGlitching) {
           const jitterX = ((Math.random() - 0.5) * 8 * glitchStrength).toFixed(1);
           const jitterY = ((Math.random() - 0.5) * 4 * glitchStrength).toFixed(1);
           wrapperRef.current.style.transform = `translate3d(calc(-50% + ${jitterX}px), calc(-50% + ${jitterY}px), 0)`;
-          wrapperRef.current.dataset.glitching = 'true';
-        } else {
+          if (!stateRef.current.wasGlitching) {
+            wrapperRef.current.dataset.glitching = 'true';
+          }
+        } else if (stateRef.current.wasGlitching) {
           wrapperRef.current.style.transform = 'translate3d(-50%, -50%, 0)';
           wrapperRef.current.dataset.glitching = 'false';
         }
+        stateRef.current.wasGlitching = isGlitching;
       }
     };
 
-    applyHandTransforms(virtualSeconds, 0, 0);
+    // Инициализируем положение стрелок сразу при монтировании
+    useEffect(() => {
+      const now = new Date();
+      stateRef.current.virtualSeconds =
+        now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+      applyHandTransforms(stateRef.current.virtualSeconds, 0, 0);
+    }, []);
 
-    if (prefersReduced) {
-      return undefined;
-    }
+    useImperativeHandle(ref, () => ({
+      step: (dtSec: number) => {
+        const st = stateRef.current;
+        const dt = Math.min(0.08, dtSec);
+        st.modeRemainingSec -= dt;
 
-    let mode: ClockGlitchMode = 'tick';
-    let modeRemainingSec = 3.2;
-    let rewindVelocity = -165;
-    let stutterTimer = 0;
-    let spiralAngle = 0;
-    let lastTs = performance.now();
-    let rafId = 0;
+        let glitchStrength = 0;
 
-    const tick = (nowTs: number) => {
-      const dt = Math.min(0.08, (nowTs - lastTs) / 1000);
-      lastTs = nowTs;
-      modeRemainingSec -= dt;
-
-      let glitchStrength = 0;
-
-      if (mode === 'tick') {
-        // Обычный ход времени (слегка ускоренный для визуальной живости шапки)
-        virtualSeconds += dt * 4.5;
-        spiralAngle += dt * 6;
-      } else if (mode === 'rewind') {
-        // Резкая перемотка назад по временной шкале
-        virtualSeconds += dt * rewindVelocity;
-        spiralAngle -= dt * 78;
-        glitchStrength = 0.88;
-      } else if (mode === 'jump-back') {
-        // Краткое зависание после мгновенного скачка назад
-        spiralAngle -= dt * 24;
-        glitchStrength = Math.max(0.25, modeRemainingSec * 2.1);
-      } else if (mode === 'stutter') {
-        // Дёрганое проскальзывание шестерёнки туда-сюда
-        stutterTimer += dt;
-        if (stutterTimer > 0.075) {
-          stutterTimer = 0;
-          virtualSeconds += Math.random() < 0.62 ? -24 - Math.random() * 48 : 18 + Math.random() * 26;
-        }
-        spiralAngle += dt * (Math.random() < 0.5 ? -40 : 32);
-        glitchStrength = 0.72;
-      }
-
-      if (modeRemainingSec <= 0) {
-        if (mode === 'tick') {
-          const roll = Math.random();
-          if (roll < 0.42) {
-            // Серия быстрой обратной перемотки
-            mode = 'rewind';
-            modeRemainingSec = 0.55 + Math.random() * 0.65;
-            rewindVelocity = -(180 + Math.random() * 240);
-          } else if (roll < 0.76) {
-            // Резкий прыжок стрелок назад на 35–120 секунд/минут по циферблату
-            mode = 'jump-back';
-            virtualSeconds -= 180 + Math.random() * 460;
-            modeRemainingSec = 0.28 + Math.random() * 0.24;
-          } else {
-            // Глитч-заикание механизма
-            mode = 'stutter';
-            stutterTimer = 0;
-            modeRemainingSec = 0.45 + Math.random() * 0.35;
+        if (st.mode === 'tick') {
+          st.virtualSeconds += dt * 4.5;
+          st.spiralAngle += dt * 6;
+        } else if (st.mode === 'rewind') {
+          st.virtualSeconds += dt * st.rewindVelocity;
+          st.spiralAngle -= dt * 78;
+          glitchStrength = 0.88;
+        } else if (st.mode === 'jump-back') {
+          st.spiralAngle -= dt * 24;
+          glitchStrength = Math.max(0.25, st.modeRemainingSec * 2.1);
+        } else if (st.mode === 'stutter') {
+          st.stutterTimer += dt;
+          if (st.stutterTimer > 0.075) {
+            st.stutterTimer = 0;
+            st.virtualSeconds +=
+              Math.random() < 0.62 ? -24 - Math.random() * 48 : 18 + Math.random() * 26;
           }
-        } else {
-          mode = 'tick';
-          modeRemainingSec = 2.6 + Math.random() * 3.2;
+          st.spiralAngle += dt * (Math.random() < 0.5 ? -40 : 32);
+          glitchStrength = 0.72;
         }
-      }
 
-      applyHandTransforms(virtualSeconds, glitchStrength, spiralAngle);
-      rafId = requestAnimationFrame(tick);
-    };
+        if (st.modeRemainingSec <= 0) {
+          if (st.mode === 'tick') {
+            const roll = Math.random();
+            if (roll < 0.42) {
+              st.mode = 'rewind';
+              st.modeRemainingSec = 0.55 + Math.random() * 0.65;
+              st.rewindVelocity = -(180 + Math.random() * 240);
+            } else if (roll < 0.76) {
+              st.mode = 'jump-back';
+              st.virtualSeconds -= 180 + Math.random() * 460;
+              st.modeRemainingSec = 0.28 + Math.random() * 0.24;
+            } else {
+              st.mode = 'stutter';
+              st.stutterTimer = 0;
+              st.modeRemainingSec = 0.45 + Math.random() * 0.35;
+            }
+          } else {
+            st.mode = 'tick';
+            st.modeRemainingSec = 2.6 + Math.random() * 3.2;
+          }
+        }
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
+        applyHandTransforms(st.virtualSeconds, glitchStrength, st.spiralAngle);
+      },
+    }));
 
-  return (
-    <div
-      ref={wrapperRef}
-      className="blog-header-clock"
-      data-glitching="false"
-      aria-hidden="true"
-    >
-      <svg
-        className="blog-header-clock__svg"
-        viewBox="0 0 600 600"
-        xmlns="http://www.w3.org/2000/svg"
+    return (
+      <div
+        ref={wrapperRef}
+        className="blog-header-clock"
+        data-glitching="false"
+        aria-hidden="true"
       >
-        <defs>
-          <radialGradient id="header-clock-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#9cc3d0" stopOpacity="0.16" />
-            <stop offset="56%" stopColor="#3c5a69" stopOpacity="0.08" />
-            <stop offset="86%" stopColor="#121c24" stopOpacity="0.02" />
-            <stop offset="100%" stopColor="#070a0d" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="header-clock-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#d7c59d" stopOpacity="0.56" />
-            <stop offset="50%" stopColor="#8bb7c6" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#e8be67" stopOpacity="0.52" />
-          </linearGradient>
-        </defs>
+        <svg
+          className="blog-header-clock__svg"
+          viewBox="0 0 600 600"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <radialGradient id="header-clock-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#a6dcf0" stopOpacity="0.22" />
+              <stop offset="48%" stopColor="#46768c" stopOpacity="0.11" />
+              <stop offset="82%" stopColor="#14222c" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="#070a0d" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="header-clock-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#d7c59d" stopOpacity="0.56" />
+              <stop offset="50%" stopColor="#8bb7c6" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#e8be67" stopOpacity="0.52" />
+            </linearGradient>
+          </defs>
 
-        {/* Мягкое туманное свечение позади циферблата */}
-        <circle cx="300" cy="300" r="286" fill="url(#header-clock-glow)" />
+          {/* Мягкое туманное свечение позади циферблата (без CSS drop-shadow) */}
+          <circle cx="300" cy="300" r="292" fill="url(#header-clock-glow)" />
 
-        {/* Концентрические кольца старинного механизма */}
-        <circle
-          cx="300"
-          cy="300"
-          r="248"
-          fill="none"
-          stroke="url(#header-clock-rim)"
-          strokeWidth="2.2"
-          strokeDasharray="18 6 4 6"
-          opacity="0.72"
-        />
-        <circle cx="300" cy="300" r="234" fill="none" stroke="#c8d6dc" strokeOpacity="0.28" strokeWidth="1.4" />
-        <circle cx="300" cy="300" r="146" fill="none" stroke="#d9c69e" strokeOpacity="0.24" strokeWidth="1.2" />
-        <circle
-          cx="300"
-          cy="300"
-          r="102"
-          fill="none"
-          stroke="#7eb4c4"
-          strokeOpacity="0.2"
-          strokeWidth="1"
-          strokeDasharray="6 6"
-        />
-
-        {/* Медленно вращающаяся внутренняя спираль времени (по мотивам скетча шапки) */}
-        <g ref={spiralRef} opacity="0.26">
-          <path
-            d="M300 300 m0 -20 a20 20 0 1 1 -18 28 a42 42 0 1 1 56 16 a74 74 0 1 1 -94 -40 a112 112 0 1 1 142 62"
+          {/* Концентрические кольца старинного механизма */}
+          <circle
+            cx="300"
+            cy="300"
+            r="248"
             fill="none"
-            stroke="#c7d8df"
-            strokeWidth="1.8"
-            strokeLinecap="round"
+            stroke="url(#header-clock-rim)"
+            strokeWidth="2.2"
+            strokeDasharray="18 6 4 6"
+            opacity="0.72"
           />
-        </g>
+          <circle cx="300" cy="300" r="234" fill="none" stroke="#c8d6dc" strokeOpacity="0.28" strokeWidth="1.4" />
+          <circle cx="300" cy="300" r="146" fill="none" stroke="#d9c69e" strokeOpacity="0.24" strokeWidth="1.2" />
+          <circle
+            cx="300"
+            cy="300"
+            r="102"
+            fill="none"
+            stroke="#7eb4c4"
+            strokeOpacity="0.2"
+            strokeWidth="1"
+            strokeDasharray="6 6"
+          />
 
-        {/* 60 минутных и 12 часовых рисок */}
-        <g>
-          {MINUTE_TICKS.map((tick) => (
-            <line
-              key={tick.idx}
-              x1={tick.x1}
-              y1={tick.y1}
-              x2={tick.x2}
-              y2={tick.y2}
-              stroke={tick.isHour ? '#e8be67' : '#a9bec8'}
-              strokeOpacity={tick.isHour ? 0.62 : 0.28}
-              strokeWidth={tick.isHour ? 2.4 : 1.1}
+          {/* Медленно вращающаяся внутренняя спираль времени */}
+          <g ref={spiralRef} opacity="0.26">
+            <path
+              d="M300 300 m0 -20 a20 20 0 1 1 -18 28 a42 42 0 1 1 56 16 a74 74 0 1 1 -94 -40 a112 112 0 1 1 142 62"
+              fill="none"
+              stroke="#c7d8df"
+              strokeWidth="1.8"
               strokeLinecap="round"
             />
-          ))}
-        </g>
+          </g>
 
-        {/* Римские цифры циферблата */}
-        <g className="blog-header-clock__numerals">
-          {ROMAN_POSITIONS.map((item) => (
-            <text
-              key={item.numeral}
-              x={item.x}
-              y={item.y}
-              textAnchor="middle"
-              dominantBaseline="central"
-              transform={`rotate(${item.rotateDeg} ${item.x} ${item.y})`}
-              fill="#e4dac4"
-              fillOpacity="0.62"
-              fontFamily="'Cormorant Garamond', Georgia, serif"
-              fontSize="26"
-              fontWeight="700"
-              letterSpacing="1.5"
-            >
-              {item.numeral}
-            </text>
-          ))}
-        </g>
+          {/* 60 минутных и 12 часовых рисок */}
+          <g>
+            {MINUTE_TICKS.map((tick) => (
+              <line
+                key={tick.idx}
+                x1={tick.x1}
+                y1={tick.y1}
+                x2={tick.x2}
+                y2={tick.y2}
+                stroke={tick.isHour ? '#e8be67' : '#a9bec8'}
+                strokeOpacity={tick.isHour ? 0.62 : 0.28}
+                strokeWidth={tick.isHour ? 2.4 : 1.1}
+                strokeLinecap="round"
+              />
+            ))}
+          </g>
 
-        {/* Призрачные RGB-стрелки для хроматического расслоения во время глитча и перемотки */}
-        <g ref={ghostCyanRef} style={{ opacity: 0 }}>
-          <path d="M300 320 L295 144 L300 112 L305 144 Z" fill="#3bc7d6" />
-        </g>
-        <g ref={ghostAmberRef} style={{ opacity: 0 }}>
-          <path d="M300 320 L295 144 L300 112 L305 144 Z" fill="#e8be67" />
-        </g>
+          {/* Римские цифры циферблата */}
+          <g className="blog-header-clock__numerals">
+            {ROMAN_POSITIONS.map((item) => (
+              <text
+                key={item.numeral}
+                x={item.x}
+                y={item.y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                transform={`rotate(${item.rotateDeg} ${item.x} ${item.y})`}
+                fill="#e4dac4"
+                fillOpacity="0.62"
+                fontFamily="'Cormorant Garamond', Georgia, serif"
+                fontSize="26"
+                fontWeight="700"
+                letterSpacing="1.5"
+              >
+                {item.numeral}
+              </text>
+            ))}
+          </g>
 
-        {/* Часовая фигурная стрелка */}
-        <g ref={hourHandRef}>
-          <path
-            d="M300 326 L293 292 L296 196 L300 170 L304 196 L307 292 Z"
-            fill="#d9c69e"
-            fillOpacity="0.82"
-            stroke="#0e1419"
-            strokeWidth="1.2"
-          />
-          <circle cx="300" cy="212" r="5" fill="none" stroke="#e8be67" strokeWidth="1.5" opacity="0.8" />
-        </g>
+          {/* Призрачные RGB-стрелки для хроматического расслоения во время глитча и перемотки */}
+          <g ref={ghostCyanRef} style={{ opacity: 0 }}>
+            <path d="M300 320 L295 144 L300 112 L305 144 Z" fill="#3bc7d6" />
+          </g>
+          <g ref={ghostAmberRef} style={{ opacity: 0 }}>
+            <path d="M300 320 L295 144 L300 112 L305 144 Z" fill="#e8be67" />
+          </g>
 
-        {/* Минутная копьёвидная стрелка */}
-        <g ref={minuteHandRef}>
-          <path
-            d="M300 332 L295 292 L297.5 138 L300 104 L302.5 138 L305 292 Z"
-            fill="#eef2f4"
-            fillOpacity="0.88"
-            stroke="#0e1419"
-            strokeWidth="1.1"
-          />
-        </g>
+          {/* Часовая фигурная стрелка */}
+          <g ref={hourHandRef}>
+            <path
+              d="M300 326 L293 292 L296 196 L300 170 L304 196 L307 292 Z"
+              fill="#d9c69e"
+              fillOpacity="0.82"
+              stroke="#0e1419"
+              strokeWidth="1.2"
+            />
+            <circle cx="300" cy="212" r="5" fill="none" stroke="#e8be67" strokeWidth="1.5" opacity="0.8" />
+          </g>
 
-        {/* Тонкая секундная стрелка с янтарным акцентом */}
-        <g ref={secondHandRef}>
-          <line x1="300" y1="348" x2="300" y2="96" stroke="#e8be67" strokeOpacity="0.78" strokeWidth="1.6" />
-          <circle cx="300" cy="348" r="4" fill="#e8be67" fillOpacity="0.78" />
-        </g>
+          {/* Минутная копьёвидная стрелка */}
+          <g ref={minuteHandRef}>
+            <path
+              d="M300 332 L295 292 L297.5 138 L300 104 L302.5 138 L305 292 Z"
+              fill="#eef2f4"
+              fillOpacity="0.88"
+              stroke="#0e1419"
+              strokeWidth="1.1"
+            />
+          </g>
 
-        {/* Центральная ось часового механизма */}
-        <circle cx="300" cy="300" r="10" fill="#131b21" stroke="#e8be67" strokeWidth="2.4" />
-        <circle cx="300" cy="300" r="3.5" fill="#f3ebd9" />
-      </svg>
-    </div>
-  );
-}
+          {/* Тонкая секундная стрелка с янтарным акцентом */}
+          <g ref={secondHandRef}>
+            <line x1="300" y1="348" x2="300" y2="96" stroke="#e8be67" strokeOpacity="0.78" strokeWidth="1.6" />
+            <circle cx="300" cy="348" r="4" fill="#e8be67" fillOpacity="0.78" />
+          </g>
+
+          {/* Центральная ось часового механизма */}
+          <circle cx="300" cy="300" r="10" fill="#131b21" stroke="#e8be67" strokeWidth="2.4" />
+          <circle cx="300" cy="300" r="3.5" fill="#f3ebd9" />
+        </svg>
+      </div>
+    );
+  },
+);
