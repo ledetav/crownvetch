@@ -164,7 +164,25 @@ export type ActThreeStepId =
   | 's4-04b'
   // Сцена 5.1 — Подготовка прибора, переход к верстаку
   | 's5-1-01'
+  | 's5-1-01b'
+  | 's5-1-01c'
+  | 's5-1-01d'
+  | 's5-1-01e'
+  | 's5-1-01f'
+  | 's5-1-01g'
+  | 's5-1-01h'
   | 's5-1-02'
+  | 's5-1-02b'
+  | 's5-1-02c'
+  | 's5-1-02d'
+  | 's5-1-02e'
+  | 's5-1-02f'
+  | 's5-1-02g'
+  | 's5-1-02h'
+  | 's5-1-02i'
+  | 's5-1-02j'
+  | 's5-1-02k'
+  | 's5-1-02l'
   | 's5-1-action'
   // Сцена 5.2 — Захламлённый верстак, телесные детали, тишина внизу
   | 's5-2-01'
@@ -1815,15 +1833,102 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     id: 's5-1-01',
     sceneLabel: 'Сцена 5.1',
     mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    text: 'Стоило ножкам стула тихо скрипнуть под Лин Вэем, как в ателье вновь повисла сосредоточенная, звенящая тишина. Лу Гуан всмотрелся вновь в дагеротип, — светлые уши его чуть дрогнули, а глаза, казалось, на мгновение вспыхнули синим еще ярче.',
+    nextStepId: 's5-1-01b',
+  },
+  's5-1-01b': {
+    id: 's5-1-01b',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Первый узел стал чётче. Латунный прибор у окна.',
+    nextStepId: 's5-1-01c',
+  },
+  's5-1-01c': {
+    id: 's5-1-01c',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', true),
+      linWei('neutral', 'обычный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Если по дневнику сегодня ночь наблюдений, значит, прибор нужно подготовить и настроить точно так, как это сделал бы сам хозяин. Не тронешь его — собьёшь ход событий. Чэн Сяоши, подходи к столу.',
+    nextStepId: 's5-1-01d',
+  },
+  's5-1-01d': {
+    id: 's5-1-01d',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'attic-closed',
-    watch: watch1859('18:25', '11:20'),
-    sprites: [
-      luGuang('neutral', 'обычный', 'left', false),
-      linXuan('недовольный', 'right', true),
-    ],
+    watch: watch1859('18:10', '11:35'),
+    sprites: [linXuan('displeased', 'right', true)],
+    text: 'Чэн Сяоши в чужом теле зябко передёрнул плечами, с откровенным ужасом уставившись на громоздкое латунное чудовище у окна да на густо исписанные столбцами цифр листы, расползшиеся по краю верстака.',
+    nextStepId: 's5-1-01e',
+  },
+  's5-1-01e': {
+    id: 's5-1-01e',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [linXuan('displeased', 'right', true)],
     speaker: 'Чэн Сяоши',
-    text: '— Бр-р, дубак-то какой под этой крышей! Лу Гуан говорит подготовить прибор к ночным наблюдениям, чтобы не поломать прошлое — да я в этих телескопах и формулах вообще ничего не смыслю! Обычный фотик я ещё настрою, а тут шкалы какие-то, градусы…',
+    text: 'Чего?! Настроить вот это?',
+    nextStepId: 's5-1-01f',
+  },
+  's5-1-01f': {
+    id: 's5-1-01f',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [linXuan('displeased', 'right', true)],
+    text: 'В голосе его, звеневшем прямо в висках Лин Вэя, прорвалось самое живое, неподдельное возмущение.',
+    nextStepId: 's5-1-01g',
+  },
+  's5-1-01g': {
+    id: 's5-1-01g',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [linXuan('displeased', 'right', true)],
+    speaker: 'Чэн Сяоши',
+    text: 'Лу Гуан, ты издеваешься?! Тут дубак такой, что у меня хвост сейчас отвалится, а вокруг сплошные синусы, углы да какие-то ручки с шестерёнками!',
+    nextStepId: 's5-1-01h',
+  },
+  's5-1-01h': {
+    id: 's5-1-01h',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [linXuan('displeased', 'right', true)],
+    speaker: 'Чэн Сяоши',
+    text: 'Я, знаешь ли, с обычным фотоаппаратом на “ты”, а не с этой.. космической мясорубкой! Мне от одних этих таблиц уже дурно! Даже не вчитываясь!',
     nextStepId: 's5-1-02',
   },
   's5-1-02': {
@@ -1832,13 +1937,163 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '2026',
     backdrop: 'studio-morning',
-    watch: watch1859('18:25', '11:20'),
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Лу Гуан даже бровью не повёл на эту тираду, лишь чуть заметно прищурился, вглядываясь в остаточную рябь перед глазами.',
+    nextStepId: 's5-1-02b',
+  },
+  's5-1-02b': {
+    id: 's5-1-02b',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Я бы продиктовал сам, но.. несколько ограничен в зрении. Общий силуэт я вижу, а вот мелких делений и нужных деталей в записях не различаю.',
+    nextStepId: 's5-1-02c',
+  },
+  's5-1-02c': {
+    id: 's5-1-02c',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Белый кот перевёл спокойный, выжидающий взгляд на студента, сидевшего по ту сторону прилавка с раскрытой тетрадью под лапами.',
+    nextStepId: 's5-1-02d',
+  },
+  's5-1-02d': {
+    id: 's5-1-02d',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Астрономия, кажется, ваша часть? Судя по тому, как вы понимающе глядите на записи',
+    nextStepId: 's5-1-02e',
+  },
+  's5-1-02e': {
+    id: 's5-1-02e',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Лин Вэй моргнул, на миг замерев, — а затем впервые с того самого хлопка ощутил под ногами твёрдую, знакомую почву. Никакой мистики, никаких скачков во времени. Просто старая добрая оптика. То, с чем он управлялся куда лучше, чем с чужими голосами в собственной голове. Которые еще и возникли не от учебы и не по своей воле заселились.',
+    nextStepId: 's5-1-02f',
+  },
+  's5-1-02f': {
+    id: 's5-1-02f',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Кот пробежал глазами по убористым столбцам поправок на раскрытых страницах и коротко, деловито кивнул.',
+    nextStepId: 's5-1-02g',
+  },
+  's5-1-02g': {
+    id: 's5-1-02g',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
     sprites: [
       luGuang('neutral', 'обычный', 'left', false),
       linWei('thoughtful', 'задумчивый', 'right', true),
     ],
     speaker: 'Лин Вэй',
-    text: '— Спокойно, я переведу формулы из дневника в простые шаги. Лу Гуан всё равно сквозь остаточный шум мелких делений не различает. Подойди поближе к верстаку, мне нужно видеть, с чем мы имеем дело.',
+    text: 'Ладно.. С формулами я разберусь.',
+    nextStepId: 's5-1-02h',
+  },
+  's5-1-02h': {
+    id: 's5-1-02h',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linWei('neutral', 'обычный', 'right', true),
+    ],
+    text: 'Он чуть наклонил голову, обращаясь уже напрямую в сторону того самого недовольного сопения за гранью собственных век.',
+    nextStepId: 's5-1-02i',
+  },
+  's5-1-02i': {
+    id: 's5-1-02i',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-morning',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [
+      luGuang('neutral', 'обычный', 'left', false),
+      linWei('neutral', 'обычный', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Не паникуй раньше времени. Тебе не придётся ничего считать в уме. Я сам проверю все таблицы по дневнику и переведу их в нормальные, человеческие шаги. Что крутить, куда сдвинуть. Справишься?',
+    nextStepId: 's5-1-02j',
+  },
+  's5-1-02j': {
+    id: 's5-1-02j',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [linXuan('thoughtful', 'right', true)],
+    text: 'На том конце канала послышался сдержанный, чуть облегчённый выдох. Чэн Сяоши потёр озябшие ладони друг о друга, искоса поглядывая на хитросплетение латунных винтов и заваленный бумагами край стола.',
+    nextStepId: 's5-1-02k',
+  },
+  's5-1-02k': {
+    id: 's5-1-02k',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:10', '11:35'),
+    sprites: [linXuan('inspired', 'right', true)],
+    speaker: 'Чэн Сяоши',
+    text: 'О, вот это по нашему! Если без высшей математики, то ладно, ещё поживём. Говори, с чего начинать, профессор!',
+    nextStepId: 's5-1-02l',
+  },
+  's5-1-02l': {
+    id: 's5-1-02l',
+    sceneLabel: 'Сцена 5.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-closed',
+    watch: watch1859('18:25', '11:20'),
+    sprites: [linXuan('inspired', 'right', false)],
+    speaker: 'Лин Вэй',
+    text: 'Сначала подойди поближе к верстаку и как следует его рассмотри, — отозвался Лин Вэй, поудобнее перехватывая края пожелтевших страниц. — Понять бы толком, что там вообще лежит и в каком состоянии сам прибор, прежде чем что-то крутить.',
     nextStepId: 's5-1-action',
   },
   's5-1-action': {
