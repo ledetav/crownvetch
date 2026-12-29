@@ -1,6 +1,6 @@
 """
 Скрипт автоматического визуального аудита UI для проекта crownvetch.
-Проверяет рендер ключевых маршрутов (/, /tz/character, /tz/owner, /tz/blog/overview, /tz/blog/readiness, /tz/blog/interface, /tz/blog/acts и /game)
+Проверяет рендер ключевых маршрутов (/, /header, /tz/character, /tz/owner, /tz/blog/overview, /tz/blog/readiness, /tz/blog/interface, /tz/blog/acts и /game)
 на десктопе (1440x900) и мобильном экране (390x844), отслеживает горизонтальный скролл,
 ошибки консоли и сохраняет PNG-скриншоты вместе с отчётами ci-summary.md и ui-report.json.
 """
@@ -16,6 +16,7 @@ OUTPUT_DIR = Path(os.environ.get("AUDIT_OUTPUT_DIR", "ci-artifacts"))
 
 ROUTES = [
     {"name": "home", "path": "/"},
+    {"name": "header", "path": "/header"},
     {"name": "tz", "path": "/tz/character"},
     {"name": "owner", "path": "/tz/owner"},
     {"name": "blog", "path": "/tz/blog/overview"},
@@ -66,6 +67,13 @@ def run_audit() -> int:
                     target_url = f"{BASE_URL}{route['path']}"
                     response = page.goto(target_url, wait_until="networkidle")
                     status = response.status if response else 0
+
+                    # Для маршрута анимированной шапки дожидаемся инициализации обоих костных Canvas-ригов
+                    if route["path"] == "/header":
+                        page.wait_for_function(
+                            "document.querySelectorAll('canvas[data-ready=\"true\"]').length >= 2",
+                            timeout=15000,
+                        )
 
                     # Проверяем отсутствие горизонтального переполнения экрана
                     has_horizontal_overflow = page.evaluate(
