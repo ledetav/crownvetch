@@ -16,6 +16,7 @@ import {
 import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import {
   ACT_THREE_ATTIC_BG,
+  ACT_THREE_STUDIO_EVENING_BG,
   ACT_THREE_WORKBENCH_CLEAN_BG,
   ACT_THREE_WORKBENCH_CLUTTERED_BG,
   type ActThreeBackdropKind,
@@ -414,7 +415,21 @@ export function ActThreeBackdrop({ kind, holdReadProgress = 0 }: ActThreeBackdro
     case 'studio-morning':
       return <ActTwoPhotoStudioBackdrop lighting="morning" />;
     case 'studio-evening':
-      return <ActTwoPhotoStudioBackdrop lighting="evening" />;
+      return (
+        <div
+          className="act-stage-backdrop"
+          aria-label="Ночное фотоателье «Время» с тёплым светом лампы над стойкой"
+        >
+          <img
+            src={getPreloadedAssetUrl(ACT_THREE_STUDIO_EVENING_BG)}
+            alt="Ночное фотоателье «Время»"
+            className="game-backdrop-image"
+            decoding="sync"
+            loading="eager"
+            draggable={false}
+          />
+        </div>
+      );
     case 'cutscene-6':
       return <CutsceneSixCameraPov />;
     case 'diary-hold':

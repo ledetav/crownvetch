@@ -26,6 +26,9 @@ export const ACT_THREE_WORKBENCH_CLEAN_BG = '/assets/aistudio/act3-workbench-cle
 /** Готовый 16:9 фон заваленного бумагами и дневником верстака (вид сверху, 1859 год) */
 export const ACT_THREE_WORKBENCH_CLUTTERED_BG = '/assets/aistudio/act3-workbench-cluttered.jpg';
 
+/** Готовый 16:9 фон вечернего/ночного фотоателье «Время» (2026 год) */
+export const ACT_THREE_STUDIO_EVENING_BG = '/assets/aistudio/act3-studio-evening.jpg';
+
 /** Тип фоновой декорации для каждого шага Акта III */
 export type ActThreeBackdropKind =
   | 'studio-morning'
