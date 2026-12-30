@@ -8,133 +8,14 @@
  * - #4А / #4Б (Сцены 6 и 8.1): QTE-перехват (таймер 3.5 сек, частое нажатие E / клик);
  * - #5А (Сцена 10): «Чернильная черта» — проведение зажатым курсором/пальцем поперёк мокрой строки.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { DiaryInkblotGraphic } from './DiaryInkblotGraphic';
 
-// Интерактивы #3А (нониус), #3Б (коробочка линз) и #3В (прижимной винт) вынесены в отдельные модули
+// Интерактивы #3А (нониус), #3Б (коробочка линз), #3В (винт) и #4А/#4Б (QTE-медальон) вынесены в отдельные модули
 export { ActThreeVernierMinigame } from './ActThreeVernierDial';
 export { ActThreePrismPuzzleMinigame } from './ActThreePrismBox';
 export { ActThreeScrewMinigame } from './ActThreeScrewDial';
-
-// ============================================================================
-// ИНТЕРАКТИВЫ #4А / #4Б — QTE-перехват (окуляр в Сцене 6 и кассета в Сцене 8.1)
-// ============================================================================
-
-/** Свойства универсального QTE-перехвата с таймером и быстрым нажатием E / клик */
-export interface ActThreeQteOverlayProps {
-  /** Заголовок действия («Поймать окуляр!» или «Перехватить кассету!») */
-  label: string;
-  /** Длительность таймера QTE в миллисекундах (по умолчанию 3600 мс) */
-  durationMs?: number;
-  /** Сколько быстрых нажатий нужно для перехвата (по умолчанию 7) */
-  targetPresses?: number;
-  /** Колбэк завершения QTE с флагом успеха (true = поймал, false = упустил) */
-  onResolve: (caught: boolean) => void;
-}
-
-/**
- * Рендерит полосу таймера QTE и кнопку быстрого нажатия E / клик.
- * @param props Заголовок, таймер, порог нажатий и колбэк исхода.
- * @returns JSX-разметка QTE-интерактива #4А или #4Б.
- */
-export function ActThreeQteOverlay({
-  label,
-  durationMs = 3600,
-  targetPresses = 7,
-  onResolve,
-}: ActThreeQteOverlayProps) {
-  const [presses, setPresses] = useState(0);
-  const [timeRatio, setTimeRatio] = useState(1);
-  const resolvedRef = useRef(false);
-  const onResolveRef = useRef(onResolve);
-
-  useEffect(() => {
-    onResolveRef.current = onResolve;
-  }, [onResolve]);
-
-  const registerPress = useCallback(() => {
-    if (resolvedRef.current) {
-      return;
-    }
-    setPresses((prev) => {
-      const next = prev + 1;
-      if (next >= targetPresses && !resolvedRef.current) {
-        resolvedRef.current = true;
-        window.setTimeout(() => onResolveRef.current(true), 140);
-      }
-      return next;
-    });
-  }, [targetPresses]);
-
-  // Отсчёт таймера QTE
-  useEffect(() => {
-    const start = performance.now();
-    let rafId = 0;
-
-    const tick = (now: number) => {
-      if (resolvedRef.current) {
-        return;
-      }
-      const remaining = Math.max(0, 1 - (now - start) / durationMs);
-      setTimeRatio(remaining);
-      if (remaining <= 0) {
-        resolvedRef.current = true;
-        onResolveRef.current(false);
-        return;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [durationMs]);
-
-  // Быстрое нажатие клавиши KeyE или Space
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.repeat ||
-        (event.code !== 'KeyE' && event.code !== 'Space') ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey
-      ) {
-        return;
-      }
-      event.preventDefault();
-      registerPress();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [registerPress]);
-
-  const chargePercent = Math.min(100, Math.round((presses / targetPresses) * 100));
-
-  return (
-    <section className="act3-qte" role="alertdialog" aria-label={label}>
-      <div className="act3-qte__timer-track" aria-hidden="true">
-        <div className="act3-qte__timer-fill" style={{ transform: `scaleX(${timeRatio})` }} />
-      </div>
-
-      <button type="button" className="act3-qte__btn" onClick={registerPress}>
-        <span className="game-hold-btn__key" aria-hidden="true">
-          E
-        </span>
-        <span className="act3-qte__copy">
-          <span className="act3-qte__label">{label}</span>
-          <span className="act3-qte__hint">Нажимайте быстро E или кликайте · {chargePercent}%</span>
-        </span>
-      </button>
-
-      <div className="act3-qte__charge-track" aria-hidden="true">
-        <div
-          className="act3-qte__charge-fill"
-          style={{ width: `${chargePercent}%` }}
-        />
-      </div>
-    </section>
-  );
-}
+export { ActThreeQteOverlay } from './ActThreeQteGauge';
 
 // ============================================================================
 // ИНТЕРАКТИВ #5А — «Чернильная черта» (Сцена 10)
