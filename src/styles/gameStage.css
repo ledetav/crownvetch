@@ -1258,8 +1258,9 @@
   background: rgba(6, 10, 12, 0.72);
 }
 
-/* Для круглого латунного нониуса убираем затемнение, чтобы прибор лежал прямо на освещённом верстаке */
-.game-layer--modal:has(.act3-vernier-stage) {
+/* Для круглого латунного нониуса и деревянной коробочки линз убираем затемнение, чтобы приборы лежали прямо на освещённом верстаке */
+.game-layer--modal:has(.act3-vernier-stage),
+.game-layer--modal:has(.act3-prism-stage) {
   background: transparent;
 }
 
@@ -3890,7 +3891,88 @@
   font-weight: 600;
 }
 
-/* Интерактив #3Б: пятнашки 3×3 «Оптический уловитель» */
+/* Интерактив #3Б: деревянно-латунная коробочка с 8 стеклянными линзами прямо на верстаке */
+.act3-prism-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.act3-prism-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -53%);
+  width: 520px;
+  height: 520px;
+  z-index: 4;
+}
+
+.act3-prism-canvas {
+  width: 520px;
+  height: 520px;
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.act3-prism-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 20px;
+  background: linear-gradient(180deg, rgba(24, 17, 12, 0.92) 0%, rgba(14, 10, 7, 0.94) 100%);
+  border: 1px solid rgba(198, 158, 92, 0.48);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 224, 162, 0.16);
+  color: #f0e2c2;
+}
+
+.act3-prism-controls__status {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  color: #e4cfa8;
+  white-space: nowrap;
+}
+
+.act3-prism-btn {
+  padding: 5px 13px;
+  background: rgba(198, 158, 92, 0.14);
+  border: 1px solid rgba(198, 158, 92, 0.46);
+  color: #f2dbb0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.act3-prism-btn:hover:not(:disabled) {
+  background: rgba(198, 158, 92, 0.28);
+  border-color: rgba(236, 198, 124, 0.8);
+}
+
+.act3-prism-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.act3-prism-btn--hint {
+  border-color: rgba(132, 228, 212, 0.62);
+  color: #9be8d8;
+}
+
+/* Интерактив #3Б (legacy): пятнашки 3×3 «Оптический уловитель» */
 .act3-prism {
   width: 520px;
 }
