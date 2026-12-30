@@ -466,8 +466,23 @@ export type ActThreeStepId =
   | 's9-39'
   // Сцена 10 — Интерактив #5А «Чернильная черта» и прощальная приписка
   | 's10-01'
+  | 's10-03'
+  | 's10-04'
+  | 's10-05'
+  | 's10-06'
+  | 's10-07'
+  | 's10-08'
+  | 's10-09'
+  | 's10-10'
+  | 's10-11'
   | 's10-smudge'
   | 's10-02'
+  | 's10-12'
+  | 's10-13'
+  | 's10-14'
+  | 's10-15'
+  | 's10-16'
+  | 's10-17'
   // Сцена 11 — Текстовый блок: уборка чертежей и закладка тайника под 3-й половицей
   | 's11-text'
   | 's11-text-2'
@@ -5547,13 +5562,123 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-spilled',
-    watch: watch1859('00:45', '05:00', '1859.11.25'),
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('upset', 'center', true)],
+    text: 'Выдохнул Чэн Сяоши медленно, выгоняя из груди остатки обжигающей, слепой дрожи, и неторопливо вернулся к залитому верстаку. Бережно, точно хрупкую стеклянную пластинку, положил он скомканный по краям бланк на сухой угол стола — подальше от блестящей в свете лампы чёрной лужи.',
+    nextStepId: 's10-03',
+  },
+  's10-03': {
+    id: 's10-03',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('upset', 'center', true)],
+    text: 'В самом центре столешницы, под тусклым янтарным кругом света, всё ещё лежала раскрытая тетрадь. Сырые чернила уже успели обглодать край страницы, но сквозь тёмную, глянцевую плёнку всё равно проглядывала та самая торопливая, полная мальчишеского восторга строка. Сейчас она казалась насмешкой.',
+    nextStepId: 's10-04',
+  },
+  's10-04': {
+    id: 's10-04',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('upset', 'center', true)],
+    text: 'Смотрел на неё Чэн Сяоши — и на языке будто оседала горькая, железистая оскомина. Ещё полчаса назад казалось, что в этих нескольких словах уместилась вся жизнь. Теперь они выглядели до нелепости пустыми и чужими.',
+    nextStepId: 's10-05',
+  },
+  's10-05': {
+    id: 's10-05',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
     sprites: [
       luGuang('thoughtful', 'задумчивый', 'left', false),
-      linXuan('расстроенный', 'right', true),
+      linWei('thoughtful', 'задумчивый', 'right', true),
     ],
+    text: 'Лин Вэй опустил взгляд на пожелтевшую страницу под собственными пальцами, вглядываясь в широкую буро-чёрную кляксу уже совсем иными глазами. С пониманием.',
+    nextStepId: 's10-06',
+  },
+  's10-06': {
+    id: 's10-06',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Я раньше думал, он просто случайно опрокинул чернильницу и бросил всё сгоряча..',
+    nextStepId: 's10-07',
+  },
+  's10-07': {
+    id: 's10-07',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Коснулся кот кончиком когтя застывшего полтора века назад развода.',
+    nextStepId: 's10-08',
+  },
+  's10-08': {
+    id: 's10-08',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [
+      luGuang('thoughtful', 'задумчивый', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Нет. Пятно не промакивали.. По сырой строке намеренно провели лапой.',
+    nextStepId: 's10-09',
+  },
+  's10-09': {
+    id: 's10-09',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('upset', 'center', true)],
+    text: 'Услышав это, Чэн Сяоши лишь коротко, горько кивнул пустому полумраку. Понял он это чувство без единого лишнего слова. Слишком уж хотелось самому смахнуть прочь эту ослеплённую, не вовремя вспыхнувшую радость.',
+    nextStepId: 's10-10',
+  },
+  's10-10': {
+    id: 's10-10',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('upset', 'center', true)],
+    text: 'Опустил он ладонь к самому краю мокрой строчки.',
+    nextStepId: 's10-11',
+  },
+  's10-11': {
+    id: 's10-11',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('upset', 'center', true)],
     speaker: 'Чэн Сяоши',
-    text: 'Успокоив дыхание, Сяоши возвращается к залитому чернилами верстаку. Пора закрыть последний узел этой ночи — перечеркнуть недописанную строчку.',
+    text: 'Что ж.. так даже честнее будет.',
     nextStepId: 's10-smudge',
   },
   's10-smudge': {
@@ -5562,7 +5687,7 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-spilled',
-    watch: watch1859('00:45', '05:00', '1859.11.25'),
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
     sprites: [],
     hideDialogue: true,
     interactive: 'minigame-ink-smudge',
@@ -5574,13 +5699,78 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-smudged',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('upset', 'center', true)],
+    text: 'Пошла лапа поперёк влажной бумаги вязко и нехотя. Холодная чернильная жижа обожгла подушечки пальцев, густо впиталась в шерсть и широкой, бесповоротной полосой накрыла недописанную фразу, разом стирая и восторг, и многомесячное упрямство.',
+    nextStepId: 's10-12',
+  },
+  's10-12': {
+    id: 's10-12',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linWei('thoughtful', 'задумчивый', 'center', true)],
+    speaker: 'Лин Вэй',
+    text: 'Ниже, в самом конце листа, есть приписка.',
+    nextStepId: 's10-13',
+  },
+  's10-13': {
+    id: 's10-13',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linWei('thoughtful', 'задумчивый', 'center', true)],
+    text: 'Он тихо перевёл дыхание и зачитал те самые строчки, с которых когда-то начался его путь к этому фотоателье.',
+    nextStepId: 's10-14',
+  },
+  's10-14': {
+    id: 's10-14',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linWei('thoughtful', 'задумчивый', 'center', true)],
+    speaker: 'Лин Вэй',
+    italic: true,
+    text: '“Это того не стоит.. Чертежи я спрятал..”',
+    nextStepId: 's10-15',
+  },
+  's10-15': {
+    id: 's10-15',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-smudged',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('neutral', 'center', true)],
+    text: 'Выдернул Чэн Сяоши из лужи брошенное перо, стряхнул с металлического кончика лишнюю каплю и склонился над самым низом испачканного разворота.',
+    nextStepId: 's10-16',
+  },
+  's10-16': {
+    id: 's10-16',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-smudged',
+    watch: watch1859('00:25', '05:20', '1859.11.25'),
+    sprites: [linXuan('neutral', 'center', true)],
+    text: 'Пальцы ощутимо подрагивали от пробравшей до самых костей стужи, которая лихорадочно вцепилась в тело с новой силой. Стальное пёрышко царапнуло по сыроватой бумаге неровно, сбивчиво, но с каждой буквой в этом скрипе оставалось всё меньше горечи и всё больше решимости.',
+    nextStepId: 's10-17',
+  },
+  's10-17': {
+    id: 's10-17',
+    sceneLabel: 'Сцена 10',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-smudged',
     watch: watch1859('00:45', '05:00', '1859.11.25'),
-    sprites: [
-      linWei('thoughtful', 'задумчивый', 'left', false),
-      linXuan('обычный', 'right', true),
-    ],
-    speaker: 'Чэн Сяоши',
-    text: 'Жирная бурая полоса закрывает прерванную строчку. Дрожащей от холода и потрясения рукой Сяоши выводит внизу ту самую прощальную приписку из Акта I: «Это того не стоит.. Чертежи я спрятал, чтобы никто не наступил на те же грабли, что и я, проект закрыт навсегда».',
+    sprites: [linXuan('neutral', 'center', true)],
+    text: 'Чэн Сяоши бережно отложил перо на край верстака, когда слова поставили не менее жирную точку, чем клякса, на секунду задержав взгляд на ещё поблёскивающих в свете лампы словах, и наконец выпрямился.',
     nextStepId: 's11-text',
   },
 
