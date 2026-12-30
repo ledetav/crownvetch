@@ -29,7 +29,6 @@ export function ActThreeQteOverlay({
 }) {
   const [hits, setHits] = useState(0);
   const [remainingMs, setRemainingMs] = useState(QTE_DURATION_MS);
-  const [hovered, setHovered] = useState(false);
   const [resolved, setResolved] = useState<boolean | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -37,6 +36,7 @@ export function ActThreeQteOverlay({
   const audioCtxRef = useRef<AudioContext | null>(null);
   const pulseRef = useRef(0);
   const hitsRef = useRef(0);
+  const hoveredRef = useRef(false);
   const resolvedRef = useRef<boolean | null>(null);
   const onResolveRef = useRef(onResolve);
 
@@ -128,7 +128,7 @@ export function ActThreeQteOverlay({
         timeRatio: left / QTE_DURATION_MS,
         hitRatio: hitsRef.current / QTE_REQUIRED_HITS,
         pulse: pulseRef.current,
-        hovered,
+        hovered: hoveredRef.current,
         resolved: resolvedRef.current,
         time: elapsed / 1000,
       });
@@ -138,7 +138,7 @@ export function ActThreeQteOverlay({
 
     rafId = window.requestAnimationFrame(frame);
     return () => window.cancelAnimationFrame(rafId);
-  }, [hovered]);
+  }, []);
 
   return (
     <section className="act3-qte-stage" aria-label={label}>
@@ -151,8 +151,12 @@ export function ActThreeQteOverlay({
           role="button"
           tabIndex={0}
           aria-label={`${label} — нажимайте E или кликайте`}
-          onPointerEnter={() => setHovered(true)}
-          onPointerLeave={() => setHovered(false)}
+          onPointerEnter={() => {
+            hoveredRef.current = true;
+          }}
+          onPointerLeave={() => {
+            hoveredRef.current = false;
+          }}
           onPointerDown={(e) => {
             e.preventDefault();
             triggerHit();
