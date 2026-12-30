@@ -123,24 +123,36 @@ export function WorkbenchInkOverlay({ smudged }: { smudged: boolean }) {
       ctx.fill();
     }
 
-    // 3. Размазанная яростная чернильная черта с потёками поперёк строки (Сцена 10)
+    // 3. Размазанная яростная чернильная черта с потёками поперёк раскрытых страниц (Сцена 10)
     if (smudged) {
-      // Жирный мазок пальцем/пером через левую и правую страницы дневника
-      for (let i = 0; i < 16; i += 1) {
-        const frac = i / 15;
-        const sx = 458 + frac * 260;
-        const sy = 360 - frac * 42 + (rand() - 0.5) * 10;
-        drawOrganicInkBlob(ctx, sx, sy, 24 + rand() * 14, 10 + rand() * 8, -0.18, rand, 0.86);
+      // Широкий мазок лапой вдоль наклона раскрытого дневника (от 430,392 до 805,292)
+      for (let i = 0; i < 24; i += 1) {
+        const frac = i / 23;
+        const sx = 432 + frac * 370;
+        const sy = 392 - frac * 100 + (rand() - 0.5) * 12;
+        drawOrganicInkBlob(ctx, sx, sy, 26 + rand() * 18, 12 + rand() * 9, -0.26, rand, 0.84);
       }
 
-      // Вертикальные акварельные потёки, стекающие вниз от перечёркнутой строки
-      [496, 548, 612, 678].forEach((dripX) => {
-        const startY = 344 + (rand() - 0.5) * 16;
-        const dripLen = 58 + rand() * 68;
+      // Полусухие штрихи-волокна от лапы поперёк бумаги
+      for (let i = 0; i < 18; i += 1) {
+        const offY = (rand() - 0.5) * 32;
+        ctx.beginPath();
+        ctx.moveTo(436 + rand() * 24, 392 + offY);
+        ctx.quadraticCurveTo(620, 342 + offY + (rand() - 0.5) * 14, 795 + rand() * 20, 294 + offY);
+        ctx.strokeStyle = `rgba(24, 14, 10, ${(0.22 + rand() * 0.34).toFixed(2)})`;
+        ctx.lineWidth = 1.5 + rand() * 3.5;
+        ctx.stroke();
+      }
+
+      // Вертикальные акварельные потёки, стекающие вниз от перечёркнутой полосы
+      [486, 548, 618, 684, 742].forEach((dripX) => {
+        const frac = (dripX - 432) / 370;
+        const startY = 392 - frac * 100 + 8;
+        const dripLen = 54 + rand() * 72;
         const grad = ctx.createLinearGradient(dripX, startY, dripX, startY + dripLen);
-        grad.addColorStop(0, 'rgba(22, 14, 11, 0.88)');
-        grad.addColorStop(0.7, 'rgba(46, 30, 20, 0.64)');
-        grad.addColorStop(1, 'rgba(54, 36, 22, 0.16)');
+        grad.addColorStop(0, 'rgba(22, 14, 11, 0.86)');
+        grad.addColorStop(0.68, 'rgba(46, 30, 20, 0.58)');
+        grad.addColorStop(1, 'rgba(54, 36, 22, 0.12)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.moveTo(dripX - 7, startY);

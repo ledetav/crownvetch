@@ -1258,11 +1258,12 @@
   background: rgba(6, 10, 12, 0.72);
 }
 
-/* Для круглого нониуса, коробочки линз, прижимного винта и QTE-медальона убираем затемнение, чтобы приборы лежали прямо на сцене */
+/* Для круглого нониуса, коробочки линз, прижимного винта, QTE-медальона и чернильной черты убираем затемнение */
 .game-layer--modal:has(.act3-vernier-stage),
 .game-layer--modal:has(.act3-prism-stage),
 .game-layer--modal:has(.act3-screw-stage),
-.game-layer--modal:has(.act3-qte-stage) {
+.game-layer--modal:has(.act3-qte-stage),
+.game-layer--modal:has(.act3-ink-stage) {
   background: transparent;
 }
 
@@ -4037,6 +4038,39 @@
   display: block;
   cursor: pointer;
   touch-action: none;
+}
+
+/* Интерактив #5А: прямое размазывание чернил по раскрытому дневнику на верстаке */
+.act3-ink-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.act3-ink-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.act3-ink-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 4;
+}
+
+.act3-ink-canvas--drawing {
+  cursor: grabbing;
 }
 
 /* Интерактив #3Б (legacy): пятнашки 3×3 «Оптический уловитель» */
