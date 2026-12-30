@@ -441,6 +441,7 @@ export function ActThreePage() {
       watchNode={activeWatch ? <GameWatchWidget watch={activeWatch} /> : undefined}
       stageOverlaySlot={stageOverlaySlot}
       preloaderOverlay={!actReady ? <GameActPreloader actId={3} onReady={handleActReady} /> : undefined}
+      hidePauseMenuButton
     />
   );
 }
