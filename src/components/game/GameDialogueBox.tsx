@@ -33,6 +33,8 @@ export interface GameDialogueBoxProps {
   speakerItalic?: boolean;
   /** Выделять ли текст курсивом (используется для мыслей персонажа в режиме visual_novel) */
   italic?: boolean;
+  /** Увеличенный акцентный шрифт для резких окриков и восклицаний */
+  largeText?: boolean;
   /** Основной текст реплики, мыслей или абзаца повествования */
   text: string;
   /** Кнопки выбора игрока (отображаются над диалоговой плашкой) */
@@ -63,6 +65,7 @@ export function GameDialogueBox({
   speaker,
   speakerItalic = false,
   italic = false,
+  largeText = false,
   text,
   choices = [],
   advanceLabel = 'Далее',
@@ -409,7 +412,9 @@ export function GameDialogueBox({
         >
           <div className="game-dialogue-panel__paragraphs">
             {renderStreamedParagraphs(
-              `game-dialogue-panel__text ${italic ? 'game-dialogue-panel__text--italic' : ''}`,
+              `game-dialogue-panel__text ${italic ? 'game-dialogue-panel__text--italic' : ''} ${
+                largeText ? 'game-dialogue-panel__text--shout' : ''
+              }`,
             )}
           </div>
         </div>

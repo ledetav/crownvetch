@@ -80,6 +80,8 @@ export interface GameStageProps {
   speakerItalic?: boolean;
   /** Выделять ли текст курсивом (для мыслей персонажа в визуальной новелле) */
   italic?: boolean;
+  /** Увеличенный шрифт для резких окриков и восклицаний */
+  largeText?: boolean;
   /** Скрывать ли диалоговое окно (например, в момент интерактивного выбора действий поверх сцены) */
   hideDialogue?: boolean;
   /** Сторона экрана для колонки повествования в режиме text_quest ('right' по умолчанию или 'left') */
@@ -128,6 +130,7 @@ export function GameStage({
   speaker,
   speakerItalic = false,
   italic = false,
+  largeText = false,
   hideDialogue = false,
   textSide = 'right',
   text,
@@ -300,6 +303,7 @@ export function GameStage({
                   speaker={speaker}
                   speakerItalic={speakerItalic}
                   italic={italic}
+                  largeText={largeText}
                   text={text}
                   choices={choices}
                   advanceLabel={advanceLabel}
