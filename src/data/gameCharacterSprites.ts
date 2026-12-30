@@ -71,6 +71,10 @@ export function getLuGuangSpriteSrc(moodKey: string): string | undefined {
 export const XIAOSHI_SPRITE_ASSETS = {
   /** Обычный: расслабленная поза, рука в кармане брюк, сине-кремовый бомбер */
   neutral: '/assets/aistudio/image_77a53440.png',
+  /** Заинтересованный: лапа у подбородка, внимательный участливый взгляд */
+  curious: '/assets/aistudio/xiaoshi-curious.png',
+  /** Радостный: широкая улыбка, прищуренные от смеха глаза, виляющий хвост */
+  happy: '/assets/aistudio/xiaoshi-happy.png',
 } as const;
 
 /** Ключ эмоции Чэн Сяоши, для которой уже подключён готовый PNG-спрайт */
