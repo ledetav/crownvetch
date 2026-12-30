@@ -16,6 +16,7 @@ import {
 import { ACT_ONE_DESK_BG, ACT_ONE_DESK_LAYERS } from '../../data/actOneScript';
 import {
   ACT_THREE_ATTIC_BG,
+  ACT_THREE_CUTSCENE_8_BG,
   ACT_THREE_INKWELL_SPILLED_OVERLAY,
   ACT_THREE_STUDIO_EVENING_BG,
   ACT_THREE_WORKBENCH_CLEAN_BG,
@@ -323,55 +324,20 @@ function CutsceneSevenTelegram() {
 }
 
 /**
- * Рендерит Катсцену 8: Лин Сюань у распахнутого окна мансарды перед рассветом —
- * глубокое синее предрассветное небо с бледной полосой на горизонте и тёплый отсвет свечи за спиной.
+ * Рендерит Катсцену 8: Лин Сюань у распахнутого предрассветного окна мансарды (готовая 16:9 иллюстрация).
  * @returns JSX-разметка Катсцены 8.
  */
 function CutsceneEightDawnWindow() {
   return (
     <div className="act-stage-backdrop" aria-label="Катсцена 8: Лин Сюань у распахнутого окна перед рассветом">
-      <svg className="act-stage-backdrop__svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="c8-sky" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0a162b" />
-            <stop offset="58%" stopColor="#1b3557" />
-            <stop offset="86%" stopColor="#4c7498" />
-            <stop offset="100%" stopColor="#b8cde0" />
-          </linearGradient>
-          <radialGradient id="c8-candle-back" cx="12%" cy="74%" r="48%">
-            <stop offset="0%" stopColor="#f5a742" stopOpacity="0.44" />
-            <stop offset="54%" stopColor="#a65f1f" stopOpacity="0.14" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width="1280" height="720" fill="#161210" />
-        {/* Проём распахнутого слухового окна */}
-        <rect x="82" y="42" width="668" height="494" fill="url(#c8-sky)" stroke="#2c2119" strokeWidth="16" />
-        {/* Редкие угасающие звёзды */}
-        <g fill="#eef6ff" opacity="0.72">
-          <circle cx="164" cy="118" r="2" />
-          <circle cx="294" cy="96" r="1.5" />
-          <circle cx="446" cy="134" r="1.8" />
-          <circle cx="612" cy="108" r="1.6" />
-          <circle cx="534" cy="186" r="1.3" />
-        </g>
-        {/* Далёкие силуэты крыш на горизонте */}
-        <path d="M82 472 L182 430 L276 462 L396 414 L514 456 L628 422 L750 472 L750 536 L82 536 Z" fill="#111d2c" />
-        {/* Силуэт Лин Сюаня, опёршегося предплечьями на подоконник */}
-        <g>
-          <ellipse cx="384" cy="306" rx="56" ry="62" fill="#151b24" />
-          <polygon points="342,262 328,214 368,248" fill="#151b24" />
-          <polygon points="424,262 438,214 398,248" fill="#151b24" />
-          <path d="M286 520 C296 402 332 362 384 362 C436 362 472 402 484 520 Z" fill="#181f29" />
-          {/* Холодный рассветный блик на профиле и сложенных лапах */}
-          <path d="M340 282 C348 258 386 248 418 268" fill="none" stroke="#a6cbe6" strokeWidth="3" opacity="0.52" />
-          <rect x="256" y="492" width="268" height="36" rx="16" fill="#1d242e" stroke="#6f93b0" strokeOpacity="0.34" strokeWidth="2" />
-        </g>
-        {/* Подоконник */}
-        <rect x="52" y="528" width="728" height="32" fill="#32241a" stroke="#533d2c" strokeWidth="3" />
-        {/* Тёплый янтарный контровой отсвет догорающей свечи из глубины комнаты */}
-        <rect width="1280" height="720" fill="url(#c8-candle-back)" />
-      </svg>
+      <img
+        src={getPreloadedAssetUrl(ACT_THREE_CUTSCENE_8_BG)}
+        alt="Лин Сюань у распахнутого окна перед рассветом"
+        className="game-backdrop-image"
+        decoding="sync"
+        loading="eager"
+        draggable={false}
+      />
     </div>
   );
 }

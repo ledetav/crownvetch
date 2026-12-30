@@ -21,6 +21,7 @@ import {
 } from './actOneScript';
 import {
   ACT_THREE_ATTIC_BG,
+  ACT_THREE_CUTSCENE_8_BG,
   ACT_THREE_INKWELL_SPILLED_OVERLAY,
   ACT_THREE_STEPS,
   ACT_THREE_STUDIO_EVENING_BG,
@@ -117,6 +118,7 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
       ACT_THREE_ATTIC_BG,
       ACT_THREE_WORKBENCH_CLEAN_BG,
       ACT_THREE_WORKBENCH_CLUTTERED_BG,
+      ACT_THREE_CUTSCENE_8_BG,
     ],
     sprites: collectScriptSpritePaths(ACT_THREE_STEPS),
     items: [ACT_ONE_DESK_LAYERS.diaryOpen, ACT_THREE_INKWELL_SPILLED_OVERLAY],
