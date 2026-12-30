@@ -5,7 +5,7 @@
  * 2) дозагрузки перед следующим актом только тех материалов, которые ещё не находятся в памяти;
  * 3) выгрузки из памяти ассетов, которые больше не используются ни в одном последующем акте.
  */
-import { ACT_FOUR_STEPS } from './actFourScript';
+import { ACT_FOUR_DAGUERREOTYPE_IMG, ACT_FOUR_STEPS } from './actFourScript';
 import {
   ACT_ONE_ATTIC_BG,
   ACT_ONE_ATTIC_LAYERS,
@@ -124,9 +124,9 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
     items: [ACT_ONE_DESK_LAYERS.diaryOpen, ACT_THREE_INKWELL_SPILLED_OVERLAY],
   },
   4: {
-    backgrounds: [ACT_ONE_LIVING_ROOM_BG],
+    backgrounds: [ACT_ONE_LIVING_ROOM_BG, ACT_THREE_STUDIO_EVENING_BG],
     sprites: collectScriptSpritePaths(ACT_FOUR_STEPS),
-    items: [ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight],
+    items: [ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight, ACT_FOUR_DAGUERREOTYPE_IMG],
   },
 };
 

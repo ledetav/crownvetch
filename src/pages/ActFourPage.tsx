@@ -13,7 +13,6 @@ import {
   ActFourOrionidsBackdrop,
   ActFourPostscriptShowcase,
 } from '../components/game/ActFourBackdrops';
-import { ActTwoPhotoStudioBackdrop } from '../components/game/ActTwoPhotoStudioBackdrop';
 import { GameActPreloader } from '../components/game/GameActPreloader';
 import { GameStage } from '../components/game/GameStage';
 import {
@@ -25,6 +24,7 @@ import {
   ACT_ONE_LIVING_ROOM_BG,
   ACT_ONE_LIVING_ROOM_OVERLAYS,
 } from '../data/actOneScript';
+import { ACT_THREE_STUDIO_EVENING_BG } from '../data/actThreeScript';
 import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
 import { loadGameProgress, saveActFourProgress } from '../services/gameProgressStore';
 import { preloadWishesAudio } from '../services/wishesAudioPreloader';
@@ -53,7 +53,6 @@ export function ActFourPage() {
 
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActFourStepId>(initialStepId);
-  const [sandboxOpen, setSandboxOpen] = useState(false);
   const [actionPending, setActionPending] = useState(false);
   const actionTimerRef = useRef<number | null>(null);
 
@@ -180,17 +179,13 @@ export function ActFourPage() {
     }
   }, [currentStep.nextStepId, goToStep]);
 
-  const handleTakeDiaryHome = useCallback(() => {
-    scheduleStepAfterAction('s2-01');
-  }, [scheduleStepAfterAction]);
-
   const handleSaveAndCloseLaptop = useCallback(() => {
     scheduleStepAfterAction('s3-01');
   }, [scheduleStepAfterAction]);
 
-  // Дублируем кнопки действий Сцены 1 и Сцены 2 клавишами KeyE / Space
+  // Дублируем кнопку действия Сцены 2 клавишами KeyE / Space
   useEffect(() => {
-    if (!actReady || actionPending || (stepId !== 's1-action' && stepId !== 's2-action')) {
+    if (!actReady || actionPending || stepId !== 's2-action') {
       return undefined;
     }
 
@@ -206,16 +201,12 @@ export function ActFourPage() {
         return;
       }
       event.preventDefault();
-      if (stepId === 's1-action') {
-        handleTakeDiaryHome();
-      } else {
-        handleSaveAndCloseLaptop();
-      }
+      handleSaveAndCloseLaptop();
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [actReady, actionPending, stepId, handleTakeDiaryHome, handleSaveAndCloseLaptop]);
+  }, [actReady, actionPending, stepId, handleSaveAndCloseLaptop]);
 
   const isLivingRoom = currentStep.backdrop === 'living-room-night';
   const isPostscript = currentStep.backdrop === 'epilogue-postscript';
@@ -226,7 +217,18 @@ export function ActFourPage() {
   const backgroundNode: ReactNode = !actReady || isLivingRoom
     ? undefined
     : currentStep.backdrop === 'studio-night'
-      ? <ActTwoPhotoStudioBackdrop lighting="evening" />
+      ? (
+          <div className="act-stage-backdrop" aria-label="Ночное фотоателье «Время»">
+            <img
+              src={getPreloadedAssetUrl(ACT_THREE_STUDIO_EVENING_BG)}
+              alt="Ночное фотоателье «Время»"
+              className="game-backdrop-image"
+              decoding="sync"
+              loading="eager"
+              draggable={false}
+            />
+          </div>
+        )
       : currentStep.backdrop === 'cutscene-9-orionids'
         ? <ActFourOrionidsBackdrop />
         : (
@@ -250,115 +252,22 @@ export function ActFourPage() {
 
   const sceneActions: GameSceneAction[] = actionPending
     ? []
-    : stepId === 's1-action'
+    : stepId === 's2-action'
       ? [
           {
-            id: 'act4-action-take-diary-home',
-            label: 'Забрать дневник и отправиться домой',
-            x: 50,
-            y: 58,
-            onSelect: handleTakeDiaryHome,
+            id: 'act4-action-close-laptop',
+            label: 'Отложить ноутбук',
+            x: 48,
+            y: 66,
+            onSelect: handleSaveAndCloseLaptop,
           },
         ]
-      : stepId === 's2-action'
-        ? [
-            {
-              id: 'act4-action-close-laptop',
-              label: 'Сохранить и закрыть ноутбук',
-              x: 48,
-              y: 66,
-              onSelect: handleSaveAndCloseLaptop,
-            },
-          ]
-        : [];
+      : [];
 
   // Экран постскриптума (Сцена 4) рендерим на слое stageOverlaySlot поверх тёмного стола
   const stageOverlaySlot: ReactNode = isPostscript ? (
-    <ActFourPostscriptShowcase
-      onOpenWishes={() => navigate('/wishes')}
-      onReplayActOne={() => navigate('/act-1?scene=intro')}
-      onReplayActFour={() => goToStep('s1-01')}
-      onGoHome={() => navigate('/')}
-    />
+    <ActFourPostscriptShowcase onOpenWishes={() => navigate('/wishes')} />
   ) : undefined;
-
-  const sandboxSlot = (
-    <div className="act-sandbox-wrap">
-      <button
-        type="button"
-        className={`act-sandbox-toggle ${sandboxOpen ? 'act-sandbox-toggle--open' : ''}`}
-        aria-expanded={sandboxOpen}
-        onClick={() => setSandboxOpen((prev) => !prev)}
-      >
-        <span>Стенд · Акт IV</span>
-        <span aria-hidden="true">{sandboxOpen ? '−' : '+'}</span>
-      </button>
-
-      {sandboxOpen && (
-        <aside className="act-sandbox-panel" aria-label="Панель проверки прототипа Акта IV">
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Сцены Акта IV</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId.startsWith('s1') ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s1-01')}
-              >
-                Сц. 1 · Ателье
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 's1-action' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s1-action')}
-              >
-                1 · Действие
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId.startsWith('s2') ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s2-01')}
-              >
-                Сц. 2 · Гостиная
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 's2-action' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s2-action')}
-              >
-                2 · Ноутбук
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId.startsWith('s3') ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s3-01')}
-              >
-                Сц. 3 · Ориониды
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 's4-postscript' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s4-postscript')}
-              >
-                Сц. 4 · Постскриптум
-              </button>
-            </div>
-          </div>
-
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Переходы между актами</p>
-            <div className="act-sandbox-row">
-              <button type="button" className="act-sandbox-btn" onClick={() => navigate('/act-3')}>
-                ← Акт III
-              </button>
-              <button type="button" className="act-sandbox-btn" onClick={() => navigate('/act-1')}>
-                ← Акт I
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
-    </div>
-  );
 
   const canAdvance = Boolean(currentStep.nextStepId);
 
@@ -384,9 +293,9 @@ export function ActFourPage() {
       advanceLabel={canAdvance ? 'Далее' : undefined}
       onAdvance={canAdvance ? handleAdvance : undefined}
       logEntries={logEntries}
-      topLeftSlot={sandboxSlot}
       stageOverlaySlot={stageOverlaySlot}
       preloaderOverlay={!actReady ? <GameActPreloader actId={4} onReady={handleActReady} /> : undefined}
+      hidePauseMenuButton
     />
   );
 }

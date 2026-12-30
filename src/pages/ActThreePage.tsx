@@ -32,15 +32,14 @@ import {
 } from '../data/actThreeScript';
 import { getLuGuangSpriteSrc } from '../data/gameCharacterSprites';
 import { loadGameProgress, saveActThreeProgress } from '../services/gameProgressStore';
-import { preloadWishesAudio } from '../services/wishesAudioPreloader';
 import type { GameLogEntry, GameSceneAction } from '../types/game';
 import '../styles/gameStage.css';
 
 /** Пауза после одиночного действия перед переходом к следующему шагу Акта III (мс) */
 const ACT_THREE_ACTION_PAUSE_MS = 500;
 
-/** Длительность финального белого экрана с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» перед переходом к поздравлениям (мс) */
-const ACT_THREE_WHITEOUT_DURATION_MS = 4200;
+/** Длительность финальной белой вспышки в Сцене 12 перед переходом к Акту IV (мс) */
+const ACT_THREE_WHITEOUT_DURATION_MS = 1200;
 
 /**
  * Рендерит интерактивный Акт III на маршруте /act-3.
@@ -189,23 +188,15 @@ export function ActThreePage() {
     [actionPending, goToStep],
   );
 
-  // Заранее прогреваем MP3-тему поздравлений при входе в финальную Сцену 12 Акта III
-  useEffect(() => {
-    if (stepId === 's12-text' || stepId === 's12-final') {
-      void preloadWishesAudio();
-    }
-  }, [stepId]);
-
-  /** Запускает финальный белый экран с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» и переводит игрока к /wishes */
-  const triggerActThreeWhiteoutToWishes = useCallback(() => {
+  /** Запускает финальную белую вспышку возврата в настоящее и переводит игрока в Акт IV (/act-4) */
+  const triggerActThreeWhiteoutToActFour = useCallback(() => {
     if (whiteoutActive) {
       return;
     }
-    void preloadWishesAudio();
     setWhiteoutActive(true);
     whiteoutTimerRef.current = window.setTimeout(() => {
       whiteoutTimerRef.current = null;
-      navigate('/wishes');
+      navigate('/act-4');
     }, ACT_THREE_WHITEOUT_DURATION_MS);
   }, [navigate, whiteoutActive]);
 
@@ -214,13 +205,13 @@ export function ActThreePage() {
   /** Переход к следующему линейному шагу сценария или финальной вспышке на s12-final */
   const handleAdvance = useCallback(() => {
     if (stepId === 's12-final') {
-      triggerActThreeWhiteoutToWishes();
+      triggerActThreeWhiteoutToActFour();
       return;
     }
     if (currentStep.nextStepId) {
       goToStep(currentStep.nextStepId);
     }
-  }, [currentStep.nextStepId, goToStep, stepId, triggerActThreeWhiteoutToWishes]);
+  }, [currentStep.nextStepId, goToStep, stepId, triggerActThreeWhiteoutToActFour]);
 
   const handleCloseEyes = useCallback(() => {
     scheduleStepAfterAction('s2-01');
@@ -353,11 +344,7 @@ export function ActThreePage() {
         />
       )}
 
-      {whiteoutActive && (
-        <div className="act2-whiteout-overlay" role="status" aria-live="polite">
-          <p className="act2-whiteout-overlay__label">Продолжение следует</p>
-        </div>
-      )}
+      {whiteoutActive && <div className="act2-whiteout-overlay" aria-hidden="true" />}
     </>
   );
 
