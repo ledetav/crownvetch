@@ -1273,6 +1273,16 @@
   padding: 20px 24px 0 0;
 }
 
+/* z-index 72: Верхняя левая панель (Лог, Меню, Глазик, Стенд) всегда кликабельна поверх модалок интерактивов и дневника */
+.game-layer--topbar {
+  z-index: 72;
+  pointer-events: none;
+}
+
+.game-layer--topbar .game-top-left-bar {
+  pointer-events: auto;
+}
+
 /* z-index 80: Системные меню (лог, пауза) */
 .game-layer--system {
   z-index: 80;
