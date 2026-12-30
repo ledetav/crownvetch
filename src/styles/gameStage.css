@@ -616,6 +616,16 @@
   opacity: 1;
 }
 
+/* Над процедурным звёздным небом Млечного Пути в Сцене 3 Акта IV завеса становится полупрозрачной */
+.game-stage:has(.act4-milkyway-backdrop) .game-layer--curtain-visible {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(4, 8, 16, 0.56) 0%,
+    rgba(4, 7, 14, 0.34) 72%,
+    rgba(3, 5, 10, 0.6) 100%
+  );
+}
+
 /* z-index 50: Верхняя левая панель (Лог, Меню, Глазик) и слой диалогов/текста */
 .game-layer--dialogue {
   z-index: 50;
