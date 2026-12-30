@@ -1258,6 +1258,11 @@
   background: rgba(6, 10, 12, 0.72);
 }
 
+/* Для круглого латунного нониуса убираем затемнение, чтобы прибор лежал прямо на освещённом верстаке */
+.game-layer--modal:has(.act3-vernier-stage) {
+  background: transparent;
+}
+
 /* z-index 70: Интерфейсная плашка времени (Акт III) в правом верхнем углу */
 .game-layer--watch {
   z-index: 70;
@@ -3771,36 +3776,26 @@
   pointer-events: auto;
 }
 
-/* Мягкая виньетка свечного света по краям верстака */
-.act3-vernier-stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 72% 76% at 54% 48%,
-    rgba(255, 210, 130, 0.04) 0%,
-    rgba(18, 11, 7, 0.3) 68%,
-    rgba(8, 5, 3, 0.62) 100%
-  );
-  pointer-events: none;
-}
-
-/* Состаренная рукописная памятка из дневника Вязеля на левом краю верстака */
+/* Состаренная записка с целевыми цифрами на правом краю верстака */
 .act3-vernier-memo {
   position: absolute;
-  left: 44px;
-  top: 172px;
-  width: 274px;
-  padding: 18px 20px 18px 22px;
-  transform: rotate(-2.4deg);
+  right: 54px;
+  top: 214px;
+  width: 164px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: rotate(2.4deg);
   background:
-    radial-gradient(circle at 18% 22%, rgba(255, 248, 224, 0.45), transparent 55%),
+    radial-gradient(circle at 20% 22%, rgba(255, 248, 224, 0.45), transparent 55%),
     linear-gradient(155deg, #e5d4b1 0%, #d3bc91 58%, #bfa375 100%);
   color: #24160c;
   border: 1px solid rgba(74, 49, 25, 0.44);
   box-shadow:
-    0 16px 32px rgba(8, 5, 3, 0.62),
-    0 2px 6px rgba(8, 5, 3, 0.45),
+    0 16px 32px rgba(8, 5, 3, 0.56),
+    0 2px 6px rgba(8, 5, 3, 0.42),
     inset 0 0 24px rgba(102, 66, 30, 0.24);
   z-index: 3;
 }
@@ -3815,43 +3810,14 @@
   pointer-events: none;
 }
 
-.act3-vernier-memo__tag {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: #6b4523;
-  border-bottom: 1px solid rgba(78, 49, 24, 0.3);
-  padding-bottom: 6px;
-  margin-bottom: 10px;
-}
-
-.act3-vernier-memo__line {
-  margin: 0 0 6px;
+.act3-vernier-memo__num {
+  position: relative;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.38;
-  font-style: italic;
-  color: #27180c;
-}
-
-.act3-vernier-memo__target {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed rgba(78, 49, 24, 0.36);
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.42;
-  color: #1f1208;
-}
-
-.act3-vernier-memo__target strong {
-  font-style: normal;
+  font-size: 27px;
   font-weight: 700;
-  color: #5b1f14;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #3a190e;
 }
 
 /* Контейнер круглого латунного прибора прямо на деревянном верстаке */
@@ -3859,7 +3825,7 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-44%, -52%);
+  transform: translate(-52%, -52%);
   width: 556px;
   height: 556px;
   z-index: 4;
@@ -3880,79 +3846,32 @@
   cursor: grabbing;
 }
 
-/* Компактная латунно-тёмная табличка показаний трёх колец снизу */
+/* Компактная плашка с подсказкой про вращение снизу */
 .act3-vernier-readout {
   position: absolute;
   left: 50%;
   bottom: 22px;
-  transform: translateX(-44%);
+  transform: translateX(-50%);
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 9px 22px;
-  background: linear-gradient(180deg, rgba(24, 17, 12, 0.94) 0%, rgba(14, 10, 7, 0.96) 100%);
+  justify-content: center;
+  padding: 10px 24px;
+  background: linear-gradient(180deg, rgba(24, 17, 12, 0.92) 0%, rgba(14, 10, 7, 0.94) 100%);
   border: 1px solid rgba(198, 158, 92, 0.48);
   box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.68),
+    0 12px 28px rgba(0, 0, 0, 0.62),
     inset 0 1px 0 rgba(255, 224, 162, 0.16);
   color: #f0e2c2;
 }
 
-.act3-vernier-metric {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 74px;
-  padding: 3px 8px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.act3-vernier-metric--active {
-  border-color: rgba(232, 190, 103, 0.44);
-  background: rgba(232, 190, 103, 0.08);
-}
-
-.act3-vernier-metric__label {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(215, 185, 132, 0.74);
-  margin-bottom: 2px;
-}
-
-.act3-vernier-metric__value {
-  font-family: var(--font-mono);
-  font-size: 17.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  color: #f6e4bc;
-}
-
-.act3-vernier-metric--ok .act3-vernier-metric__value {
-  color: #9be8d8;
-  text-shadow: 0 0 12px rgba(105, 226, 204, 0.42);
-}
-
-.act3-vernier-divider {
-  width: 1px;
-  height: 28px;
-  background: rgba(198, 158, 92, 0.24);
-}
-
 .act3-vernier-readout__status {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 15px;
+  font-size: 16.5px;
   font-style: italic;
-  color: #d8c29a;
-  max-width: 248px;
+  color: #e4cfa8;
   line-height: 1.25;
+  white-space: nowrap;
 }
 
 .act3-vernier-readout__status--ok {

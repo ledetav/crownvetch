@@ -340,24 +340,13 @@ export function ActThreeVernierMinigame({ onComplete }: ActThreeVernierMinigameP
     rotateRingByAngle(targetRing, dir * 0.06);
   };
 
-  const displayDeg = Math.round(deg);
-  const displayMin = Math.round(min) % 60;
-  const refWholeDeg = Math.floor(refMin / 60);
-  const refRemMin = Math.round(refMin % 60) % 60;
-
   return (
     <section className="act3-vernier-stage" aria-label="Калибровка латунного нониуса">
-      {/* Состаренная рукописная памятка из дневника Вязеля на левом краю верстака */}
-      <aside className="act3-vernier-memo">
-        <span className="act3-vernier-memo__tag">Памятка из дневника Вязеля</span>
-        <p className="act3-vernier-memo__line">Склонение: 42° 30&apos;</p>
-        <p className="act3-vernier-memo__line">Рефракция: +2° 15&apos;</p>
-        <div className="act3-vernier-memo__target">
-          Выставить на кольцах:
-          <br />
-          <strong>44°</strong> · <strong>45&apos;</strong> · <strong>+2° 15&apos;</strong>
-          <br />и свести линзы в окуляре
-        </div>
+      {/* Состаренная записка с целевыми цифрами справа на верстаке */}
+      <aside className="act3-vernier-memo" aria-label="Целевые значения колец">
+        <span className="act3-vernier-memo__num">44°</span>
+        <span className="act3-vernier-memo__num">45&apos;</span>
+        <span className="act3-vernier-memo__num">+2° 15&apos;</span>
       </aside>
 
       {/* Круглый латунный прибор прямо на деревянном верстаке */}
@@ -384,51 +373,8 @@ export function ActThreeVernierMinigame({ onComplete }: ActThreeVernierMinigameP
         />
       </div>
 
-      {/* Компактная латунно-тёмная табличка текущих показаний снизу */}
+      {/* Компактная плашка с подсказкой про вращение снизу */}
       <div className="act3-vernier-readout">
-        <button
-          type="button"
-          className={`act3-vernier-metric ${
-            alignment.degOk ? 'act3-vernier-metric--ok' : ''
-          } ${activeRing === 0 && !locked ? 'act3-vernier-metric--active' : ''}`}
-          onClick={() => setActiveRing(0)}
-        >
-          <span className="act3-vernier-metric__label">Градусы</span>
-          <span className="act3-vernier-metric__value">{displayDeg}°</span>
-        </button>
-
-        <div className="act3-vernier-divider" aria-hidden="true" />
-
-        <button
-          type="button"
-          className={`act3-vernier-metric ${
-            alignment.minOk ? 'act3-vernier-metric--ok' : ''
-          } ${activeRing === 1 && !locked ? 'act3-vernier-metric--active' : ''}`}
-          onClick={() => setActiveRing(1)}
-        >
-          <span className="act3-vernier-metric__label">Минуты</span>
-          <span className="act3-vernier-metric__value">
-            {String(displayMin).padStart(2, '0')}&apos;
-          </span>
-        </button>
-
-        <div className="act3-vernier-divider" aria-hidden="true" />
-
-        <button
-          type="button"
-          className={`act3-vernier-metric ${
-            alignment.refOk ? 'act3-vernier-metric--ok' : ''
-          } ${activeRing === 2 && !locked ? 'act3-vernier-metric--active' : ''}`}
-          onClick={() => setActiveRing(2)}
-        >
-          <span className="act3-vernier-metric__label">Рефракция</span>
-          <span className="act3-vernier-metric__value">
-            +{refWholeDeg}° {String(refRemMin).padStart(2, '0')}&apos;
-          </span>
-        </button>
-
-        <div className="act3-vernier-divider" aria-hidden="true" />
-
         <span
           className={`act3-vernier-readout__status ${
             alignment.allOk || locked ? 'act3-vernier-readout__status--ok' : ''
