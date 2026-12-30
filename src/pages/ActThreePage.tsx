@@ -247,7 +247,7 @@ export function ActThreePage() {
   }, [scheduleStepAfterAction]);
 
   const handleSnatchPapers = useCallback(() => {
-    scheduleStepAfterAction('s9-01');
+    scheduleStepAfterAction('s8-2-11');
   }, [scheduleStepAfterAction]);
 
   // Дублируем одиночные кликовые кнопки действий Сцен 1, 7 и 8.2 клавишами KeyE / Space

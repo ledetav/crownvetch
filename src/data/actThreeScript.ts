@@ -390,14 +390,39 @@ export type ActThreeStepId =
   | 's7-26'
   // Сцена 8.1 — Кассета вылетает, QTE #4Б «Перехватить кассету!», разлитые чернила
   | 's8-1-01'
+  | 's8-1-01b'
+  | 's8-1-01c'
   | 's8-1-qte'
   | 's8-1-caught'
+  | 's8-1-caught-2'
+  | 's8-1-caught-3'
+  | 's8-1-caught-4'
+  | 's8-1-caught-5'
+  | 's8-1-caught-6'
   | 's8-1-missed'
+  | 's8-1-missed-2'
+  | 's8-1-missed-3'
   | 's8-1-02'
+  | 's8-1-03'
+  | 's8-1-04'
+  | 's8-1-05'
+  | 's8-1-06'
+  | 's8-1-07'
   // Сцена 8.2 — Слепое пятно Лу Гуана, спасение писем
   | 's8-2-01'
   | 's8-2-02'
+  | 's8-2-03'
+  | 's8-2-04'
+  | 's8-2-05'
+  | 's8-2-06'
+  | 's8-2-07'
+  | 's8-2-08'
+  | 's8-2-09'
+  | 's8-2-10'
+  | 's8-2-10b'
   | 's8-2-action'
+  | 's8-2-11'
+  | 's8-2-12'
   // Сцена 9 — Катсцена 7 (телеграмма), срыв Сяоши, тихое прозрение Вязеля
   | 's9-01'
   | 's9-02'
@@ -4591,13 +4616,33 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-diary',
-    watch: watch1859('00:05', '05:40', '1859.11.25'),
-    sprites: [
-      luGuang('worried', 'обеспокоенный', 'left', false),
-      linXuan('испуганный', 'right', true),
-    ],
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'С коротким визгом выбило фиксатор, и тяжёлая оптическая кассета сама вылетела из паза. Запрыгала, заскользила она по гладкому, наклонённому от времени краю верстака прямо туда, где за кромкой зияла голая дощатая пустота пола.',
+    nextStepId: 's8-1-01b',
+  },
+  's8-1-01b': {
+    id: 's8-1-01b',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
     speaker: 'Чэн Сяоши',
-    text: 'Загустевшее на морозе масло окончательно срывает зубцы привода — тяжёлая оптическая кассета вылетает из паза прямо к краю верстака!',
+    largeText: true,
+    text: 'Стой! Нет-нет, стой—!',
+    nextStepId: 's8-1-01c',
+  },
+  's8-1-01c': {
+    id: 's8-1-01c',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Сорвался голос Чэн Сяоши на крик, перебивая затихающий лязг шестерёнок. Забыв и про перо, и про дневник, он бросился вперёд, выбрасывая второй раз лапы навстречу ледяному металлу.',
     nextStepId: 's8-1-qte',
   },
   's8-1-qte': {
@@ -4606,7 +4651,7 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-diary',
-    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
     sprites: [],
     hideDialogue: true,
     interactive: 'qte-cassette',
@@ -4617,14 +4662,67 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     sceneLabel: 'Сцена 8.1',
     mode: 'visual_novel',
     epoch: '1859',
-    backdrop: 'workbench-spilled',
-    watch: watch1859('00:05', '05:40', '1859.11.25'),
-    sprites: [
-      linWei('scared', 'испуганный', 'left', false),
-      linXuan('испуганный', 'right', true),
-    ],
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Чудом ухватил Чэн Сяоши упрямую латунь прямо над самой бездной — пальцы обожгло металлическим холодом, но кассета, к счастью, осталась целой в дрожащих ладонях.',
+    nextStepId: 's8-1-caught-2',
+  },
+  's8-1-caught-2': {
+    id: 's8-1-caught-2',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
     speaker: 'Чэн Сяоши',
-    text: 'Сяоши в последний миг перехватывает тяжёлую кассету на лету и выдыхает — но резким разворотом локтя сбивает открытую чернильницу, и та с глухим стуком валится на бок!',
+    text: 'Фу-ух.. Успел!',
+    nextStepId: 's8-1-caught-3',
+  },
+  's8-1-caught-3': {
+    id: 's8-1-caught-3',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Только вот в этом лихорадочном развороте локоть его зацепил стоявшую под самым краем дневника открытую стеклянную чернильницу.',
+    nextStepId: 's8-1-caught-4',
+  },
+  's8-1-caught-4': {
+    id: 's8-1-caught-4',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Тук.',
+    nextStepId: 's8-1-caught-5',
+  },
+  's8-1-caught-5': {
+    id: 's8-1-caught-5',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Негромкий, донельзя поганый звук глухого падения на бок. Пузырёк, лениво покатившись по дереву, широко распахнул горлышко прямо над страницей.',
+    nextStepId: 's8-1-caught-6',
+  },
+  's8-1-caught-6': {
+    id: 's8-1-caught-6',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('displeased', 'center', true)],
+    speaker: 'Чэн Сяоши',
+    text: 'Нет, только не это.. Чёрт!',
     nextStepId: 's8-1-02',
   },
   's8-1-missed': {
@@ -4632,14 +4730,33 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     sceneLabel: 'Сцена 8.1',
     mode: 'visual_novel',
     epoch: '1859',
+    backdrop: 'workbench-diary',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Пальцы прошлись по боку гладкого футляра. Кассета сорвалась вниз и с тяжёлым, гулким грохотом рухнула прямо на толстую стопку черновиков и жёсткий кожаный футляр у самого края верстака.',
+    nextStepId: 's8-1-missed-2',
+  },
+  's8-1-missed-2': {
+    id: 's8-1-missed-2',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
     backdrop: 'workbench-spilled',
-    watch: watch1859('00:05', '05:40', '1859.11.25'),
-    sprites: [
-      linWei('scared', 'испуганный', 'left', false),
-      linXuan('испуганный', 'right', true),
-    ],
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Стекло внутри не треснуло, если по звуку судить, но выдыхать было рано.. От резкого удара по столешнице стоявшая рядом открытая чернильница подпрыгнула, звонко шлёпнулась на бок и кувырком покатилась по доскам прямо к раскрытому дневнику.',
+    nextStepId: 's8-1-missed-3',
+  },
+  's8-1-missed-3': {
+    id: 's8-1-missed-3',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('displeased', 'center', true)],
     speaker: 'Чэн Сяоши',
-    text: 'Кассета тяжело падает на стопку черновиков и кожаный футляр — стекло цело, но ударом отшвыривает открытую чернильницу, и та кувырком катится по верстаку!',
+    text: 'Черт! Нет!',
     nextStepId: 's8-1-02',
   },
   's8-1-02': {
@@ -4648,14 +4765,77 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-spilled',
-    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Жадно хлынула из опрокинутого горлышка густая буро-чёрная волна. Пряный, железисто-горький дух свежих чернил мигом перебил все запахи. Блестящая в янтарном свете лампы лужа разом захлестнула едва просохшую восторженную строку, на глазах съедая буквы, размывая их в вязкую кляксу.. и тут же змеёй поползла дальше по наклону стола.',
+    nextStepId: 's8-1-03',
+  },
+  's8-1-03': {
+    id: 's8-1-03',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Прямо к пыльной стопке нераспечатанных писем с восемнадцатого ноября.',
+    nextStepId: 's8-1-04',
+  },
+  's8-1-04': {
+    id: 's8-1-04',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    text: 'Отшатнулся Лин Вэй в своём стуле так, будто лужа плеснула прямо ему на лапы, — и на миг потерял дыхание, уставившись на буро-чёрный развод под своими пальцами. Тот самый развод, пролежавший здесь больше полутора веков.',
+    nextStepId: 's8-1-05',
+  },
+  's8-1-05': {
+    id: 's8-1-05',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
     sprites: [
       luGuang('worried', 'обеспокоенный', 'left', false),
       linWei('scared', 'испуганный', 'right', true),
     ],
     speaker: 'Лин Вэй',
-    italic: true,
-    text: 'Густая буро-чёрная волна заливает свежую восторженную строчку в дневнике и стремительно ползёт к стопке нераспечатанных писем с 18 ноября.',
+    text: 'Это.. оно..',
+    nextStepId: 's8-1-06',
+  },
+  's8-1-06': {
+    id: 's8-1-06',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:00', '05:45', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    text: 'Выдохнул кот едва слышно, чувствуя, как холодком стянуло горло.',
+    nextStepId: 's8-1-07',
+  },
+  's8-1-07': {
+    id: 's8-1-07',
+    sceneLabel: 'Сцена 8.1',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    text: 'По ту сторону прилавка Лу Гуан резко напрягся — светлые уши прижались к макушке, а взгляд, обычно острый и холодный, впервые дрогнул от глухого бессилия.',
     nextStepId: 's8-2-01',
   },
 
@@ -4668,25 +4848,140 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '2026',
     backdrop: 'studio-evening',
-    watch: watch1859('00:10', '05:35', '1859.11.25'),
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
     sprites: [
       luGuang('worried', 'обеспокоенный', 'left', true),
       linWei('scared', 'испуганный', 'right', false),
     ],
-    speaker: 'Лу Гуан',
-    text: '— Не трогай ничего! Не лезь! Я не вижу, что дальше на этом стыке — не смей менять прошлое!',
+    text: 'Впился Лу Гуан глазами в старый дагеротип. Пытался пробить взглядом этот стык, хоть краешком зацепить, что случится в следующую секунду. Но даже теперь, когда, казалось, ничего не мешало увидеть прошлое, прямо посреди этой минуты повисло плотное, непроглядное пятно.',
     nextStepId: 's8-2-02',
   },
   's8-2-02': {
     id: 's8-2-02',
     sceneLabel: 'Сцена 8.2',
     mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    text: 'Слепое пятно. Ни образа, ни подсказки.',
+    nextStepId: 's8-2-03',
+  },
+  's8-2-03': {
+    id: 's8-2-03',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    text: 'Сжались челюсти белого кота; тонкие пальцы вцепились в край столешницы до побелевших костяшек, а голос хлестнул по каналу резко, почти на срыве. Страх.',
+    nextStepId: 's8-2-04',
+  },
+  's8-2-04': {
+    id: 's8-2-04',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Не трогай ничего! Не лезь!',
+    nextStepId: 's8-2-05',
+  },
+  's8-2-05': {
+    id: 's8-2-05',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('scared', 'испуганный', 'right', true),
+    ],
+    text: 'Метнулся взгляд Лин Вэя к обеспокоенной морде кота, потом обратно к страницам — сердце стучало в горле мелкой, загнанной дрожью.',
+    nextStepId: 's8-2-06',
+  },
+  's8-2-06': {
+    id: 's8-2-06',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('scared', 'испуганный', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Не смей менять прошлое, Чэн Сяоши! Оставь всё как есть! Ты уже достаточно сделал!',
+    nextStepId: 's8-2-07',
+  },
+  's8-2-07': {
+    id: 's8-2-07',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-spilled',
-    watch: watch1859('00:10', '05:35', '1859.11.25'),
-    sprites: [linXuan('недовольный', 'right', true)],
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [linXuan('displeased', 'center', true)],
+    text: 'Но Чэн Сяоши уже не слушал. В ушах глухо гудел приказ напарника, от которого всегда полагалось отступить — да вот только перед глазами неумолимо полз блестящий язык чёрной жижи. Ещё секунда, две — и он накроет пачку конвертов на самом краю верстака. Чужие строки, которые прождали с восемнадцатого числа, которые хозяин этой мансарды даже не удосужился вскрыть..',
+    nextStepId: 's8-2-08',
+  },
+  's8-2-08': {
+    id: 's8-2-08',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [linXuan('displeased', 'center', true)],
+    text: 'Нехорошее, щемящее чувство под самыми рёбрами, горячее и упрямое, сильнее всякого страха перед правилами, разом пересилило окрик Лу Гуана.',
+    nextStepId: 's8-2-09',
+  },
+  's8-2-09': {
+    id: 's8-2-09',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [linXuan('displeased', 'center', true)],
+    text: 'Дрогнули кошачьи уши, прижимаясь назад, а губы упрямо сжались в тонкую линию.',
+    nextStepId: 's8-2-10',
+  },
+  's8-2-10': {
+    id: 's8-2-10',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
     speaker: 'Чэн Сяоши',
-    text: '— Да чернила сейчас всю пачку писем сожрут! К чёрту, я их выдерну!',
+    text: 'Да к чёрту это всё!..',
+    nextStepId: 's8-2-10b',
+  },
+  's8-2-10b': {
+    id: 's8-2-10b',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Плевать на то, что скажет потом Лу Гуан. Плевать на изменения в прошлом. Стоять и смотреть, как чёрная волна заживо съедает чужую почту, он не мог. Просто не мог!',
     nextStepId: 's8-2-action',
   },
   's8-2-action': {
@@ -4695,11 +4990,33 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     mode: 'visual_novel',
     epoch: '1859',
     backdrop: 'workbench-spilled',
-    watch: watch1859('00:10', '05:35', '1859.11.25'),
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
     sprites: [],
     hideDialogue: true,
     interactive: 'action-snatch-papers',
     text: '',
+  },
+  's8-2-11': {
+    id: 's8-2-11',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:05', '05:40', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Не слушая яростного вздоха за гранью канала, Чэн Сяоши резко метнул лапу прямо сквозь расползающийся край лужи и с силой сдёрнул вверх промокшую по уголкам стопку. Бумаги шелестнули, осыпая столешницу тёмными каплями — и из середины разлетевшейся пачки, крутясь в неровном янтарном свете лампы, выскользнул и шлёпнулся прямо в центр стола отдельный, заляпанный по краям бланк.',
+    nextStepId: 's8-2-12',
+  },
+  's8-2-12': {
+    id: 's8-2-12',
+    sceneLabel: 'Сцена 8.2',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'workbench-spilled',
+    watch: watch1859('00:10', '05:35', '1859.11.25'),
+    sprites: [linXuan('scared', 'center', true)],
+    text: 'Нераспечатанный. За 22 ноября.',
+    nextStepId: 's9-01',
   },
 
   // =========================================================================
