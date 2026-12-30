@@ -29,6 +29,9 @@ export const ACT_THREE_WORKBENCH_CLUTTERED_BG = '/assets/aistudio/act3-workbench
 /** Готовый 16:9 фон вечернего/ночного фотоателье «Время» (2026 год) */
 export const ACT_THREE_STUDIO_EVENING_BG = '/assets/aistudio/act3-studio-evening.jpg';
 
+/** Готовый 16:9 прозрачный оверлей опрокинутой чернильницы на верстаке (Сцены 8.1, 8.2, 10) */
+export const ACT_THREE_INKWELL_SPILLED_OVERLAY = '/assets/aistudio/act3-inkwell-spilled.png';
+
 /** Тип фоновой декорации для каждого шага Акта III */
 export type ActThreeBackdropKind =
   | 'studio-morning'
