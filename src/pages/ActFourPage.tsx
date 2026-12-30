@@ -266,12 +266,7 @@ export function ActFourPage() {
 
   // Экран постскриптума (Сцена 4) рендерим на слое stageOverlaySlot поверх тёмного стола
   const stageOverlaySlot: ReactNode = isPostscript ? (
-    <ActFourPostscriptShowcase
-      onOpenWishes={() => navigate('/wishes')}
-      onReplayActOne={() => navigate('/act-1?scene=intro')}
-      onReplayActFour={() => goToStep('s1-01')}
-      onGoHome={() => navigate('/')}
-    />
+    <ActFourPostscriptShowcase onOpenWishes={() => navigate('/wishes')} />
   ) : undefined;
 
   const canAdvance = Boolean(currentStep.nextStepId);

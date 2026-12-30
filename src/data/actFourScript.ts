@@ -16,6 +16,9 @@ import {
   getXiaoShiSpriteSrc,
 } from './gameCharacterSprites';
 
+/** Восстановленный портрет-дагеротип Лин Сюаня для эпилога-постскриптума (Сцена 4) */
+export const ACT_FOUR_DAGUERREOTYPE_IMG = '/assets/aistudio/act4-daguerreotype-restored.jpg';
+
 /** Тип фоновой декорации для шагов Акта IV */
 export type ActFourBackdropKind =
   | 'studio-night'
