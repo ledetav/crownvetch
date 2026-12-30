@@ -34,7 +34,6 @@ import {
 } from '../data/actTwoScript';
 import { getPreloadedAssetUrl } from '../services/gameAssetPreloader';
 import { loadGameProgress, saveActTwoProgress } from '../services/gameProgressStore';
-import { preloadWishesAudio } from '../services/wishesAudioPreloader';
 import type {
   GameLogEntry,
   GameOverlayLayer,
@@ -45,8 +44,8 @@ import '../styles/gameStage.css';
 /** Длительность паузы после выполненного действия перед переходом к следующей сцене Акта II (мс) */
 const ACT_TWO_ACTION_PAUSE_MS = 500;
 
-/** Длительность финального белого экрана с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» перед переходом к поздравлениям (мс) */
-const ACT_TWO_WHITEOUT_DURATION_MS = 4200;
+/** Длительность белой вспышки хлопка в финале Акта II перед переходом к Акту III (мс) */
+const ACT_TWO_WHITEOUT_DURATION_MS = 1200;
 
 /**
  * Рендерит интерактивный прототип Акта II на маршруте /act-2.
@@ -194,23 +193,15 @@ export function ActTwoPage() {
   const isStudio = isActTwoStudioStep(stepId);
   const isClimax = isActTwoClimaxStep(stepId);
 
-  // Заранее прогреваем MP3-тему поздравлений при входе в финальную сцену Акта II
-  useEffect(() => {
-    if (isClimax) {
-      void preloadWishesAudio();
-    }
-  }, [isClimax]);
-
-  /** Запускает белый экран с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» и после паузы открывает /wishes */
-  const triggerActTwoWhiteoutToWishes = useCallback(() => {
+  /** Запускает ослепительно-белую вспышку хлопка и переводит игрока в Акт III (/act-3) */
+  const triggerActTwoWhiteoutToActThree = useCallback(() => {
     if (whiteoutActive) {
       return;
     }
-    void preloadWishesAudio();
     setWhiteoutActive(true);
     whiteoutTimerRef.current = window.setTimeout(() => {
       whiteoutTimerRef.current = null;
-      navigate('/wishes');
+      navigate('/act-3');
     }, ACT_TWO_WHITEOUT_DURATION_MS);
   }, [navigate, whiteoutActive]);
 
@@ -235,13 +226,13 @@ export function ActTwoPage() {
   /** Переход к следующему линейному шагу сценария Акта II (или к финальной вспышке на scene-5-02) */
   const handleAdvance = useCallback(() => {
     if (stepId === 'scene-5-02') {
-      triggerActTwoWhiteoutToWishes();
+      triggerActTwoWhiteoutToActThree();
       return;
     }
     if (currentStep.nextStepId) {
       goToStep(currentStep.nextStepId);
     }
-  }, [currentStep.nextStepId, goToStep, stepId, triggerActTwoWhiteoutToWishes]);
+  }, [currentStep.nextStepId, goToStep, stepId, triggerActTwoWhiteoutToActThree]);
 
   /** Выполняет действие Сцены 1 — «Пойти в гостиную» → пауза и переход к Сцене 2 */
   const handleGoToLivingRoom = useCallback(() => {
@@ -390,11 +381,9 @@ export function ActTwoPage() {
             ]
           : [];
 
-  // Оверлей ослепительно-белой вспышки с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» перед переходом к поздравлениям
+  // Оверлей ослепительно-белой вспышки хлопка перед переходом в Акт III
   const stageOverlaySlot: ReactNode = whiteoutActive ? (
-    <div className="act2-whiteout-overlay" role="status" aria-live="polite">
-      <p className="act2-whiteout-overlay__label">Продолжение следует</p>
-    </div>
+    <div className="act2-whiteout-overlay" aria-hidden="true" />
   ) : undefined;
 
   const canAdvanceCurrentStep = !whiteoutActive && (Boolean(currentStep.nextStepId) || stepId === 'scene-5-02');

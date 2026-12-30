@@ -17,6 +17,8 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 export interface ActThreeHoldReadOverlayProps {
   /** Колбэк текущего прогресса удержания (0..1) для синхронного снятия размытия */
   onProgressChange: (progress: number) => void;
+  /** Колбэк состояния раннего отпускания кнопки (показывает/скрывает реплику Лу Гуана на сцене) */
+  onEarlyReleaseChange?: (releasedEarly: boolean) => void;
   /** Колбэк успешной стабилизации канала при достижении 100% */
   onComplete: () => void;
 }
@@ -32,6 +34,7 @@ const HOLD_READ_DURATION_MS = 2200;
  */
 export function ActThreeHoldReadOverlay({
   onProgressChange,
+  onEarlyReleaseChange,
   onComplete,
 }: ActThreeHoldReadOverlayProps) {
   const isTouchInput = useIsTouchInput();
@@ -39,7 +42,7 @@ export function ActThreeHoldReadOverlay({
   const [isHolding, setIsHolding] = useState(false);
   /** Проявляем круговой прогресс-бар начиная с первого нажатия */
   const [ringRevealed, setRingRevealed] = useState(false);
-  const [warningText, setWarningText] = useState<string | null>(null);
+  const [releasedEarly, setReleasedEarly] = useState(false);
 
   const isHoldingRef = useRef(false);
   const progressRef = useRef(0);
@@ -47,11 +50,16 @@ export function ActThreeHoldReadOverlay({
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number | null>(null);
   const onProgressRef = useRef(onProgressChange);
+  const onEarlyReleaseRef = useRef(onEarlyReleaseChange);
   const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
     onProgressRef.current = onProgressChange;
   }, [onProgressChange]);
+
+  useEffect(() => {
+    onEarlyReleaseRef.current = onEarlyReleaseChange;
+  }, [onEarlyReleaseChange]);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -87,7 +95,8 @@ export function ActThreeHoldReadOverlay({
         completedRef.current = true;
         isHoldingRef.current = false;
         setIsHolding(false);
-        setWarningText(null);
+        setReleasedEarly(false);
+        onEarlyReleaseRef.current?.(false);
         rafRef.current = null;
         onCompleteRef.current();
         return;
@@ -110,7 +119,8 @@ export function ActThreeHoldReadOverlay({
     setRingRevealed(true);
     isHoldingRef.current = true;
     setIsHolding(true);
-    setWarningText(null);
+    setReleasedEarly(false);
+    onEarlyReleaseRef.current?.(false);
     ensureLoop();
   }, [ensureLoop]);
 
@@ -120,9 +130,10 @@ export function ActThreeHoldReadOverlay({
     }
     isHoldingRef.current = false;
     setIsHolding(false);
-    // Если отпустили кнопку раньше 100%, Лу Гуан коротко осаживает
+    // Если отпустили кнопку раньше 100%, сообщаем сцене вывести спрайт и реплику Лу Гуана
     if (!completedRef.current && progressRef.current > 0.03) {
-      setWarningText('Лу Гуан: «Не отпускай!»');
+      setReleasedEarly(true);
+      onEarlyReleaseRef.current?.(true);
     }
     ensureLoop();
   }, [ensureLoop]);
@@ -176,20 +187,14 @@ export function ActThreeHoldReadOverlay({
 
   return (
     <div className="act3-hold-read" role="region" aria-label="Стабилизация канала через чтение дневника">
-      {warningText && (
-        <div className="act3-hold-read__warning" role="alert">
-          {warningText}
-        </div>
-      )}
-
       <button
         type="button"
         className={`game-hold-radial act3-hold-read__btn ${
           isHolding ? 'game-hold-radial--holding' : ''
         } ${showRing ? 'game-hold-radial--ring-visible' : ''} ${
-          warningText ? 'game-hold-radial--nudge' : ''
+          releasedEarly ? 'game-hold-radial--nudge' : ''
         }`}
-        style={{ left: '60%', top: '54%' }}
+        style={{ left: '50%', top: '50%' }}
         aria-label="Удерживать, чтобы вчитаться в дневник"
         onPointerDown={(event) => {
           if (event.button > 0) {

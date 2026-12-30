@@ -1258,6 +1258,15 @@
   background: rgba(6, 10, 12, 0.72);
 }
 
+/* Для круглого нониуса, коробочки линз, прижимного винта, QTE-медальона и чернильной черты убираем затемнение */
+.game-layer--modal:has(.act3-vernier-stage),
+.game-layer--modal:has(.act3-prism-stage),
+.game-layer--modal:has(.act3-screw-stage),
+.game-layer--modal:has(.act3-qte-stage),
+.game-layer--modal:has(.act3-ink-stage) {
+  background: transparent;
+}
+
 /* z-index 70: Интерфейсная плашка времени (Акт III) в правом верхнем углу */
 .game-layer--watch {
   z-index: 70;
@@ -1266,6 +1275,16 @@
   align-items: flex-start;
   justify-content: flex-end;
   padding: 20px 24px 0 0;
+}
+
+/* z-index 72: Верхняя левая панель (Лог, Меню, Глазик, Стенд) всегда кликабельна поверх модалок интерактивов и дневника */
+.game-layer--topbar {
+  z-index: 72;
+  pointer-events: none;
+}
+
+.game-layer--topbar .game-top-left-bar {
+  pointer-events: auto;
 }
 
 /* z-index 80: Системные меню (лог, пауза) */
@@ -1719,10 +1738,29 @@
     radial-gradient(circle at 22% 46%, rgba(52, 185, 200, 0.18) 0%, rgba(14, 23, 28, 0.94) 55%, #080e12 100%);
 }
 
-.act-stage-backdrop__svg {
+.act-stage-backdrop__svg,
+.game-backdrop-image {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
+}
+
+.act-stage-backdrop__svg--overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.game-dialogue-panel__speaker--italic {
+  font-style: italic;
+}
+
+.game-dialogue-panel__text--shout {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
 }
 
 /* ==========================================================================
@@ -3502,6 +3540,7 @@
 .act3-lens-blur {
   position: absolute;
   inset: 0;
+  z-index: 12;
   pointer-events: none;
   background:
     radial-gradient(
@@ -3614,18 +3653,28 @@
 }
 
 .act3-deduction-cloud {
-  max-width: 290px;
-  padding: 14px 20px;
+  width: auto;
+  min-width: 150px;
+  max-width: 225px;
+  padding: 9px 14px;
 }
 
 .act3-deduction-cloud__title {
-  font-size: 16.5px;
-  line-height: 1.25;
+  font-size: 13.5px;
+  line-height: 1.22;
 }
 
 .act3-deduction-cloud--conclusion {
-  width: 470px;
-  max-width: none;
+  width: auto;
+  min-height: 54px;
+  max-width: 360px;
+  padding: 10px 24px;
+  white-space: nowrap;
+}
+
+.act3-deduction-cloud--conclusion .act3-deduction-cloud__title {
+  font-size: 20px;
+  line-height: 1.18;
 }
 
 .act3-deduction-feedback {
@@ -3739,88 +3788,292 @@
   color: #ede5d4;
 }
 
-/* Интерактив #3А: латунный нониус */
-.act3-vernier__readout {
-  width: 100%;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 10px 16px;
-  background: rgba(28, 22, 14, 0.88);
-  border: 1px solid rgba(212, 169, 86, 0.42);
-}
-
-.act3-vernier__value {
-  font-family: var(--font-mono);
-  font-size: 28px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: #f4d38b;
-}
-
-.act3-vernier__status {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.act3-vernier__status--ok {
-  color: #82e3c2;
-}
-
-.act3-vernier__scale {
+/* Интерактив #3А: круглый латунный нониус с тремя поворотными шкалами прямо на верстаке */
+.act3-vernier-stage {
   position: relative;
   width: 100%;
-  height: 76px;
-  background: linear-gradient(180deg, #634922 0%, #3d2c13 100%);
-  border: 2px solid #b99047;
-  padding: 8px 14px;
+  height: 100%;
+  user-select: none;
+  pointer-events: auto;
 }
 
-.act3-vernier__ticks {
+/* Состаренная записка с целевыми цифрами на правом краю верстака */
+.act3-vernier-memo {
+  position: absolute;
+  right: 54px;
+  top: 214px;
+  width: 164px;
+  padding: 18px 20px;
   display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #f3dfb3;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: rotate(2.4deg);
+  background:
+    radial-gradient(circle at 20% 22%, rgba(255, 248, 224, 0.45), transparent 55%),
+    linear-gradient(155deg, #e5d4b1 0%, #d3bc91 58%, #bfa375 100%);
+  color: #24160c;
+  border: 1px solid rgba(74, 49, 25, 0.44);
+  box-shadow:
+    0 16px 32px rgba(8, 5, 3, 0.56),
+    0 2px 6px rgba(8, 5, 3, 0.42),
+    inset 0 0 24px rgba(102, 66, 30, 0.24);
+  z-index: 3;
 }
 
-.act3-vernier__target-mark {
+.act3-vernier-memo::before {
+  content: '';
   position: absolute;
-  top: 28px;
-  bottom: 6px;
-  width: 3px;
-  transform: translateX(-50%);
-  background: rgba(120, 224, 198, 0.85);
+  inset: 0;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(45, 28, 14, 0.45) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
+  pointer-events: none;
 }
 
-.act3-vernier__pointer {
+.act3-vernier-memo__num {
+  position: relative;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: #3a190e;
+}
+
+/* Контейнер круглого латунного прибора прямо на деревянном верстаке */
+.act3-vernier-instrument {
   position: absolute;
-  top: 24px;
-  bottom: 4px;
-  width: 6px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-52%, -52%);
+  width: 556px;
+  height: 556px;
+  z-index: 4;
+}
+
+.act3-vernier-canvas {
+  width: 556px;
+  height: 556px;
+  display: block;
+  touch-action: none;
+}
+
+.act3-vernier-canvas--grab {
+  cursor: grab;
+}
+
+.act3-vernier-canvas--grabbing {
+  cursor: grabbing;
+}
+
+/* Компактная плашка с подсказкой про вращение снизу */
+.act3-vernier-readout {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
   transform: translateX(-50%);
-  background: #f6cf78;
-  box-shadow: 0 0 12px rgba(246, 207, 120, 0.7);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  background: linear-gradient(180deg, rgba(24, 17, 12, 0.92) 0%, rgba(14, 10, 7, 0.94) 100%);
+  border: 1px solid rgba(198, 158, 92, 0.48);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 224, 162, 0.16);
+  color: #f0e2c2;
 }
 
-.act3-vernier__pointer--ok {
-  background: #6ee8be;
-  box-shadow: 0 0 16px rgba(110, 232, 190, 0.9);
+.act3-vernier-readout__status {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16.5px;
+  font-style: italic;
+  color: #e4cfa8;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
-.act3-vernier__slider {
+.act3-vernier-readout__status--ok {
+  color: #9be8d8;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Интерактив #3Б: деревянно-латунная коробочка с 8 стеклянными линзами прямо на верстаке */
+.act3-prism-stage {
+  position: relative;
   width: 100%;
-  accent-color: #e8be67;
+  height: 100%;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.act3-prism-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -53%);
+  width: 520px;
+  height: 520px;
+  z-index: 4;
+}
+
+.act3-prism-canvas {
+  width: 520px;
+  height: 520px;
+  display: block;
   cursor: pointer;
+  touch-action: none;
 }
 
-.act3-vernier__buttons {
+.act3-prism-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 5;
   display: flex;
-  gap: 14px;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 20px;
+  background: linear-gradient(180deg, rgba(24, 17, 12, 0.92) 0%, rgba(14, 10, 7, 0.94) 100%);
+  border: 1px solid rgba(198, 158, 92, 0.48);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 224, 162, 0.16);
+  color: #f0e2c2;
 }
 
-/* Интерактив #3Б: пятнашки 3×3 «Оптический уловитель» */
+.act3-prism-controls__status {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  color: #e4cfa8;
+  white-space: nowrap;
+}
+
+.act3-prism-btn {
+  padding: 5px 13px;
+  background: rgba(198, 158, 92, 0.14);
+  border: 1px solid rgba(198, 158, 92, 0.46);
+  color: #f2dbb0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.act3-prism-btn:hover:not(:disabled) {
+  background: rgba(198, 158, 92, 0.28);
+  border-color: rgba(236, 198, 124, 0.8);
+}
+
+.act3-prism-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.act3-prism-btn--hint {
+  border-color: rgba(132, 228, 212, 0.62);
+  color: #9be8d8;
+}
+
+/* Интерактив #3В: латунный прижимной винт прямо на верстаке */
+.act3-screw-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.act3-screw-mount {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -53%);
+  width: 480px;
+  height: 480px;
+  z-index: 4;
+}
+
+.act3-screw-canvas {
+  width: 480px;
+  height: 480px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.act3-screw-canvas--grabbing {
+  cursor: grabbing;
+}
+
+/* Интерактивы #4А / #4Б: латунно-стеклянный QTE-медальон прямо поверх сцены */
+.act3-qte-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.act3-qte-mount {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -52%);
+  width: 340px;
+  height: 340px;
+  z-index: 4;
+}
+
+.act3-qte-canvas {
+  width: 340px;
+  height: 340px;
+  display: block;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Интерактив #5А: прямое размазывание чернил по раскрытому дневнику на верстаке */
+.act3-ink-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.act3-ink-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.act3-ink-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 4;
+}
+
+.act3-ink-canvas--drawing {
+  cursor: grabbing;
+}
+
+/* Интерактив #3Б (legacy): пятнашки 3×3 «Оптический уловитель» */
 .act3-prism {
   width: 520px;
 }

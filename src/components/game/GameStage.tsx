@@ -76,8 +76,12 @@ export interface GameStageProps {
   sprites?: GameSpriteItem[];
   /** Имя говорящего в диалоге (z-index: 50) */
   speaker?: string;
+  /** Выделять ли имя говорящего курсивом (для голоса в голове) */
+  speakerItalic?: boolean;
   /** Выделять ли текст курсивом (для мыслей персонажа в визуальной новелле) */
   italic?: boolean;
+  /** Увеличенный шрифт для резких окриков и восклицаний */
+  largeText?: boolean;
   /** Скрывать ли диалоговое окно (например, в момент интерактивного выбора действий поверх сцены) */
   hideDialogue?: boolean;
   /** Сторона экрана для колонки повествования в режиме text_quest ('right' по умолчанию или 'left') */
@@ -124,7 +128,9 @@ export function GameStage({
   hotspots = [],
   sprites = [],
   speaker,
+  speakerItalic = false,
   italic = false,
+  largeText = false,
   hideDialogue = false,
   textSide = 'right',
   text,
@@ -254,7 +260,7 @@ export function GameStage({
               aria-hidden="true"
             />
 
-            {/* Слой 50: Верхняя левая панель (Лог, Меню, Глазик скрытия UI, стенд) и текстовый/диалоговый слой */}
+            {/* Слой 50: Текстовый/диалоговый слой и интерактивные элементы поверх сцены */}
             <div className={`game-layer game-layer--dialogue ${uiHidden ? 'game-layer--ui-hidden' : ''}`}>
               {/* Прозрачный перехватчик клика по фону для мгновенного возврата скрытого интерфейса */}
               {uiHidden && (
@@ -266,6 +272,63 @@ export function GameStage({
                 />
               )}
 
+              {/* Позиционируемые кнопки действий поверх сцены (при скрытом диалоговом окне) */}
+              {sceneActions.length > 0 && !uiHidden && (
+                <div className="game-scene-actions" role="group" aria-label="Действия на сцене">
+                  {sceneActions.map((action) => (
+                    <button
+                      key={action.id}
+                      type="button"
+                      className="game-scene-action"
+                      style={{
+                        left: `${action.x}%`,
+                        top: `${action.y}%`,
+                      }}
+                      onClick={action.onSelect}
+                    >
+                      <span className="game-scene-action__marker" aria-hidden="true" />
+                      <span className="game-scene-action__label">{action.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Дополнительный интерактивный оверлей поверх сцены (удержание E, карточка находки) */}
+              {stageOverlaySlot && !uiHidden && stageOverlaySlot}
+
+              {/* Диалоговый слой не размонтируем при скрытии интерфейса по «глазику», чтобы сохранить прогресс стриминга */}
+              {!hideDialogue && (
+                <GameDialogueBox
+                  mode={mode}
+                  speaker={speaker}
+                  speakerItalic={speakerItalic}
+                  italic={italic}
+                  largeText={largeText}
+                  text={text}
+                  choices={choices}
+                  advanceLabel={advanceLabel}
+                  onAdvance={onAdvance}
+                  keyboardBlocked={isKeyboardBlocked}
+                  hidden={uiHidden}
+                  paused={isKeyboardBlocked}
+                  hasHotspots={hotspots.length > 0}
+                  textSide={textSide}
+                />
+              )}
+            </div>
+
+            {/* Слой 60: Интерактивные модалки мини-игр и читалок */}
+            {interactiveModal && (
+              <div className="game-layer game-layer--modal">{interactiveModal}</div>
+            )}
+
+            {/* Слой 70: Плашка времени HUD (для Акта III, правый верхний угол) */}
+            {watchNode && !uiHidden && (
+              <div className="game-layer game-layer--watch">{watchNode}</div>
+            )}
+
+            {/* Слой 72: Верхняя левая панель (Лог, Меню, Глазик, стенд) поверх модалок интерактивов и дневника */}
+            <div className="game-layer game-layer--topbar">
               <div className="game-top-left-bar">
                 {!uiHidden && (
                   <div className="game-quick-actions" role="toolbar" aria-label="Быстрые действия">
@@ -333,59 +396,7 @@ export function GameStage({
 
                 {!uiHidden && topLeftSlot}
               </div>
-
-              {/* Позиционируемые кнопки действий поверх сцены (при скрытом диалоговом окне) */}
-              {sceneActions.length > 0 && !uiHidden && (
-                <div className="game-scene-actions" role="group" aria-label="Действия на сцене">
-                  {sceneActions.map((action) => (
-                    <button
-                      key={action.id}
-                      type="button"
-                      className="game-scene-action"
-                      style={{
-                        left: `${action.x}%`,
-                        top: `${action.y}%`,
-                      }}
-                      onClick={action.onSelect}
-                    >
-                      <span className="game-scene-action__marker" aria-hidden="true" />
-                      <span className="game-scene-action__label">{action.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Дополнительный интерактивный оверлей поверх сцены (удержание E, карточка находки) */}
-              {stageOverlaySlot && !uiHidden && stageOverlaySlot}
-
-              {/* Диалоговый слой не размонтируем при скрытии интерфейса по «глазику», чтобы сохранить прогресс стриминга */}
-              {!hideDialogue && (
-                <GameDialogueBox
-                  mode={mode}
-                  speaker={speaker}
-                  italic={italic}
-                  text={text}
-                  choices={choices}
-                  advanceLabel={advanceLabel}
-                  onAdvance={onAdvance}
-                  keyboardBlocked={isKeyboardBlocked}
-                  hidden={uiHidden}
-                  paused={isKeyboardBlocked}
-                  hasHotspots={hotspots.length > 0}
-                  textSide={textSide}
-                />
-              )}
             </div>
-
-            {/* Слой 60: Интерактивные модалки мини-игр и читалок */}
-            {interactiveModal && (
-              <div className="game-layer game-layer--modal">{interactiveModal}</div>
-            )}
-
-            {/* Слой 70: Плашка времени HUD (для Акта III, правый верхний угол) */}
-            {watchNode && !uiHidden && (
-              <div className="game-layer game-layer--watch">{watchNode}</div>
-            )}
 
             {/* Слой 80: Системные меню (история диалогов и пауза) */}
             {isSystemOpen && (

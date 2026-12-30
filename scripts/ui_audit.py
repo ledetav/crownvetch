@@ -36,6 +36,8 @@ ROUTES = [
     {"name": "act1_scene62_take", "path": "/act-1?scene=6-2-take"},
     {"name": "act1_scene63", "path": "/act-1?scene=6-3"},
     {"name": "act1_scene63_bucket", "path": "/act-1?scene=6-3-bucket"},
+    {"name": "act3_scene1", "path": "/act-3?scene=1"},
+    {"name": "act3_scene2", "path": "/act-3?scene=2"},
     {"name": "wishes", "path": "/wishes"},
     {"name": "game", "path": "/game"},
 ]

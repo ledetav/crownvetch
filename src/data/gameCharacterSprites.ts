@@ -93,4 +93,52 @@ export function getXiaoShiSpriteSrc(moodKey: string): string | undefined {
   return undefined;
 }
 
+/** Готовые спрайты Лин Сюаня (Предка Вязеля, 1859) с прозрачным фоном (PNG) */
+export const LINXUAN_SPRITE_ASSETS = {
+  /** Обычный: спокойная улыбка, руки за спиной */
+  neutral: '/assets/aistudio/linxuan-neutral.png',
+  /** Задумчивый: профиль влево, лапа у подбородка */
+  thoughtful: '/assets/aistudio/linxuan-thoughtful.png',
+  /** Недовольный: скрещённые на груди руки, хмурый взгляд */
+  displeased: '/assets/aistudio/linxuan-displeased.png',
+  /** Воодушевлённый: сияющие звёздочки в глазах и вокруг головы, улыбка */
+  inspired: '/assets/aistudio/linxuan-inspired.png',
+  /** Испуганный: вздрогнувший профиль с красным восклицательным знаком */
+  scared: '/assets/aistudio/linxuan-scared.png',
+  /** Расстроенный: опущенные брови, слезинка под красным глазом */
+  upset: '/assets/aistudio/linxuan-upset.png',
+} as const;
+
+/** Ключ эмоции Лин Сюаня, для которой уже подключён готовый PNG-спрайт */
+export type ReadyLinXuanSpriteMood = keyof typeof LINXUAN_SPRITE_ASSETS;
+
+/**
+ * Возвращает путь к готовому PNG-спрайту Лин Сюаня по ключу эмоции,
+ * либо undefined, если спрайт для данной эмоции отсутствует.
+ * @param moodKey Код эмоции Лин Сюаня (или русская подпись, маппится автоматически).
+ * @returns Путь к PNG-файлу в public/assets/ или undefined.
+ */
+export function getLinXuanSpriteSrc(moodKey: string): string | undefined {
+  if (Object.prototype.hasOwnProperty.call(LINXUAN_SPRITE_ASSETS, moodKey)) {
+    return LINXUAN_SPRITE_ASSETS[moodKey as ReadyLinXuanSpriteMood];
+  }
+  const lower = moodKey.toLowerCase();
+  if (lower.includes('испуг') || lower.includes('растерян') || lower.includes('тревож') || lower.includes('паник') || lower.includes('вздрог')) {
+    return LINXUAN_SPRITE_ASSETS.scared;
+  }
+  if (lower.includes('задум') || lower.includes('сосредоточ') || lower.includes('осматрив') || lower.includes('прицелив')) {
+    return LINXUAN_SPRITE_ASSETS.thoughtful;
+  }
+  if (lower.includes('недовол') || lower.includes('хмур') || lower.includes('сердит') || lower.includes('раздраж')) {
+    return LINXUAN_SPRITE_ASSETS.displeased;
+  }
+  if (lower.includes('воодуш') || lower.includes('рад') || lower.includes('улыб') || lower.includes('довол') || lower.includes('облегч')) {
+    return LINXUAN_SPRITE_ASSETS.inspired;
+  }
+  if (lower.includes('расстро') || lower.includes('груст') || lower.includes('печал') || lower.includes('подавлен') || lower.includes('горьк') || lower.includes('слом')) {
+    return LINXUAN_SPRITE_ASSETS.upset;
+  }
+  return LINXUAN_SPRITE_ASSETS.neutral;
+}
+
 

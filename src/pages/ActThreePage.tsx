@@ -30,42 +30,20 @@ import {
   resolveInitialActThreeStep,
   type ActThreeStepId,
 } from '../data/actThreeScript';
+import { getLuGuangSpriteSrc } from '../data/gameCharacterSprites';
 import { loadGameProgress, saveActThreeProgress } from '../services/gameProgressStore';
+import { preloadWishesAudio } from '../services/wishesAudioPreloader';
 import type { GameLogEntry, GameSceneAction } from '../types/game';
 import '../styles/gameStage.css';
 
 /** Пауза после одиночного действия перед переходом к следующему шагу Акта III (мс) */
 const ACT_THREE_ACTION_PAUSE_MS = 500;
 
-/** Длительность финальной белой вспышки в Сцене 12 перед переходом к Акту IV (мс) */
-const ACT_THREE_WHITEOUT_DURATION_MS = 1200;
-
-/** Быстрые точки перехода для панели «Стенд · Акт III» */
-const ACT_THREE_SANDBOX_JUMPS: Array<{ id: ActThreeStepId; label: string }> = [
-  { id: 's1-01', label: 'Сц. 1' },
-  { id: 's2-01', label: 'Сц. 2' },
-  { id: 's3-01', label: 'Сц. 3' },
-  { id: 's3-hold', label: '#1 Чтение' },
-  { id: 's4-01', label: 'Сц. 4' },
-  { id: 's4-deduction', label: '#2 Дедукция' },
-  { id: 's5-1-01', label: 'Сц. 5.1' },
-  { id: 's5-2-01', label: 'Сц. 5.2' },
-  { id: 's5-3-minigame', label: '#3А Нониус' },
-  { id: 's5-4-minigame', label: '#3Б Призмы' },
-  { id: 's5-5-minigame', label: '#3В Винт' },
-  { id: 's6-01', label: 'Сц. 6' },
-  { id: 's6-qte', label: '#4А Окуляр' },
-  { id: 's7-01', label: 'Сц. 7' },
-  { id: 's8-1-qte', label: '#4Б Кассета' },
-  { id: 's8-2-01', label: 'Сц. 8.2' },
-  { id: 's9-01', label: 'Сц. 9' },
-  { id: 's10-smudge', label: '#5А Черта' },
-  { id: 's11-text', label: 'Сц. 11' },
-  { id: 's12-text', label: 'Сц. 12' },
-];
+/** Длительность финального белого экрана с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» перед переходом к поздравлениям (мс) */
+const ACT_THREE_WHITEOUT_DURATION_MS = 4200;
 
 /**
- * Рендерит интерактивный прототип Акта III на маршруте /act-3.
+ * Рендерит интерактивный Акт III на маршруте /act-3.
  * @returns JSX-разметка страницы Акта III.
  */
 export function ActThreePage() {
@@ -84,7 +62,7 @@ export function ActThreePage() {
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActThreeStepId>(initialStepId);
   const [holdReadProgress, setHoldReadProgress] = useState(0);
-  const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [holdReadEarlyRelease, setHoldReadEarlyRelease] = useState(false);
   const [whiteoutActive, setWhiteoutActive] = useState(false);
   const [actionPending, setActionPending] = useState(false);
 
@@ -180,6 +158,7 @@ export function ActThreePage() {
     (targetStepId: ActThreeStepId) => {
       clearPendingTimers();
       setHoldReadProgress(0);
+      setHoldReadEarlyRelease(false);
       const targetStep = ACT_THREE_STEPS[targetStepId];
       setStepId(targetStepId);
       if (targetStep.text.trim()) {
@@ -210,15 +189,23 @@ export function ActThreePage() {
     [actionPending, goToStep],
   );
 
-  /** Запускает финальную ослепительно-белую вспышку в конце Сцены 12 и переводит игрока в Акт IV */
-  const triggerActThreeWhiteoutToActFour = useCallback(() => {
+  // Заранее прогреваем MP3-тему поздравлений при входе в финальную Сцену 12 Акта III
+  useEffect(() => {
+    if (stepId === 's12-text' || stepId === 's12-final') {
+      void preloadWishesAudio();
+    }
+  }, [stepId]);
+
+  /** Запускает финальный белый экран с надписью «ПРОДОЛЖЕНИЕ СЛЕДУЕТ» и переводит игрока к /wishes */
+  const triggerActThreeWhiteoutToWishes = useCallback(() => {
     if (whiteoutActive) {
       return;
     }
+    void preloadWishesAudio();
     setWhiteoutActive(true);
     whiteoutTimerRef.current = window.setTimeout(() => {
       whiteoutTimerRef.current = null;
-      navigate('/act-4');
+      navigate('/wishes');
     }, ACT_THREE_WHITEOUT_DURATION_MS);
   }, [navigate, whiteoutActive]);
 
@@ -227,13 +214,13 @@ export function ActThreePage() {
   /** Переход к следующему линейному шагу сценария или финальной вспышке на s12-final */
   const handleAdvance = useCallback(() => {
     if (stepId === 's12-final') {
-      triggerActThreeWhiteoutToActFour();
+      triggerActThreeWhiteoutToWishes();
       return;
     }
     if (currentStep.nextStepId) {
       goToStep(currentStep.nextStepId);
     }
-  }, [currentStep.nextStepId, goToStep, stepId, triggerActThreeWhiteoutToActFour]);
+  }, [currentStep.nextStepId, goToStep, stepId, triggerActThreeWhiteoutToWishes]);
 
   const handleCloseEyes = useCallback(() => {
     scheduleStepAfterAction('s2-01');
@@ -244,7 +231,7 @@ export function ActThreePage() {
   }, [scheduleStepAfterAction]);
 
   const handleSnatchPapers = useCallback(() => {
-    scheduleStepAfterAction('s9-01');
+    scheduleStepAfterAction('s8-2-11');
   }, [scheduleStepAfterAction]);
 
   // Дублируем одиночные кликовые кнопки действий Сцен 1, 7 и 8.2 клавишами KeyE / Space
@@ -339,6 +326,7 @@ export function ActThreePage() {
       {currentStep.interactive === 'hold-read' && (
         <ActThreeHoldReadOverlay
           onProgressChange={setHoldReadProgress}
+          onEarlyReleaseChange={setHoldReadEarlyRelease}
           onComplete={() => goToStep('s3-02')}
         />
       )}
@@ -365,7 +353,11 @@ export function ActThreePage() {
         />
       )}
 
-      {whiteoutActive && <div className="act2-whiteout-overlay" aria-hidden="true" />}
+      {whiteoutActive && (
+        <div className="act2-whiteout-overlay" role="status" aria-live="polite">
+          <p className="act2-whiteout-overlay__label">Продолжение следует</p>
+        </div>
+      )}
     </>
   );
 
@@ -393,59 +385,35 @@ export function ActThreePage() {
       <ActThreeInkSmudgeMinigame onComplete={() => goToStep('s10-02')} />
     ) : undefined;
 
-  // Сворачиваемая панель «Стенд · Акт III» для мгновенного перехода к любой из 12 сцен и мини-игр
-  const sandboxSlot = (
-    <div className="act-sandbox-wrap">
-      <button
-        type="button"
-        className={`act-sandbox-toggle ${sandboxOpen ? 'act-sandbox-toggle--open' : ''}`}
-        aria-expanded={sandboxOpen}
-        onClick={() => setSandboxOpen((prev) => !prev)}
-      >
-        <span>Стенд · Акт III</span>
-        <span aria-hidden="true">{sandboxOpen ? '−' : '+'}</span>
-      </button>
-
-      {sandboxOpen && (
-        <aside className="act-sandbox-panel" aria-label="Панель проверки прототипа Акта III">
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Сцены и интерактивы Акта III</p>
-            <div className="act-sandbox-row">
-              {ACT_THREE_SANDBOX_JUMPS.map((jump) => (
-                <button
-                  key={jump.id}
-                  type="button"
-                  className={`act-sandbox-btn ${stepId === jump.id ? 'act-sandbox-btn--active' : ''}`}
-                  onClick={() => goToStep(jump.id)}
-                >
-                  {jump.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Переходы между актами</p>
-            <div className="act-sandbox-row">
-              <button type="button" className="act-sandbox-btn" onClick={() => navigate('/act-2')}>
-                ← Акт II
-              </button>
-              <button type="button" className="act-sandbox-btn" onClick={() => navigate('/act-4')}>
-                → Акт IV
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
-    </div>
-  );
-
   // Во время финальной белой вспышки в Сцене 12 таймер скрывается по сценарию
   const activeWatch = !whiteoutActive ? currentStep.watch : null;
   const canAdvance =
     !whiteoutActive &&
     !interactiveModal &&
     (Boolean(currentStep.nextStepId) || stepId === 's12-final');
+
+  // При раннем отпускании кнопки удержания в Сцене 3 временно показываем обеспокоенного Лу Гуана и его реплику
+  const showHoldEarlyWarning = stepId === 's3-hold' && holdReadEarlyRelease;
+  const effectiveSprites = showHoldEarlyWarning
+    ? [
+        {
+          id: 'luguang-act3-hold-warn',
+          name: 'Лу Гуан',
+          src: getLuGuangSpriteSrc('worried'),
+          moodLabel: 'обеспокоенный',
+          position: 'left' as const,
+          active: true,
+          flipX: true,
+        },
+      ]
+    : currentStep.sprites;
+  const effectiveSpeaker = showHoldEarlyWarning ? 'Лу Гуан' : currentStep.speaker;
+  const effectiveText = showHoldEarlyWarning
+    ? 'Не отпускайте. Вернитесь к строкам. Кажется, еще недостаточно..'
+    : currentStep.text;
+  const effectiveHideDialogue = showHoldEarlyWarning
+    ? false
+    : currentStep.hideDialogue || whiteoutActive;
 
   return (
     <GameStage
@@ -457,20 +425,23 @@ export function ActThreePage() {
           <ActThreeBackdrop kind={currentStep.backdrop} holdReadProgress={holdReadProgress} />
         ) : undefined
       }
-      sprites={currentStep.sprites}
-      speaker={currentStep.speaker}
+      sprites={effectiveSprites}
+      speaker={effectiveSpeaker}
+      speakerItalic={effectiveSpeaker === 'Чэн Сяоши' && Boolean(currentStep.italic)}
       italic={currentStep.italic}
-      hideDialogue={currentStep.hideDialogue || whiteoutActive}
-      text={currentStep.text}
+      largeText={currentStep.largeText}
+      textSide={currentStep.textSide}
+      hideDialogue={effectiveHideDialogue}
+      text={effectiveText}
       sceneActions={sceneActions}
-      advanceLabel={canAdvance ? (stepId === 's12-final' ? 'К Акту IV' : 'Далее') : undefined}
+      advanceLabel={canAdvance ? 'Далее' : undefined}
       onAdvance={canAdvance ? handleAdvance : undefined}
       logEntries={logEntries}
       interactiveModal={interactiveModal}
       watchNode={activeWatch ? <GameWatchWidget watch={activeWatch} /> : undefined}
-      topLeftSlot={sandboxSlot}
       stageOverlaySlot={stageOverlaySlot}
       preloaderOverlay={!actReady ? <GameActPreloader actId={3} onReady={handleActReady} /> : undefined}
+      hidePauseMenuButton
     />
   );
 }
