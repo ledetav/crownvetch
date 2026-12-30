@@ -162,8 +162,9 @@ function createBrassTexture(size: number, seed: number): HTMLCanvasElement {
 }
 
 /**
- * Генерирует единый 3×3 астрономический чертёж (астролябия, оптические лучи, созвездия),
- * который разрезается на 8 квадратных стеклянных линз.
+ * Генерирует единый 3×3 астрономический чертёж на состаренном оптическом стекле
+ * (астролябия с делениями, звёздная роза, созвездия, полумесяц, зернистость,
+ * микроцарапины и пузырьки старинного стекла XIX века), который разрезается на 8 линз.
  */
 function createUnifiedStarMap(size: number): HTMLCanvasElement {
   const off = document.createElement('canvas');
@@ -176,29 +177,58 @@ function createUnifiedStarMap(size: number): HTMLCanvasElement {
   const cy = size / 2;
   const rand = createSeededRandom(1859054);
 
-  // Глубокий ночной фон оптического стекла
-  const bg = ctx.createRadialGradient(cx, cy, size * 0.05, cx, cy, size * 0.62);
-  bg.addColorStop(0, '#132a36');
-  bg.addColorStop(0.55, '#0b1822');
-  bg.addColorStop(1, '#060c12');
+  // Глубокий ночной фон оптического флинт-стекла
+  const bg = ctx.createRadialGradient(cx, cy, size * 0.04, cx, cy, size * 0.65);
+  bg.addColorStop(0, '#163240');
+  bg.addColorStop(0.48, '#0d1e2a');
+  bg.addColorStop(1, '#060c13');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, size, size);
 
-  // Мягкая туманность вдоль диагонали
-  const neb = ctx.createLinearGradient(0, size * 0.2, size, size * 0.8);
-  neb.addColorStop(0, 'rgba(98, 206, 224, 0.04)');
-  neb.addColorStop(0.5, 'rgba(232, 188, 108, 0.12)');
-  neb.addColorStop(1, 'rgba(98, 206, 224, 0.06)');
-  ctx.fillStyle = neb;
-  ctx.fillRect(0, 0, size, size);
+  // Неравномерные пятна старого просветляющего покрытия и лёгкой туманности
+  for (let i = 0; i < 65; i += 1) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const rad = 24 + rand() * 96;
+    const warm = rand() > 0.58;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    if (warm) {
+      g.addColorStop(0, `rgba(226, 178, 98, ${0.03 + rand() * 0.055})`);
+      g.addColorStop(1, 'rgba(226, 178, 98, 0)');
+    } else {
+      g.addColorStop(0, `rgba(88, 188, 212, ${0.035 + rand() * 0.06})`);
+      g.addColorStop(1, 'rgba(88, 188, 212, 0)');
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  // Концентрические окружности астролябии (соединяются между соседними линзами!)
-  const rings = [0.14, 0.26, 0.37, 0.44];
+  // Тонкие шлифовальные микроцарапины на поверхности старинного стекла
+  for (let i = 0; i < 190; i += 1) {
+    const x0 = rand() * size;
+    const y0 = rand() * size;
+    const len = 14 + rand() * 68;
+    const ang = rand() * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x0 + Math.cos(ang) * len, y0 + Math.sin(ang) * len);
+    ctx.strokeStyle =
+      rand() > 0.5
+        ? `rgba(255, 240, 206, ${0.025 + rand() * 0.045})`
+        : `rgba(116, 212, 228, ${0.02 + rand() * 0.04})`;
+    ctx.lineWidth = 0.6 + rand() * 0.9;
+    ctx.stroke();
+  }
+
+  // Концентрические окружности астролябии с мелкими градусными насечками
+  const rings = [0.14, 0.25, 0.365, 0.435];
   rings.forEach((f, idx) => {
     ctx.beginPath();
     ctx.arc(cx, cy, size * f, 0, Math.PI * 2);
     ctx.strokeStyle =
-      idx % 2 === 0 ? 'rgba(242, 208, 138, 0.62)' : 'rgba(132, 226, 220, 0.46)';
+      idx % 2 === 0 ? 'rgba(242, 208, 138, 0.66)' : 'rgba(132, 226, 220, 0.48)';
     ctx.lineWidth = idx === 2 ? 2.8 : 1.6;
     if (idx === 1) ctx.setLineDash([8, 6]);
     else ctx.setLineDash([]);
@@ -206,26 +236,69 @@ function createUnifiedStarMap(size: number): HTMLCanvasElement {
   });
   ctx.setLineDash([]);
 
-  // Градуированные лучи-меридианы из центра (помогают визуально собирать линзы!)
+  // Градусные риски по внешнему кольцу астролябии (72 деления)
+  for (let i = 0; i < 72; i += 1) {
+    const a = (i / 72) * Math.PI * 2;
+    const major = i % 6 === 0;
+    const rIn = size * (major ? 0.395 : 0.415);
+    const rOut = size * 0.435;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+    ctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+    ctx.strokeStyle = major ? 'rgba(246, 214, 146, 0.72)' : 'rgba(232, 198, 132, 0.34)';
+    ctx.lineWidth = major ? 2 : 1.1;
+    ctx.stroke();
+  }
+
+  // Лучи-меридианы из центра
   for (let i = 0; i < 12; i += 1) {
     const a = (i / 12) * Math.PI * 2;
     const isCardinal = i % 3 === 0;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * size * 0.08, cy + Math.sin(a) * size * 0.08);
     ctx.lineTo(cx + Math.cos(a) * size * 0.46, cy + Math.sin(a) * size * 0.46);
-    ctx.strokeStyle = isCardinal ? 'rgba(246, 214, 146, 0.56)' : 'rgba(154, 218, 226, 0.26)';
+    ctx.strokeStyle = isCardinal ? 'rgba(246, 214, 146, 0.58)' : 'rgba(154, 218, 226, 0.28)';
     ctx.lineWidth = isCardinal ? 2.2 : 1.2;
     ctx.stroke();
   }
 
-  // Эллиптическая орбита (асимметричная дуга, чтобы сразу было видно, какая линза сверху/снизу/слева/справа)
+  // Асимметричная эллиптическая орбита с гравированным полумесяцем в верхнем левом квадранте
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(-0.48);
   ctx.beginPath();
   ctx.ellipse(0, 0, size * 0.41, size * 0.22, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(245, 198, 110, 0.72)';
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = 'rgba(245, 198, 110, 0.76)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Гравированный золотой полумесяц (левый верхний сектор — плитка I)
+  ctx.save();
+  ctx.translate(size * 0.19, size * 0.19);
+  ctx.beginPath();
+  ctx.arc(0, 0, 22, 0.35, Math.PI * 2 - 0.35);
+  ctx.arc(9, -2, 18, Math.PI * 2 - 0.65, 0.65, true);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(246, 212, 138, 0.76)';
+  ctx.fill();
+  ctx.restore();
+
+  // Гравированная планета с кольцом (правый верхний сектор — плитка III)
+  ctx.save();
+  ctx.translate(size * 0.8, size * 0.2);
+  ctx.beginPath();
+  ctx.arc(0, 0, 14, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(152, 226, 226, 0.55)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(244, 212, 144, 0.82)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.rotate(-0.42);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 30, 8, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(246, 214, 146, 0.78)';
+  ctx.lineWidth = 2;
   ctx.stroke();
   ctx.restore();
 
@@ -248,8 +321,8 @@ function createUnifiedStarMap(size: number): HTMLCanvasElement {
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = 'rgba(164, 236, 228, 0.48)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(164, 236, 228, 0.52)';
+  ctx.lineWidth = 1.7;
   ctx.stroke();
 
   constellation.forEach(([px, py]) => {
@@ -270,21 +343,32 @@ function createUnifiedStarMap(size: number): HTMLCanvasElement {
     ctx.fill();
   });
 
-  // Центральная яркая звезда оптической оси
-  const cGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 46);
+  // Центральная восьмилучевая роза оптической оси (плитка V)
+  const cGlow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 52);
   cGlow.addColorStop(0, 'rgba(255, 250, 234, 0.95)');
-  cGlow.addColorStop(0.32, 'rgba(242, 200, 118, 0.44)');
+  cGlow.addColorStop(0.32, 'rgba(242, 200, 118, 0.46)');
   cGlow.addColorStop(1, 'rgba(242, 200, 118, 0)');
   ctx.fillStyle = cGlow;
   ctx.beginPath();
-  ctx.arc(cx, cy, 46, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 52, 0, Math.PI * 2);
   ctx.fill();
 
-  // Мелкая звёздная пыль
-  for (let i = 0; i < 110; i += 1) {
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * Math.PI * 2;
+    const len = i % 2 === 0 ? 40 : 24;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+    ctx.strokeStyle = 'rgba(255, 244, 212, 0.85)';
+    ctx.lineWidth = i % 2 === 0 ? 2.2 : 1.4;
+    ctx.stroke();
+  }
+
+  // Мелкая звёздная пыль и крошечные пузырьки старинного стекла
+  for (let i = 0; i < 130; i += 1) {
     const x = rand() * size;
     const y = rand() * size;
-    const r = 0.7 + rand() * 1.6;
+    const r = 0.7 + rand() * 1.7;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fillStyle =
@@ -293,6 +377,17 @@ function createUnifiedStarMap(size: number): HTMLCanvasElement {
         : `rgba(186, 232, 255, ${0.3 + rand() * 0.55})`;
     ctx.fill();
   }
+
+  // Мелкозернистая фактура поверхности оптического стекла (убирает «пластиковость»)
+  const imgData = ctx.getImageData(0, 0, size, size);
+  const d = imgData.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rand() - 0.5) * 16;
+    d[i] = Math.max(0, Math.min(255, d[i] + n * 0.85));
+    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n * 0.95));
+    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+  }
+  ctx.putImageData(imgData, 0, 0);
 
   return off;
 }
