@@ -53,7 +53,6 @@ export function ActFourPage() {
 
   const [actReady, setActReady] = useState(false);
   const [stepId, setStepId] = useState<ActFourStepId>(initialStepId);
-  const [sandboxOpen, setSandboxOpen] = useState(false);
   const [actionPending, setActionPending] = useState(false);
   const actionTimerRef = useRef<number | null>(null);
 
@@ -275,77 +274,6 @@ export function ActFourPage() {
     />
   ) : undefined;
 
-  const sandboxSlot = (
-    <div className="act-sandbox-wrap">
-      <button
-        type="button"
-        className={`act-sandbox-toggle ${sandboxOpen ? 'act-sandbox-toggle--open' : ''}`}
-        aria-expanded={sandboxOpen}
-        onClick={() => setSandboxOpen((prev) => !prev)}
-      >
-        <span>Стенд · Акт IV</span>
-        <span aria-hidden="true">{sandboxOpen ? '−' : '+'}</span>
-      </button>
-
-      {sandboxOpen && (
-        <aside className="act-sandbox-panel" aria-label="Панель проверки прототипа Акта IV">
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Сцены Акта IV</p>
-            <div className="act-sandbox-row">
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId.startsWith('s1') ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s1-01')}
-              >
-                Сц. 1 · Ателье
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId.startsWith('s2') ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s2-01')}
-              >
-                Сц. 2 · Гостиная
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 's2-action' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s2-action')}
-              >
-                2 · Ноутбук
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId.startsWith('s3') ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s3-01')}
-              >
-                Сц. 3 · Ориониды
-              </button>
-              <button
-                type="button"
-                className={`act-sandbox-btn ${stepId === 's4-postscript' ? 'act-sandbox-btn--active' : ''}`}
-                onClick={() => goToStep('s4-postscript')}
-              >
-                Сц. 4 · Постскриптум
-              </button>
-            </div>
-          </div>
-
-          <div className="act-sandbox-group">
-            <p className="act-sandbox-group__title">Переходы между актами</p>
-            <div className="act-sandbox-row">
-              <button type="button" className="act-sandbox-btn" onClick={() => navigate('/act-3')}>
-                ← Акт III
-              </button>
-              <button type="button" className="act-sandbox-btn" onClick={() => navigate('/act-1')}>
-                ← Акт I
-              </button>
-            </div>
-          </div>
-        </aside>
-      )}
-    </div>
-  );
-
   const canAdvance = Boolean(currentStep.nextStepId);
 
   return (
@@ -370,9 +298,9 @@ export function ActFourPage() {
       advanceLabel={canAdvance ? 'Далее' : undefined}
       onAdvance={canAdvance ? handleAdvance : undefined}
       logEntries={logEntries}
-      topLeftSlot={sandboxSlot}
       stageOverlaySlot={stageOverlaySlot}
       preloaderOverlay={!actReady ? <GameActPreloader actId={4} onReady={handleActReady} /> : undefined}
+      hidePauseMenuButton
     />
   );
 }
