@@ -323,6 +323,27 @@ export type ActThreeStepId =
   | 's6-missed-3'
   | 's6-missed-4'
   | 's6-missed-5'
+  | 's6-banter-01'
+  | 's6-banter-02'
+  | 's6-banter-03'
+  | 's6-banter-04'
+  | 's6-banter-05'
+  | 's6-banter-06'
+  | 's6-banter-07'
+  | 's6-banter-08'
+  | 's6-banter-09'
+  | 's6-banter-10'
+  | 's6-banter-11'
+  | 's6-banter-12'
+  | 's6-banter-13'
+  | 's6-banter-14'
+  | 's6-banter-15'
+  | 's6-banter-16'
+  | 's6-banter-17'
+  | 's6-banter-18'
+  | 's6-banter-19'
+  | 's6-banter-19b'
+  | 's6-banter-20'
   | 's6-23'
   | 's6-24'
   | 's6-25'
@@ -3701,7 +3722,7 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     sprites: [linXuan('displeased', 'center', true)],
     speaker: 'Чэн Сяоши',
     text: '..Серьёзно? Я чуть коленки себе не расшиб, а он бы и так на мягкое упал?!',
-    nextStepId: 's6-04',
+    nextStepId: 's6-banter-01',
   },
   's6-missed': {
     id: 's6-missed',
@@ -3757,6 +3778,313 @@ export const ACT_THREE_STEPS: Record<ActThreeStepId, ActThreeStep> = {
     sprites: [linXuan('thoughtful', 'center', true)],
     speaker: 'Чэн Сяоши',
     text: 'Фух.. Сердце аж в пятки ушло. Повезло же, что он тут вещи по полу раскидал..',
+    nextStepId: 's6-banter-01',
+  },
+  's6-banter-01': {
+    id: 's6-banter-01',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [linXuan('displeased', 'center', true)],
+    text: 'Отпустил первый ледяной испуг — и в ту же секунду у Чэн Сяоши вспыхнула куда более привычная горячность. Он бережно вернул злосчастный окуляр на верстак, дёрнул ухом от всё ещё стоящего в висках звона и возмущённо выдохнул в пустоту мансарды.',
+    nextStepId: 's6-banter-02',
+  },
+  's6-banter-02': {
+    id: 's6-banter-02',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '1859',
+    backdrop: 'attic-open',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [linXuan('displeased', 'center', true)],
+    speaker: 'Чэн Сяоши',
+    text: 'Эй! Лу Гуан, ты вообще в своём уме так орать прямо в ухо?! Я чуть сердце не выплюнул вслед за окуляром!',
+    nextStepId: 's6-banter-03',
+  },
+  's6-banter-03': {
+    id: 's6-banter-03',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Белый кот за стойкой даже не моргнул — лишь светлые уши его ещё заметнее прижались к макушке, а голос стал ледяным и острым, точно бритва.',
+    nextStepId: 's6-banter-04',
+  },
+  's6-banter-04': {
+    id: 's6-banter-04',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'А кто секунду назад тянулся тереть зеркало грязным рукавом? Напомнить, чем обычно заканчиваются твои «я только поправлю»?',
+    nextStepId: 's6-banter-05',
+  },
+  's6-banter-05': {
+    id: 's6-banter-05',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши',
+    italic: true,
+    text: 'Да я бы аккуратненько!',
+    nextStepId: 's6-banter-06',
+  },
+  's6-banter-06': {
+    id: 's6-banter-06',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Тут же взвился в голове голос Чэн Сяоши, и в тесном черепе Лин Вэя будто разом включили два радио на полной громкости.',
+    nextStepId: 's6-banter-07',
+  },
+  's6-banter-07': {
+    id: 's6-banter-07',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши',
+    italic: true,
+    text: 'Сам же говорил «без резких движений», а рявкнул так, будто я этот телескоп в окно выкидывал! Предупреждать надо спокойно!',
+    nextStepId: 's6-banter-08',
+  },
+  's6-banter-08': {
+    id: 's6-banter-08',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Спокойно ты не слышишь. Особенно когда лапы у тебя срабатывают раньше головы.',
+    nextStepId: 's6-banter-09',
+  },
+  's6-banter-09': {
+    id: 's6-banter-09',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши',
+    italic: true,
+    text: 'Ах, вот как?! Да я тут вообще-то четвёртый час в сосульку превращаюсь, пока ты в тёплом ателье сидишь и—',
+    nextStepId: 's6-banter-10',
+  },
+  's6-banter-10': {
+    id: 's6-banter-10',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', true),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Лу Гуан',
+    text: 'Я тебя в этот снимок силком не тащил, Чэн Сяоши. Кто у нас размахивал руками над пластинкой?..',
+    nextStepId: 's6-banter-11',
+  },
+  's6-banter-11': {
+    id: 's6-banter-11',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Перепалка набирала обороты с пугающей, отточенной годами скоростью. Лин Вэй, оказавшийся ровно посередине этого стерео-скандала в собственной невыспавшейся голове, медленно прикрыл глаза, опёрся подбородком о свободную лапу и выдал самым ровным, вымученно-спокойным тоном, на какой ещё оставались силы.',
+    nextStepId: 's6-banter-12',
+  },
+  's6-banter-12': {
+    id: 's6-banter-12',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Парни, не ссорьтесь.. Салфетка для оптики всё равно у меня.',
+    nextStepId: 's6-banter-13',
+  },
+  's6-banter-13': {
+    id: 's6-banter-13',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Над прилавком и в голове разом повисла ошарашенная, звонкая тишина.',
+    nextStepId: 's6-banter-14',
+  },
+  's6-banter-14': {
+    id: 's6-banter-14',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши',
+    italic: true,
+    text: '..Чего?',
+    nextStepId: 's6-banter-15',
+  },
+  's6-banter-15': {
+    id: 's6-banter-15',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Наконец растерянно моргнул в пустоте Чэн Сяоши, начисто сбившись с боевого настроя.',
+    nextStepId: 's6-banter-16',
+  },
+  's6-banter-16': {
+    id: 's6-banter-16',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши',
+    italic: true,
+    text: 'Какая ещё салфетка?',
+    nextStepId: 's6-banter-17',
+  },
+  's6-banter-17': {
+    id: 's6-banter-17',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Микрофибра. Лежит в сумке.',
+    nextStepId: 's6-banter-18',
+  },
+  's6-banter-18': {
+    id: 's6-banter-18',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    text: 'Бесстрастно уточнил Лин Вэй, не открывая глаз.',
+    nextStepId: 's6-banter-19',
+  },
+  's6-banter-19': {
+    id: 's6-banter-19',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', true),
+    ],
+    speaker: 'Лин Вэй',
+    text: 'Правда, через сто шестьдесят семь лет, так что помочь ничем не могу.',
+    nextStepId: 's6-banter-19b',
+  },
+  's6-banter-19b': {
+    id: 's6-banter-19b',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    text: 'Чэн Сяоши на том конце канала издал какой-то придушенный звук — не то фыркнул, не то хмыкнул сквозь зубы — и нехотя буркнул себе под нос.',
+    nextStepId: 's6-banter-20',
+  },
+  's6-banter-20': {
+    id: 's6-banter-20',
+    sceneLabel: 'Сцена 6',
+    mode: 'visual_novel',
+    epoch: '2026',
+    backdrop: 'studio-evening',
+    watch: watch1859('19:50', '09:55'),
+    sprites: [
+      luGuang('worried', 'обеспокоенный', 'left', false),
+      linWei('thoughtful', 'задумчивый', 'right', false),
+    ],
+    speaker: 'Чэн Сяоши',
+    italic: true,
+    text: 'Да ну вас обоих..',
     nextStepId: 's6-04',
   },
   's6-04': {
