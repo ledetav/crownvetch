@@ -272,10 +272,10 @@ export const WISH_CARDS: WishCardItem[] = [
     author: 'Пылкая Нравом',
     meta: '1684781',
     image: {
-      src: '/assets/wishes/pylkaya-1684781.webp',
-      alt: 'Мемная открытка-коллаж от Пылкой Нравом: «Делай как надо, как не надо не делай»',
-      width: 640,
-      height: 1137,
+      src: '/assets/wishes/yurkaya-myshka-1698306.webp',
+      alt: 'Открытка от Пылкой Нравом: рыцари в зеркальных доспехах поднимают бокалы с надписью Happy Birthday',
+      width: 735,
+      height: 1105,
     },
     text:
       'ВЯЗЕЛЬ С ДНЕМ РОЖДЕНИЯ!!!!!!!!!!!!!! Бери от жизни лучшее, не лучшее не бери, делай как надо, как не надо не делай, кайфуй ^____^\n' +
@@ -367,10 +367,10 @@ export const WISH_CARDS: WishCardItem[] = [
     author: 'Юркая Мышка1',
     meta: '1698306',
     image: {
-      src: '/assets/wishes/yurkaya-myshka-1698306.webp',
-      alt: 'Открытка от Юркой Мышки1: рыцари в зеркальных доспехах поднимают бокалы с надписью Happy Birthday',
-      width: 735,
-      height: 1105,
+      src: '/assets/wishes/pylkaya-1684781.webp',
+      alt: 'Мемная открытка-коллаж от Юркой Мышки1: «Делай как надо, как не надо не делай»',
+      width: 640,
+      height: 1137,
     },
   },
   {
