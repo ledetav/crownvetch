@@ -124,7 +124,7 @@ export const GAME_ACT_ASSET_MANIFESTS: Record<GameActId, GameActAssetManifest> =
     items: [ACT_ONE_DESK_LAYERS.diaryOpen, ACT_THREE_INKWELL_SPILLED_OVERLAY],
   },
   4: {
-    backgrounds: [ACT_ONE_LIVING_ROOM_BG],
+    backgrounds: [ACT_ONE_LIVING_ROOM_BG, ACT_THREE_STUDIO_EVENING_BG],
     sprites: collectScriptSpritePaths(ACT_FOUR_STEPS),
     items: [ACT_ONE_LIVING_ROOM_OVERLAYS.flashlight],
   },
